@@ -11,47 +11,48 @@ export default function StudentDashboardLayout({
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
-        <Sidebar collapsible="icon" className="hidden md:block pt-14">
+        <Sidebar collapsible="offcanvas" className="hidden md:block">
           <SidebarHeader>
              <Link href="/" className="flex items-center space-x-2">
                 <GraduationCap className="h-6 w-6 text-primary" />
+                <span className="font-bold text-lg font-headline">Ten-Ten Tutor</span>
              </Link>
           </SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/student/dashboard"><Home /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/student/dashboard"><Home />Dashboard</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Courses">
-                <Link href="/student/dashboard/my-courses"><BookCopy /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/student/dashboard/my-courses"><BookCopy />My Courses</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Calendar">
-                <Link href="/student/dashboard/calendar"><Calendar /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/student/dashboard/calendar"><Calendar />My Calendar</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Chat">
-                <Link href="#"><MessageSquare /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="#"><MessageSquare />Chat</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Rewards">
-                <Link href="#"><Award /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="#"><Award />Rewards</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Profile">
-                <Link href="#"><User /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="#"><User />My Profile</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </Sidebar>
         <SidebarInset className="w-full">
-            <header className="flex items-center gap-4 border-b p-4 h-14 md:hidden">
+            <header className="flex items-center gap-4 border-b p-4 h-14">
               <SidebarTrigger />
               <Link href="/student/dashboard" className="font-headline font-bold">Student Dashboard</Link>
             </header>

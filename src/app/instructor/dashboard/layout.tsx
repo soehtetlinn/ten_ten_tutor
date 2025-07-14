@@ -11,37 +11,38 @@ export default function InstructorDashboardLayout({
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
-        <Sidebar collapsible="icon" className="hidden md:block pt-14">
-          <SidebarHeader>
+        <Sidebar collapsible="offcanvas" className="hidden md:block">
+           <SidebarHeader>
              <Link href="/" className="flex items-center space-x-2">
                 <GraduationCap className="h-6 w-6 text-primary" />
+                <span className="font-bold text-lg font-headline">Ten-Ten Tutor</span>
              </Link>
           </SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/instructor/dashboard"><Home /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/instructor/dashboard"><Home />Dashboard</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Profile">
-                <Link href="/instructor/dashboard/profile"><User /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/instructor/dashboard/profile"><User />My Profile</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Courses">
-                <Link href="/instructor/dashboard/courses"><BookCopy /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/instructor/dashboard/courses"><BookCopy />My Courses</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Availability">
-                <Link href="/instructor/dashboard/availability"><Calendar /></Link>
+              <SidebarMenuButton asChild>
+                <Link href="/instructor/dashboard/availability"><Calendar />My Availability</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </Sidebar>
         <SidebarInset className="w-full">
-            <header className="flex items-center gap-4 border-b p-4 h-14 md:hidden">
+            <header className="flex items-center gap-4 border-b p-4 h-14">
               <SidebarTrigger />
               <Link href="/instructor/dashboard" className="font-headline font-bold">Instructor Dashboard</Link>
             </header>
