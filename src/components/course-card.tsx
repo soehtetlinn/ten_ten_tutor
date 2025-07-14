@@ -1,16 +1,21 @@
-import type { Course } from '@/lib/types';
+import type { CourseDocument } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from './ui/button';
+import { Button } from '@/components/ui/button';
 
 interface CourseCardProps {
-  course: Course;
+  course: CourseDocument;
 }
 
 export default function CourseCard({ course }: CourseCardProps) {
+  // The course object from Firestore doesn't have the full nested instructor object initially,
+  // so we handle that gracefully.
+  const instructorName = course.instructor?.name || 'Instructor';
+  const instructorAvatar = course.instructor?.avatarUrl || '';
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
       <CardHeader className="p-0">
@@ -30,15 +35,15 @@ export default function CourseCard({ course }: CourseCardProps) {
                 <Link href={`/courses/${course.id}`}>{course.title}</Link>
             </CardTitle>
         </div>
-      </CardHeader>
+      </Header>
       <CardContent className="flex-grow">
         <p className="text-sm text-muted-foreground line-clamp-2">{course.subtitle}</p>
         <div className="flex items-center pt-4">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={course.instructor.avatarUrl} data-ai-hint="person" />
-            <AvatarFallback>{course.instructor.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={instructorAvatar} data-ai-hint="person" />
+            <AvatarFallback>{instructorName.charAt(0)}</AvatarFallback>
           </Avatar>
-          <span className="ml-2 text-sm font-medium">{course.instructor.name}</span>
+          <span className="ml-2 text-sm font-medium">{instructorName}</span>
         </div>
       </CardContent>
       <CardFooter className="flex justify-between items-center">

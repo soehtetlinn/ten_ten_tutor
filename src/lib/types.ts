@@ -1,3 +1,13 @@
+// This type is used for data coming from Firestore, which won't have the full nested instructor object initially.
+export type CourseDocument = Omit<Course, 'instructor'> & {
+  instructor: {
+    id: string;
+    name: string;
+    avatarUrl: string;
+  };
+};
+
+
 export type Instructor = {
   id: string;
   name: string;
