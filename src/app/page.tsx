@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import CourseCard from '@/components/course-card';
 import { courses } from '@/lib/mock-data';
@@ -12,16 +12,19 @@ const offerings = [
     icon: <BookOpen className="h-8 w-8 text-primary" />,
     title: '1-on-1 Courses',
     description: 'Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.',
+    href: '/courses?format=1-on-1+Course',
   },
   {
     icon: <Users className="h-8 w-8 text-primary" />,
     title: 'Tutoring Bundles',
     description: 'Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.',
+    href: '/courses?format=Tutoring+Bundle',
   },
   {
     icon: <CheckCircle className="h-8 w-8 text-muted-foreground" />,
     title: 'Group Courses',
     description: 'Invite friends, form a group, and split the cost. (Coming Soon!)',
+    href: '/courses?format=Group+Course',
   },
 ];
 
@@ -73,16 +76,23 @@ export default function Home() {
         </div>
         <div className="grid md:grid-cols-3 gap-8 mt-12">
           {offerings.map((offering) => (
-            <Card key={offering.title} className="text-center">
+            <Card key={offering.title} className="text-center flex flex-col">
               <CardHeader>
                 <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
                     {offering.icon}
                 </div>
                 <CardTitle className="font-headline pt-4">{offering.title}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-grow">
                 <p className="text-muted-foreground">{offering.description}</p>
               </CardContent>
+              <CardFooter className="justify-center pt-4">
+                <Button asChild variant="ghost" className="text-primary hover:text-primary">
+                  <Link href={offering.href}>
+                    Browse Classes <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardFooter>
             </Card>
           ))}
         </div>
