@@ -1,22 +1,42 @@
+// This needs to be a client component to handle state for the calendar
+'use client'; 
+
+import { useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
 import { courses } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Calendar } from '@/components/ui/calendar';
 import { Star, CheckCircle, BookOpen, Clock, Users, Globe } from 'lucide-react';
+import { format, startOfDay } from 'date-fns';
+
 
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
   const course = courses.find((c) => c.id === params.id);
+
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
   if (!course) {
     notFound();
   }
 
   const { instructor } = course;
+  
+  const today = startOfDay(new Date());
+
+  const availableSlots = date && instructor.availability ? instructor.availability[format(date, 'yyyy-MM-dd')] || [] : [];
+
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setDate(selectedDate);
+    setSelectedTime(null);
+  };
+  
+  const availableDays = instructor.availability ? Object.keys(instructor.availability).map(d => new Date(d)) : [];
 
   return (
     <div className="bg-secondary/50">
@@ -107,14 +127,51 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     <div className="text-muted-foreground">{course.priceMMK.toLocaleString()} MMK</div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <Button size="lg" className="w-full">Request to Book</Button>
-                    <ul className="space-y-3 text-sm text-muted-foreground">
+                    <ul className="space-y-3 text-sm text-muted-foreground border-b pb-4">
                         <li className="flex items-center"><BookOpen className="h-4 w-4 mr-2 text-primary" /> <strong>Format:</strong><span className="ml-1">{course.format}</span></li>
                         <li className="flex items-center"><Users className="h-4 w-4 mr-2 text-primary" /> <strong>Instruction:</strong><span className="ml-1">1-on-1 with Instructor</span></li>
                         <li className="flex items-center"><Clock className="h-4 w-4 mr-2 text-primary" /> <strong>Schedule:</strong><span className="ml-1">Flexible (Instructor Confirms)</span></li>
                         <li className="flex items-center"><Globe className="h-4 w-4 mr-2 text-primary" /> <strong>Language:</strong><span className="ml-1">English, Burmese</span></li>
                         <li className="flex items-center"><CheckCircle className="h-4 w-4 mr-2 text-primary" /> Reschedule up to 12 hours in advance</li>
                     </ul>
+                    <div className="flex flex-col items-center pt-2">
+                      <h3 className="font-headline text-lg font-semibold mb-2">Book Your First Session</h3>
+                       <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleDateSelect}
+                        disabled={(d) => d < today}
+                        modifiers={{ available: availableDays }}
+                        modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
+                        className="rounded-md border p-0"
+                      />
+                      
+                      {date && (
+                        <div className="mt-4 w-full">
+                          <h4 className="text-center font-semibold mb-2">Available times on {format(date, 'PPP')}</h4>
+                          {availableSlots.length > 0 ? (
+                            <div className="grid grid-cols-3 gap-2">
+                              {availableSlots.map(time => (
+                                <Button 
+                                  key={time} 
+                                  variant={selectedTime === time ? "default" : "outline"}
+                                  onClick={() => setSelectedTime(time)}
+                                >
+                                  {time}
+                                </Button>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-center text-sm text-muted-foreground">No available slots on this day.</p>
+                          )}
+                        </div>
+                      )}
+                      
+                      <Button size="lg" className="w-full mt-6" disabled={!selectedTime}>
+                          Request to Book
+                      </Button>
+                      <p className="text-xs text-muted-foreground mt-2 text-center">You won't be charged yet</p>
+                    </div>
                 </CardContent>
             </Card>
           </div>
