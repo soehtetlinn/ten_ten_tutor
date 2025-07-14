@@ -45,7 +45,7 @@ export default function InstructorDashboardLayout({
               <SidebarTrigger />
               <Link href="/instructor/dashboard" className="font-headline font-bold">Instructor Dashboard</Link>
             </header>
-            <div className="md:p-8">
+            <div className="p-4 md:p-8">
               {children}
             </div>
         </SidebarInset>
