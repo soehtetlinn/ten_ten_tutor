@@ -10,8 +10,8 @@ export default function InstructorDashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="flex min-h-[calc(100vh_-_3.5rem)]">
-        <Sidebar collapsible="icon" className="hidden md:block">
+      <div className="flex min-h-screen">
+        <Sidebar collapsible="icon" className="hidden md:block pt-14">
           <SidebarHeader>
              <Link href="/" className="flex items-center space-x-2">
                 <GraduationCap className="h-6 w-6 text-primary" />
