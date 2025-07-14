@@ -26,6 +26,9 @@ export default function CourseDetailPage() {
   // Mock data for an enrolled student
   const enrollment = {
     progress: 20, // e.g. 1 of 5 sessions booked
+    bookedSessions: {
+      '0': { date: '2024-07-17', time: '09:00' }
+    }
   };
 
   if (!course) {
@@ -126,25 +129,27 @@ export default function CourseDetailPage() {
             <Card>
                 <CardHeader><CardTitle className="font-headline">Session Plan & Booking</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
-                    {course.sessionPlan.map((session, index) => (
-                        <div key={index} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
-                           <div>
-                             <h3 className="font-semibold">{`Session ${index+1}: ${session.title}`}</h3>
-                             <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
-                           </div>
-                           {/* In a real app, this would show status (e.g. 'Booked for Jul 17') */}
-                           {index === 0 ? (
-                               <div className="flex items-center text-green-600">
-                                <CheckCircle className="mr-2 h-5 w-5"/>
-                                <span className="font-semibold">Booked</span>
+                    {course.sessionPlan.map((session, index) => {
+                        const bookedSession = (enrollment.bookedSessions as any)[index];
+                        return (
+                            <div key={index} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
+                               <div>
+                                 <h3 className="font-semibold">{`Session ${index+1}: ${session.title}`}</h3>
+                                 <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
                                </div>
-                           ) : (
-                                <Button disabled={!selectedTime}>
-                                    Book Session
-                                </Button>
-                           )}
-                        </div>
-                    ))}
+                               {bookedSession ? (
+                                   <div className="flex items-center text-green-600 dark:text-green-400">
+                                    <CheckCircle className="mr-2 h-5 w-5"/>
+                                    <span className="font-semibold text-sm text-right">Booked for<br/>{format(new Date(bookedSession.date), 'MMM dd')} at {bookedSession.time}</span>
+                                   </div>
+                               ) : (
+                                    <Button disabled={!selectedTime}>
+                                        Book Session
+                                    </Button>
+                               )}
+                            </div>
+                        )
+                    })}
                 </CardContent>
             </Card>
           </div>
