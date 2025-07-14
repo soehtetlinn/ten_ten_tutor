@@ -25,6 +25,24 @@ const earningsData = {
   ]
 };
 
+// Helper function to format dates consistently in UTC
+const formatUTCDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC'
+    });
+};
+
+const formatShortUTCDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()).toLocaleDateString('en-US', {
+        timeZone: 'UTC'
+    });
+};
+
 export default function EarningsPage() {
   return (
     <div className="space-y-6">
@@ -51,7 +69,7 @@ export default function EarningsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">${earningsData.nextPayout.amount.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">Scheduled for {new Date(earningsData.nextPayout.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            <p className="text-xs text-muted-foreground">Scheduled for {formatUTCDate(earningsData.nextPayout.date)}</p>
           </CardContent>
         </Card>
       </div>
@@ -93,8 +111,8 @@ export default function EarningsPage() {
                 {earningsData.history.map((payout) => (
                     <TableRow key={payout.id}>
                     <TableCell className="font-medium">${payout.amount.toFixed(2)}</TableCell>
-                    <TableCell>{new Date(payout.dateInitiated).toLocaleDateString()}</TableCell>
-                    <TableCell>{new Date(payout.dateCompleted).toLocaleDateString()}</TableCell>
+                    <TableCell>{formatShortUTCDate(payout.dateInitiated)}</TableCell>
+                    <TableCell>{formatShortUTCDate(payout.dateCompleted)}</TableCell>
                     <TableCell className="text-right">
                         <Badge variant={payout.status === 'Completed' ? 'default' : 'secondary'} className="bg-green-500/10 text-green-500 border-green-500/20">
                             <CheckCircle className="mr-1 h-3 w-3" />
