@@ -35,7 +35,7 @@ export default function CourseCard({ course }: CourseCardProps) {
                 <Link href={`/courses/${course.id}`}>{course.title}</Link>
             </CardTitle>
         </div>
-      </Header>
+      </CardHeader>
       <CardContent className="flex-grow">
         <p className="text-sm text-muted-foreground line-clamp-2">{course.subtitle}</p>
         <div className="flex items-center pt-4">
