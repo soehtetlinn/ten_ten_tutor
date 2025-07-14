@@ -11,7 +11,7 @@ export default function InstructorDashboardLayout({
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
-        <Sidebar collapsible="offcanvas" className="hidden md:block">
+        <Sidebar collapsible="icon" className="hidden md:block">
            <SidebarHeader>
              <Link href="/" className="flex items-center space-x-2">
                 <GraduationCap className="h-6 w-6 text-primary" />
@@ -20,23 +20,23 @@ export default function InstructorDashboardLayout({
           </SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/instructor/dashboard"><Home />Dashboard</Link>
+              <SidebarMenuButton asChild tooltip="Dashboard">
+                <Link href="/instructor/dashboard"><Home /><span>Dashboard</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/instructor/dashboard/profile"><User />My Profile</Link>
+              <SidebarMenuButton asChild tooltip="My Profile">
+                <Link href="/instructor/dashboard/profile"><User /><span>My Profile</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/instructor/dashboard/courses"><BookCopy />My Courses</Link>
+              <SidebarMenuButton asChild tooltip="My Courses">
+                <Link href="/instructor/dashboard/courses"><BookCopy /><span>My Courses</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/instructor/dashboard/availability"><Calendar />My Availability</Link>
+              <SidebarMenuButton asChild tooltip="My Availability">
+                <Link href="/instructor/dashboard/availability"><Calendar /><span>My Availability</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

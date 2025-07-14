@@ -237,8 +237,8 @@ const Sidebar = React.forwardRef<
           className={cn(
             "duration-200 fixed inset-y-0 z-10 hidden h-svh w-[--sidebar-width] transition-[left,right,width] ease-linear md:flex",
             side === "left"
-              ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-              : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+              ? "left-0 group-data-[collapsible=offcanvas]:-left-[--sidebar-width]"
+              : "right-0 group-data-[collapsible=offcanvas]:-right-[--sidebar-width]",
             // Adjust the padding for floating and inset variants.
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
@@ -359,7 +359,7 @@ const SidebarHeader = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="header"
-      className={cn("flex h-14 shrink-0 items-center justify-start p-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:py-2", className)}
+      className={cn("flex h-14 shrink-0 items-center justify-start p-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:py-2 group-data-[collapsible=icon]:p-0", className)}
       {...props}
     />
   )
@@ -580,14 +580,17 @@ const SidebarMenuButton = React.forwardRef<
         children: tooltip,
       }
     }
+    
+    // The Tooltip should only be active when the sidebar is collapsed
+    const isTooltipDisabled = state === 'expanded' || isMobile;
 
     return (
-      <Tooltip>
+      <Tooltip disabled={isTooltipDisabled}>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent
           side="right"
           align="center"
-          hidden={state !== "collapsed" || isMobile}
+          hidden={isTooltipDisabled}
           {...tooltip}
         />
       </Tooltip>
