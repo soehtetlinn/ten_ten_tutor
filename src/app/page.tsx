@@ -1,3 +1,157 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import CourseCard from '@/components/course-card';
+import { courses } from '@/lib/mock-data';
+import { CheckCircle, BookOpen, Users, ArrowRight } from 'lucide-react';
+
+const offerings = [
+  {
+    icon: <BookOpen className="h-8 w-8 text-primary" />,
+    title: '1-on-1 Courses',
+    description: 'Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.',
+  },
+  {
+    icon: <Users className="h-8 w-8 text-primary" />,
+    title: 'Tutoring Bundles',
+    description: 'Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.',
+  },
+  {
+    icon: <CheckCircle className="h-8 w-8 text-muted-foreground" />,
+    title: 'Group Courses',
+    description: 'Invite friends, form a group, and split the cost. (Coming Soon!)',
+  },
+];
+
+const testimonials = [
+  {
+    quote: "Dr. Aung Kyaw made complex math problems seem easy. My score improved by 150 points!",
+    name: "Myat Thu",
+    course: "SAT Math Student",
+    avatar: "https://placehold.co/100x100.png",
+  },
+  {
+    quote: "Ma Thida's feedback was incredibly detailed. I finally understood what IELTS examiners are looking for.",
+    name: "Thiri",
+    course: "IELTS Writing Student",
+    avatar: "https://placehold.co/100x100.png",
+  },
+];
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="space-y-20 md:space-y-28">
+      {/* Hero Section */}
+      <section className="container max-w-screen-xl text-center py-20 md:py-32">
+        <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-6">
+          Find your perfect class.
+          <br />
+          <span className="text-primary">Learn 1-on-1, on your time.</span>
+        </h1>
+        <p className="max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground mb-8">
+          Burmese instructors. Flexible schedule. Real exam success.
+        </p>
+        <div className="flex justify-center gap-4">
+          <Button asChild size="lg">
+            <Link href="/courses">
+              Browse Courses <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/teachers">Find a Teacher</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Offerings Section */}
+      <section className="container max-w-screen-xl">
+        <div className="text-center">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Flexible Learning, Tailored for You</h2>
+            <p className="mt-4 text-lg text-muted-foreground">We support various learning formats to match your goals.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-8 mt-12">
+          {offerings.map((offering) => (
+            <Card key={offering.title} className="text-center">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
+                    {offering.icon}
+                </div>
+                <CardTitle className="font-headline pt-4">{offering.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">{offering.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Courses Section */}
+      <section className="container max-w-screen-xl">
+        <div className="text-center">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Featured Courses</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Get started with our most popular courses.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+          {courses.slice(0, 3).map((course) => (
+            <CourseCard key={course.id} course={course} />
+          ))}
+        </div>
+        <div className="text-center mt-12">
+            <Button asChild size="lg" variant="outline">
+                <Link href="/courses">View All Courses</Link>
+            </Button>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="bg-secondary py-20 md:py-28">
+        <div className="container max-w-screen-xl">
+          <div className="text-center">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Success Stories from Our Students</h2>
+            <p className="mt-4 text-lg text-muted-foreground">See how Ten-Ten Tutor has made a difference.</p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8 mt-12">
+            {testimonials.map((testimonial) => (
+              <Card key={testimonial.name} className="bg-card">
+                <CardContent className="pt-6">
+                  <p className="italic text-lg">"{testimonial.quote}"</p>
+                  <div className="flex items-center mt-4">
+                    <Avatar>
+                      <AvatarImage src={testimonial.avatar} data-ai-hint="person" />
+                      <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="ml-4">
+                      <p className="font-semibold">{testimonial.name}</p>
+                      <p className="text-sm text-muted-foreground">{testimonial.course}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Become an Instructor Section */}
+      <section className="container max-w-screen-xl py-20">
+        <div className="bg-primary/10 rounded-lg p-8 md:p-12">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">Share Your Expertise</h2>
+                    <p className="mt-4 text-lg text-muted-foreground">Join our community of instructors and start earning by teaching subjects you're passionate about.</p>
+                    <Button asChild size="lg" className="mt-6">
+                        <Link href="/instructor/submit">Become an Instructor</Link>
+                    </Button>
+                </div>
+                <div className="hidden md:block">
+                    <Image src="https://placehold.co/600x400.png" alt="Instructor teaching online" data-ai-hint="teacher laptop" width={600} height={400} className="rounded-lg shadow-md" />
+                </div>
+            </div>
+        </div>
+      </section>
+    </div>
+  );
 }
