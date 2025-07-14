@@ -2,7 +2,7 @@
 'use client'; 
 
 import { useState } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { courses } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
@@ -10,17 +10,22 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Calendar } from '@/components/ui/calendar';
-import { Star, CheckCircle, BookOpen, Clock, Users, Globe } from 'lucide-react';
-import { format, startOfDay } from 'date-fns';
+import { Progress } from '@/components/ui/progress';
+import { Star, MessageSquare, CalendarPlus, BookOpen, Download, Clock } from 'lucide-react';
+import { format } from 'date-fns';
 
 
-export default function CourseDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function CourseDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
   const course = courses.find((c) => c.id === id);
 
-  const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  // Mock data for an enrolled student
+  const enrollment = {
+    progress: 66,
+    nextSession: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // 3 days from now
+    nextSessionTime: '14:00',
+  };
 
   if (!course) {
     notFound();
@@ -28,17 +33,6 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
 
   const { instructor } = course;
   
-  const today = startOfDay(new Date());
-
-  const availableSlots = date && instructor.availability ? instructor.availability[format(date, 'yyyy-MM-dd')] || [] : [];
-
-  const handleDateSelect = (selectedDate: Date | undefined) => {
-    setDate(selectedDate);
-    setSelectedTime(null);
-  };
-  
-  const availableDays = instructor.availability ? Object.keys(instructor.availability).map(d => new Date(d)) : [];
-
   return (
     <div className="bg-secondary/50">
       {/* Hero Section */}
@@ -63,9 +57,6 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     <Star className="w-5 h-5 fill-current" />
                     <span className="font-bold text-foreground text-lg">{instructor.rating}</span>
                 </div>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-4">
-              {course.tags.map(tag => <Badge key={tag} variant="outline">{tag}</Badge>)}
             </div>
           </div>
         </div>
@@ -105,76 +96,61 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 </CardContent>
             </Card>
 
-            {course.testimonials.length > 0 && (
-              <Card>
-                <CardHeader><CardTitle className="font-headline">Student Testimonials</CardTitle></CardHeader>
-                <CardContent>
-                  {course.testimonials.map((t, i) => (
-                    <blockquote key={i} className="p-4 bg-secondary rounded-lg not-italic">
-                      <p className="mb-2">"{t.quote}"</p>
-                      <footer className="text-sm text-muted-foreground">- {t.studentName}</footer>
-                    </blockquote>
-                  ))}
+             <Card>
+                <CardHeader><CardTitle className="font-headline flex items-center"><BookOpen className="mr-2"/> Course Materials</CardTitle></CardHeader>
+                <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                        <p className="font-medium">SAT Math Full Syllabus.pdf</p>
+                        <Button variant="ghost" size="icon"><Download className="h-5 w-5"/></Button>
+                    </div>
+                     <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                        <p className="font-medium">Practice Test 1.pdf</p>
+                        <Button variant="ghost" size="icon"><Download className="h-5 w-5"/></Button>
+                    </div>
+                     <div className="flex items-center justify-between p-3 bg-secondary rounded-lg">
+                        <p className="font-medium">Session 1 Notes.pdf</p>
+                        <Button variant="ghost" size="icon"><Download className="h-5 w-5"/></Button>
+                    </div>
                 </CardContent>
-              </Card>
-            )}
+            </Card>
 
           </div>
 
           <div className="lg:col-span-1">
-            <Card className="sticky top-24">
-                <CardHeader>
-                    <div className="text-4xl font-bold text-primary">${course.priceUSD}</div>
-                    <div className="text-muted-foreground">{course.priceMMK.toLocaleString()} MMK</div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <ul className="space-y-3 text-sm text-muted-foreground border-b pb-4">
-                        <li className="flex items-center"><BookOpen className="h-4 w-4 mr-2 text-primary" /> <strong>Format:</strong><span className="ml-1">{course.format}</span></li>
-                        <li className="flex items-center"><Users className="h-4 w-4 mr-2 text-primary" /> <strong>Instruction:</strong><span className="ml-1">1-on-1 with Instructor</span></li>
-                        <li className="flex items-center"><Clock className="h-4 w-4 mr-2 text-primary" /> <strong>Schedule:</strong><span className="ml-1">Flexible (Instructor Confirms)</span></li>
-                        <li className="flex items-center"><Globe className="h-4 w-4 mr-2 text-primary" /> <strong>Language:</strong><span className="ml-1">English, Burmese</span></li>
-                        <li className="flex items-center"><CheckCircle className="h-4 w-4 mr-2 text-primary" /> Reschedule up to 12 hours in advance</li>
-                    </ul>
-                    <div className="flex flex-col items-center pt-2">
-                      <h3 className="font-headline text-lg font-semibold mb-2">Book Your First Session</h3>
-                       <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={handleDateSelect}
-                        disabled={(d) => d < today}
-                        modifiers={{ available: availableDays }}
-                        modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
-                        className="rounded-md border p-0"
-                      />
-                      
-                      {date && (
-                        <div className="mt-4 w-full">
-                          <h4 className="text-center font-semibold mb-2">Available times on {format(date, 'PPP')}</h4>
-                          {availableSlots.length > 0 ? (
-                            <div className="grid grid-cols-3 gap-2">
-                              {availableSlots.map(time => (
-                                <Button 
-                                  key={time} 
-                                  variant={selectedTime === time ? "default" : "outline"}
-                                  onClick={() => setSelectedTime(time)}
-                                >
-                                  {time}
-                                </Button>
-                              ))}
-                            </div>
-                          ) : (
-                            <p className="text-center text-sm text-muted-foreground">No available slots on this day.</p>
-                          )}
-                        </div>
-                      )}
-                      
-                      <Button size="lg" className="w-full mt-6" disabled={!selectedTime}>
-                          Request to Book
+            <div className="sticky top-24 space-y-6">
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="font-headline">Student Hub</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                      <div>
+                          <div className="flex justify-between items-center mb-1">
+                              <p className="text-sm text-muted-foreground">Progress</p>
+                              <p className="text-sm font-semibold">{enrollment.progress}%</p>
+                          </div>
+                          <Progress value={enrollment.progress} className="h-2" />
+                      </div>
+                      <Button size="lg" className="w-full">
+                          <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                       </Button>
-                      <p className="text-xs text-muted-foreground mt-2 text-center">You won't be charged yet</p>
-                    </div>
-                </CardContent>
-            </Card>
+                      <Button size="lg" variant="outline" className="w-full">
+                          <CalendarPlus className="mr-2 h-4 w-4" /> Schedule Next Session
+                      </Button>
+                  </CardContent>
+              </Card>
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="font-headline text-lg flex items-center">
+                        <Clock className="mr-2" /> Your Next Session
+                      </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-2xl font-bold">{format(enrollment.nextSession, 'EEE, MMM d')}</p>
+                      <p className="text-lg text-muted-foreground">{enrollment.nextSessionTime}</p>
+                       <Button variant="link" className="p-0 h-auto mt-2">Reschedule</Button>
+                  </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
