@@ -1,7 +1,9 @@
 // src/components/header.tsx
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -21,11 +23,24 @@ const navLinks = [
 ];
 
 export default function Header() {
-  // In a real app, you would have authentication state.
-  // We'll simulate a logged-out state initially.
-  // Set isLoggedIn to true to see the logged-in state.
-  const isLoggedIn = false; 
-  const isInstructor = true; // Assume the logged in user is an instructor
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    // Check localStorage for login state on component mount on client side
+    const loggedInStatus = localStorage.getItem('isLoggedIn') === 'true';
+    setIsLoggedIn(loggedInStatus);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    setIsLoggedIn(false);
+    router.push('/');
+    router.refresh();
+  };
+
+  // Assume the logged in user is an instructor for this demo
+  const isInstructor = true; 
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -113,13 +128,13 @@ export default function Header() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem asChild>
-                   <Link href="#">
+                   <Link href="/instructor/dashboard/profile">
                     <User className="mr-2 h-4 w-4" />
                     <span>My Profile</span>
                   </Link>
                 </DropdownMenuItem>
                  <DropdownMenuSeparator />
-                 <DropdownMenuItem>
+                 <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log Out</span>
                 </DropdownMenuItem>
@@ -133,7 +148,9 @@ export default function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem>Log in as Student</DropdownMenuItem>
-                  <DropdownMenuItem>Log in as Instructor</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                     <Link href="/instructor/login">Log in as Instructor</Link>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
