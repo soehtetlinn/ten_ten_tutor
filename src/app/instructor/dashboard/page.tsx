@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const steps = [
     { id: 'application', title: 'Application', icon: FileText },
@@ -40,7 +41,6 @@ const OnboardingFlow = ({ onOnboardingComplete }: { onOnboardingComplete: () => 
     };
 
     const handleGoToDashboard = () => {
-      // In a real app, you'd link to the course creation page
       onOnboardingComplete();
     }
 
@@ -212,13 +212,55 @@ const DashboardContent = () => (
   </div>
 );
 
+const OnboardingSkeleton = () => (
+    <div className="max-w-3xl mx-auto">
+        <div className="mb-12 space-y-2">
+            <Skeleton className="h-8 w-1/2 mx-auto" />
+            <Skeleton className="h-5 w-3/4 mx-auto" />
+        </div>
+        <div className="flex items-center justify-center mb-12">
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <Skeleton className="h-1 flex-1 mx-4" />
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <Skeleton className="h-1 flex-1 mx-4" />
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <Skeleton className="h-1 flex-1 mx-4" />
+            <Skeleton className="h-12 w-12 rounded-full" />
+        </div>
+        <Card>
+            <CardHeader>
+                <Skeleton className="h-7 w-1/4" />
+                <Skeleton className="h-4 w-1/2" />
+            </CardHeader>
+            <CardContent>
+                <Skeleton className="h-32 w-full" />
+            </CardContent>
+        </Card>
+    </div>
+);
+
 
 export default function InstructorDashboardPage() {
-  // In a real app, this would be determined by the user's status from your database.
-  const [isOnboardingComplete, setIsOnboardingComplete] = useState(false);
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Client-side only check
+    const onboardingStatus = localStorage.getItem('onboardingComplete') === 'true';
+    setIsOnboardingComplete(onboardingStatus);
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('onboardingComplete', 'true');
+    setIsOnboardingComplete(true);
+  };
+  
+  // Render a skeleton or loading state until the client-side check is complete
+  if (isOnboardingComplete === null) {
+    return <OnboardingSkeleton />;
+  }
 
   if (!isOnboardingComplete) {
-    return <OnboardingFlow onOnboardingComplete={() => setIsOnboardingComplete(true)} />;
+    return <OnboardingFlow onOnboardingComplete={handleOnboardingComplete} />;
   }
 
   return <DashboardContent />;
