@@ -144,7 +144,7 @@ export default function Header() {
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem>Sign up as Student</DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/instructor/submit">Sign up as Instructor</Link>
+                    <Link href="/instructor/signup">Sign up as Instructor</Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
