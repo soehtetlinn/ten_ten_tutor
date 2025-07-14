@@ -1,4 +1,4 @@
-import type { CourseDocument } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,12 +7,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
 interface CourseCardProps {
-  course: CourseDocument;
+  course: Course;
 }
 
 export default function CourseCard({ course }: CourseCardProps) {
-  // The course object from Firestore doesn't have the full nested instructor object initially,
-  // so we handle that gracefully.
+  // The course object from mock data has the full instructor object.
   const instructorName = course.instructor?.name || 'Instructor';
   const instructorAvatar = course.instructor?.avatarUrl || '';
 

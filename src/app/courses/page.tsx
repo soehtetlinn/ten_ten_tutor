@@ -1,40 +1,29 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import type { CourseDocument } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { courses as mockCourses } from '@/lib/mock-data';
 
 export default function BrowseCoursesPage() {
-  const [courses, setCourses] = useState<CourseDocument[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [subject, setSubject] = useState('all');
   const [format, setFormat] = useState('all');
   
-  const allSubjects = [...new Set(courses.map(c => c.subject))];
-  const allFormats = [...new Set(courses.map(c => c.format))];
-
+  // Use a useEffect to set the courses from mock data on the client side.
+  // This avoids potential hydration issues if we were to initialize the state directly.
   useEffect(() => {
-    const fetchCourses = async () => {
-      setIsLoading(true);
-      try {
-        const querySnapshot = await getDocs(collection(db, "courses"));
-        const coursesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CourseDocument));
-        setCourses(coursesData);
-      } catch (error) {
-        console.error("Error fetching courses: ", error);
-        // Handle error state, e.g., show a toast notification
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchCourses();
+    // In a real app, you would fetch from a database. Here we use mock data.
+    setCourses(mockCourses);
+    setIsLoading(false);
   }, []);
+  
+  const allSubjects = [...new Set(mockCourses.map(c => c.subject))];
+  const allFormats = [...new Set(mockCourses.map(c => c.format))];
 
   const filteredCourses = courses.filter(course => {
     return (
