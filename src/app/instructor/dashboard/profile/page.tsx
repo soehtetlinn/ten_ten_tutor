@@ -33,10 +33,10 @@ export default function ProfilePage() {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      name: instructorToEdit.name,
-      bio: instructorToEdit.bio,
-      subjects: instructorToEdit.subjects.join(", "),
-      qualifications: instructorToEdit.qualifications.join(", "),
+      name: "",
+      bio: "",
+      subjects: "",
+      qualifications: "",
     },
   });
 
