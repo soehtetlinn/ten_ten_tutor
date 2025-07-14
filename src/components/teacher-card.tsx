@@ -14,13 +14,17 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
   return (
     <Card className="flex flex-col h-full text-center transition-transform transform hover:-translate-y-1 hover:shadow-xl">
       <CardHeader>
-        <Avatar className="h-24 w-24 mx-auto shadow-md">
-          <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-          <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-        </Avatar>
+        <Link href={`/teachers/${instructor.id}`} className="block">
+          <Avatar className="h-24 w-24 mx-auto shadow-md">
+            <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
+            <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+          </Avatar>
+        </Link>
       </CardHeader>
       <CardContent className="flex-grow">
-        <h3 className="font-bold text-xl font-headline">{instructor.name}</h3>
+        <h3 className="font-bold text-xl font-headline">
+          <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
+        </h3>
         <div className="flex items-center justify-center gap-1 text-amber-400 my-2">
             <Star className="w-4 h-4 fill-current" />
             <span className="font-bold text-foreground">{instructor.rating}</span>
@@ -35,7 +39,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
       </CardContent>
       <CardFooter className="justify-center">
         <Button asChild>
-            <Link href="#">View Profile</Link>
+            <Link href={`/teachers/${instructor.id}`}>View Profile</Link>
         </Button>
       </CardFooter>
     </Card>

@@ -5,31 +5,48 @@ export const instructors: Instructor[] = [
     id: '1',
     name: 'Dr. Aung Kyaw',
     avatarUrl: 'https://placehold.co/100x100.png',
-    bio: 'Experienced SAT Math tutor with a PhD in Physics. Helping students achieve their dream scores for over 10 years.',
+    bio: 'Experienced SAT Math tutor with a PhD in Physics. Helping students achieve their dream scores for over 10 years. My teaching philosophy is centered on building a strong conceptual foundation, followed by rigorous practice. I believe in personalizing my approach to fit each student\'s unique learning style and pace.',
     rating: 4.9,
     reviews: 120,
     subjects: ['SAT Math', 'IGCSE Physics', 'Calculus'],
     qualifications: ['PhD in Physics', '10+ years of tutoring experience'],
+    availability: {
+      [new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['09:00', '11:00', '14:00', '16:00'],
+      [new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['10:00', '12:00', '15:00'],
+      [new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['09:00', '11:00', '13:00', '15:00'],
+      [new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['10:00', '14:00'],
+    }
   },
   {
     id: '2',
     name: 'Ma Thida',
     avatarUrl: 'https://placehold.co/100x100.png',
-    bio: 'Certified IELTS instructor specializing in Writing and Speaking modules. My students consistently score 7.0 and above.',
+    bio: 'Certified IELTS instructor specializing in Writing and Speaking modules. My students consistently score 7.0 and above. I focus on providing actionable feedback and practical strategies that students can apply on exam day. My goal is to build your confidence and help you communicate effectively in English.',
     rating: 4.8,
     reviews: 95,
     subjects: ['IELTS', 'Business English', 'Academic Writing'],
     qualifications: ['CELTA Certified', 'MA in Applied Linguistics'],
+    availability: {
+      [new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['13:00', '15:00', '17:00'],
+      [new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['13:00', '15:00'],
+      [new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['14:00', '16:00', '18:00'],
+    }
   },
   {
     id: '3',
     name: 'Ko Zayar',
     avatarUrl: 'https://placehold.co/100x100.png',
-    bio: 'HSK and Chinese language expert. I make learning Mandarin fun and effective, from beginner to advanced levels.',
+    bio: 'HSK and Chinese language expert. I make learning Mandarin fun and effective, from beginner to advanced levels. I use a variety of interactive methods to keep students engaged and motivated. Learning a new language is a journey, and I am excited to guide you every step of the way.',
     rating: 5.0,
     reviews: 88,
     subjects: ['HSK Prep', 'Conversational Chinese', 'Burmese for Foreigners'],
     qualifications: ['HSK Level 6', 'Native Mandarin Speaker'],
+     availability: {
+      [new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['18:00', '19:00', '20:00'],
+      [new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['18:00', '19:00'],
+      [new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['19:00', '20:00'],
+      [new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['18:00', '20:00'],
+    }
   }
 ];
 

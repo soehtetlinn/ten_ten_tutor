@@ -7,6 +7,9 @@ export type Instructor = {
   reviews: number;
   subjects: string[];
   qualifications: string[];
+  availability?: {
+    [key: string]: string[]; // e.g. { "2024-08-15": ["09:00", "11:00", "14:00"] }
+  };
 };
 
 export type Course = {
