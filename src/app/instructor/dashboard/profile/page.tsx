@@ -62,7 +62,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-2xl mx-auto">
       <div>
         <h1 className="text-3xl font-bold font-headline">My Profile</h1>
         <p className="text-muted-foreground mt-1">This information will be displayed on your public instructor page.</p>
