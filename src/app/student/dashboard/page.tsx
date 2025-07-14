@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { BookCopy, MessageSquare, Award, ArrowRight } from "lucide-react";
+import { BookCopy, MessageSquare, Award, ArrowRight, Calendar } from "lucide-react";
 
 export default function StudentDashboardPage() {
   return (
@@ -24,6 +24,21 @@ export default function StudentDashboardPage() {
           <CardContent>
             <Button asChild>
               <Link href="/student/dashboard/my-courses">View My Courses <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-headline">My Calendar</CardTitle>
+              <Calendar className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>View your upcoming class schedule.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/student/dashboard/calendar">View Calendar <ArrowRight className="ml-2" /></Link>
             </Button>
           </CardContent>
         </Card>
