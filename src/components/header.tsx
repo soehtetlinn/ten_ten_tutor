@@ -24,23 +24,28 @@ const navLinks = [
 
 export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userType, setUserType] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     // Check localStorage for login state on component mount on client side
     const loggedInStatus = localStorage.getItem('isLoggedIn') === 'true';
+    const storedUserType = localStorage.getItem('userType');
     setIsLoggedIn(loggedInStatus);
+    setUserType(storedUserType);
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userType');
     setIsLoggedIn(false);
+    setUserType(null);
     router.push('/');
     router.refresh();
   };
-
-  // Assume the logged in user is an instructor for this demo
-  const isInstructor = true; 
+  
+  const isInstructor = userType === 'instructor';
+  const isStudent = userType === 'student';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -96,6 +101,14 @@ export default function Header() {
                       Instructor Dashboard
                     </Link>
                 )}
+                 {isLoggedIn && isStudent && (
+                    <Link
+                      href="/student/dashboard"
+                      className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
+                    >
+                      Student Dashboard
+                    </Link>
+                )}
               </nav>
             </SheetContent>
           </Sheet>
@@ -127,8 +140,16 @@ export default function Header() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                {isStudent && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/student/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Student Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
-                   <Link href="/instructor/dashboard/profile">
+                   <Link href={isInstructor ? "/instructor/dashboard/profile" : "#"}>
                     <User className="mr-2 h-4 w-4" />
                     <span>My Profile</span>
                   </Link>
@@ -147,7 +168,9 @@ export default function Header() {
                   <Button variant="ghost">Log In</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>Log in as Student</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/student/login">Log in as Student</Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                      <Link href="/instructor/login">Log in as Instructor</Link>
                   </DropdownMenuItem>
@@ -159,7 +182,9 @@ export default function Header() {
                   <Button>Sign Up</Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>Sign up as Student</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/student/signup">Sign up as Student</Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/instructor/signup">Sign up as Instructor</Link>
                   </DropdownMenuItem>

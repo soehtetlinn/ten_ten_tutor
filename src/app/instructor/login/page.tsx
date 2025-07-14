@@ -49,8 +49,8 @@ export default function InstructorLoginPage() {
     });
 
     // In a real app, you would set auth state here.
-    // For now, we just redirect.
     localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userType', 'instructor');
     router.push('/instructor/dashboard');
     router.refresh(); // a small hack to force header to re-render
   };

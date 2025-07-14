@@ -53,6 +53,8 @@ export default function InstructorSignUpPage() {
       description: "Let's get your application started.",
     });
 
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userType', 'instructor');
     router.push('/instructor/dashboard');
   };
 
@@ -106,7 +108,7 @@ export default function InstructorSignUpPage() {
               </form>
             </Form>
              <p className="mt-6 text-center text-sm text-muted-foreground">
-                Already have an account? <Link href="#" className="font-semibold text-primary hover:underline">Log In</Link>
+                Already have an account? <Link href="/instructor/login" className="font-semibold text-primary hover:underline">Log In</Link>
             </p>
           </CardContent>
         </Card>
