@@ -7,20 +7,14 @@ import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import { courses } from "@/lib/mock-data";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { useState, useEffect } from "react";
 
 // For demonstration, we'll only show courses for the first instructor.
 const instructorId = '1';
 
 export default function CoursesPage() {
-  const [instructorCourses, setInstructorCourses] = useState(courses.filter(c => c.instructor.id === instructorId));
-
-  useEffect(() => {
-    // This effect will re-run if the courses mock data changes,
-    // which can happen when a new course is added.
-    setInstructorCourses(courses.filter(c => c.instructor.id === instructorId));
-  }, []); // Dependency on `courses` is implicit as it's a module-level import that might change
-
+  // Directly filter the imported courses array. This ensures that any in-memory additions
+  // from the "Add New Course" page are immediately reflected here.
+  const instructorCourses = courses.filter(c => c.instructor.id === instructorId);
 
   return (
     <div className="space-y-6">
