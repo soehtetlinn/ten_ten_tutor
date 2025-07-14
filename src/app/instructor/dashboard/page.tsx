@@ -6,12 +6,14 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { User, BookCopy, Calendar, ArrowRight, FileText, UserCheck, Video, Rocket, Loader2 } from "lucide-react";
+import { User, BookCopy, Calendar, ArrowRight, FileText, UserCheck, Video, Rocket, Loader2, DollarSign, Users, Clock } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 
 const steps = [
     { id: 'application', title: 'Application', icon: FileText },
@@ -100,7 +102,7 @@ const OnboardingFlow = ({ onOnboardingComplete }: { onOnboardingComplete: () => 
                  return (
                     <div className="text-center">
                         <p className="text-muted-foreground mb-4">You're all set! The final step is to create your first course offering. This will make your profile visible to students.</p>
-                        <Button onClick={handleGoToDashboard}>Create Your First Course</Button>
+                        <Button asChild><Link href="/instructor/submit">Create Your First Course</Link></Button>
                     </div>
                 );
             default:
@@ -156,6 +158,19 @@ const OnboardingFlow = ({ onOnboardingComplete }: { onOnboardingComplete: () => 
 };
 
 
+// Mock data for the dashboard
+const dashboardData = {
+    revenueThisMonth: 450.00,
+    totalStudents: 12,
+    coursesOffered: 3,
+    upcomingAppointments: [
+        { id: 1, studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math Masterclass", time: "Tomorrow, 10:00 AM" },
+        { id: 2, studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing Boost", time: "Tomorrow, 2:00 PM" },
+        { id: 3, studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math Masterclass", time: "July 28, 9:00 AM" },
+    ]
+}
+
+
 const DashboardContent = () => (
   <div className="space-y-8">
     <div>
@@ -164,50 +179,87 @@ const DashboardContent = () => (
     </div>
 
     <div className="grid md:grid-cols-3 gap-6">
-      <Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Revenue (This Month)</CardTitle>
+            <DollarSign className="w-4 h-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${dashboardData.revenueThisMonth.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+            <Users className="w-4 h-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+{dashboardData.totalStudents}</div>
+            <p className="text-xs text-muted-foreground">3 currently active</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Courses Offered</CardTitle>
+            <BookCopy className="w-4 h-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{dashboardData.coursesOffered}</div>
+            <p className="text-xs text-muted-foreground">1 new course this month</p>
+          </CardContent>
+        </Card>
+    </div>
+
+    <div className="grid lg:grid-cols-3 gap-6">
+      <Card className="lg:col-span-2">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="font-headline">My Profile</CardTitle>
-            <User className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <CardDescription>Keep your public instructor profile up-to-date.</CardDescription>
+          <CardTitle>Upcoming Appointments</CardTitle>
+          <CardDescription>Your next scheduled classes.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
-            <Link href="/instructor/dashboard/profile">Edit Profile <ArrowRight className="ml-2" /></Link>
-          </Button>
+          <div className="space-y-4">
+            {dashboardData.upcomingAppointments.map(appt => (
+              <div key={appt.id} className="flex items-center gap-4 p-2 rounded-lg hover:bg-secondary/50">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
+                  <AvatarFallback>{appt.studentName.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <p className="font-semibold">{appt.studentName}</p>
+                  <p className="text-sm text-muted-foreground">{appt.courseTitle}</p>
+                </div>
+                <div className="text-right">
+                    <p className="text-sm font-medium">{appt.time}</p>
+                    <Badge variant="secondary" className="mt-1">Confirmed</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">My Courses</CardTitle>
-              <BookCopy className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <CardDescription>Manage your course offerings and add new ones.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href="/instructor/dashboard/courses">Manage Courses <ArrowRight className="ml-2" /></Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-           <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">My Availability</CardTitle>
-              <Calendar className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <CardDescription>Set your teaching schedule for students to book.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href="/instructor/dashboard/availability">Set Availability <ArrowRight className="ml-2" /></Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">Quick Links</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
+            <Button asChild variant="outline">
+              <Link href="/instructor/dashboard/courses"><BookCopy className="mr-2"/>Courses</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/instructor/dashboard/availability"><Calendar className="mr-2"/>Availability</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/instructor/dashboard/earnings"><DollarSign className="mr-2"/>Earnings</Link>
+            </Button>
+             <Button asChild variant="outline">
+              <Link href="/instructor/dashboard/profile"><User className="mr-2"/>Profile</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   </div>
 );
