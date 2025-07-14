@@ -53,7 +53,7 @@ export default function InstructorSignUpPage() {
       description: "Let's get your application started.",
     });
 
-    router.push('/instructor/onboarding');
+    router.push('/instructor/dashboard');
   };
 
   return (
