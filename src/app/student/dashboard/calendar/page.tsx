@@ -4,14 +4,13 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { courses, instructors } from '@/lib/mock-data';
 import { format } from 'date-fns';
-import { Clock, BookOpen, User, CalendarDays } from 'lucide-react';
+import { Clock, BookOpen, CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 
 // Mock data for student's booked sessions
 // In a real app, this would be fetched from the database for the logged-in student
-const bookedSessions = {
+const bookedSessions: Record<string, { time: string; courseId: string; courseTitle: string; instructorName: string; }[]> = {
   // Using a date string in 'yyyy-MM-dd' format as the key
   [format(new Date(), 'yyyy-MM-dd')]: [
     { time: '14:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
@@ -24,6 +23,7 @@ const bookedSessions = {
     { time: '10:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
   ],
 };
+
 
 export default function CalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -43,14 +43,24 @@ export default function CalendarPage() {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
         <div className="lg:col-span-2">
            <Card>
-              <CardContent className="p-2 md:p-4">
+              <CardContent className="p-2 md:p-4 flex justify-center">
                  <Calendar
                   mode="single"
                   selected={date}
                   onSelect={setDate}
                   modifiers={{ booked: bookedDays }}
-                  modifiersStyles={{ booked: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
-                  className="w-full"
+                  modifiersStyles={{ 
+                    booked: { 
+                      borderColor: 'hsl(var(--primary))',
+                      borderWidth: '2px',
+                      borderRadius: 'var(--radius)',
+                    },
+                    selected: {
+                      backgroundColor: 'hsl(var(--primary))',
+                      color: 'hsl(var(--primary-foreground))',
+                    }
+                  }}
+                  className="w-full max-w-md"
                 />
               </CardContent>
            </Card>
