@@ -1,18 +1,22 @@
+// src/components/header.tsx
 "use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, GraduationCap } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Browse Courses" },
   { href: "/teachers", label: "Find a Teacher" },
-  { href: "/instructor/submit", label: "Become an Instructor" },
 ];
 
 export default function Header() {
+  // In a real app, you would have authentication state.
+  const isLoggedIn = true; 
+  const isInstructor = true;
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
@@ -59,6 +63,14 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
+                 {isInstructor && (
+                    <Link
+                      href="/instructor/dashboard"
+                      className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
+                    >
+                      Instructor Dashboard
+                    </Link>
+                )}
               </nav>
             </SheetContent>
           </Sheet>
@@ -71,8 +83,24 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Button variant="ghost">Log In</Button>
-          <Button>Sign Up</Button>
+          {isLoggedIn ? (
+            <>
+              {isInstructor && (
+                 <Button variant="outline" size="sm" asChild className="hidden md:flex">
+                    <Link href="/instructor/dashboard">
+                        <LayoutDashboard className="mr-2" />
+                        Instructor Dashboard
+                    </Link>
+                 </Button>
+              )}
+              <Button variant="ghost">Log Out</Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost">Log In</Button>
+              <Button>Sign Up</Button>
+            </>
+          )}
         </div>
       </div>
     </header>
