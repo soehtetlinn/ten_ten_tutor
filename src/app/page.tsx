@@ -7,26 +7,6 @@ import CourseCard from '@/components/course-card';
 import { courses } from '@/lib/mock-data';
 import { CheckCircle, BookOpen, Users, ArrowRight } from 'lucide-react';
 
-const offerings = [
-  {
-    icon: <BookOpen className="h-8 w-8 text-primary" />,
-    title: '1-on-1 Courses',
-    description: 'Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.',
-    href: '/courses?format=1-on-1+Course',
-  },
-  {
-    icon: <Users className="h-8 w-8 text-primary" />,
-    title: 'Tutoring Bundles',
-    description: 'Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.',
-    href: '/courses?format=Tutoring+Bundle',
-  },
-  {
-    icon: <CheckCircle className="h-8 w-8 text-muted-foreground" />,
-    title: 'Group Courses',
-    description: 'Invite friends, form a group, and split the cost. (Coming Soon!)',
-    href: '/courses?format=Group+Course',
-  },
-];
 
 const testimonials = [
   {
@@ -42,6 +22,11 @@ const testimonials = [
     avatar: "https://placehold.co/100x100.png",
   },
 ];
+
+const oneOnOneCourses = courses.filter(c => c.format === '1-on-1 Course');
+const tutoringBundles = courses.filter(c => c.format === 'Tutoring Bundle');
+const groupCourses = courses.filter(c => c.format === 'Group Course');
+
 
 export default function Home() {
   return (
@@ -68,50 +53,38 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Offerings Section */}
+      {/* 1-on-1 Courses Section */}
       <section className="container max-w-screen-xl">
         <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Flexible Learning, Tailored for You</h2>
-            <p className="mt-4 text-lg text-muted-foreground">We support various learning formats to match your goals.</p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8 mt-12">
-          {offerings.map((offering) => (
-            <Card key={offering.title} className="text-center flex flex-col">
-              <CardHeader>
-                <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
-                    {offering.icon}
-                </div>
-                <CardTitle className="font-headline pt-4">{offering.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-muted-foreground">{offering.description}</p>
-              </CardContent>
-              <CardFooter className="justify-center pt-4">
-                <Button asChild variant="ghost" className="text-primary hover:text-primary">
-                  <Link href={offering.href}>
-                    Browse Classes <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Courses Section */}
-      <section className="container max-w-screen-xl">
-        <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Featured Courses</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Get started with our most popular courses.</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">1-on-1 Courses</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {courses.slice(0, 3).map((course) => (
+          {oneOnOneCourses.slice(0, 3).map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>
-        <div className="text-center mt-12">
+         <div className="text-center mt-12">
             <Button asChild size="lg" variant="outline">
-                <Link href="/courses">View All Courses</Link>
+                <Link href="/courses?format=1-on-1+Course">View All 1-on-1 Courses</Link>
+            </Button>
+        </div>
+      </section>
+      
+      {/* Tutoring Bundles Section */}
+      <section className="container max-w-screen-xl">
+        <div className="text-center">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Tutoring Bundles</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 justify-center">
+          {tutoringBundles.slice(0, 3).map((course) => (
+            <CourseCard key={course.id} course={course} />
+          ))}
+        </div>
+         <div className="text-center mt-12">
+            <Button asChild size="lg" variant="outline">
+                <Link href="/courses?format=Tutoring+Bundle">View All Tutoring Bundles</Link>
             </Button>
         </div>
       </section>
