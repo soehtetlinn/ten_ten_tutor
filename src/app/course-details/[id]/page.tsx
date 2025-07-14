@@ -1,0 +1,164 @@
+// src/app/course-details/[id]/page.tsx
+'use client';
+
+import { useParams, notFound } from 'next/navigation';
+import Image from 'next/image';
+import { courses } from '@/lib/mock-data';
+import CourseCard from '@/components/course-card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare } from 'lucide-react';
+import Link from 'next/link';
+
+export default function PublicCourseDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const course = courses.find((c) => c.id === id);
+
+  if (!course) {
+    notFound();
+  }
+
+  const { instructor, testimonials } = course;
+  const relatedCourses = courses.filter(c => c.subject === course.subject && c.id !== course.id).slice(0, 2);
+
+  return (
+    <div className="bg-secondary/20">
+      <div className="container max-w-screen-xl py-12">
+        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-8">
+            <div>
+              <p className="text-primary font-semibold mb-2">{course.subject}</p>
+              <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
+              <p className="mt-4 text-lg text-muted-foreground">{course.subtitle}</p>
+            </div>
+
+            <Image
+              src={course.imageUrl}
+              alt={course.title}
+              width={800}
+              height={450}
+              className="w-full rounded-lg shadow-lg"
+              data-ai-hint={`${course.subject.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+            />
+            
+            <Card>
+                <CardHeader><CardTitle className="font-headline">What you'll learn</CardTitle></CardHeader>
+                <CardContent>
+                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                        {course.sessionPlan.map((session, index) => (
+                            <li key={index} className="flex items-start">
+                                <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
+                                <span><span className="font-semibold">{session.title}:</span> {session.description}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                    {course.sessionPlan.map((session, index) => (
+                         <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
+                           <div className="font-bold text-primary mr-4">{`S${index+1}`}</div>
+                           <div>
+                             <h3 className="font-semibold">{session.title}</h3>
+                             <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
+                           </div>
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+            
+            {testimonials.length > 0 && (
+                <Card>
+                    <CardHeader><CardTitle className="font-headline">What Students Are Saying</CardTitle></CardHeader>
+                    <CardContent className="space-y-6">
+                        {testimonials.map((testimonial, index) => (
+                           <blockquote key={index} className="border-l-4 border-primary pl-4 italic">
+                             <p>"{testimonial.quote}"</p>
+                             <footer className="mt-2 font-semibold not-italic">- {testimonial.studentName}</footer>
+                           </blockquote>
+                        ))}
+                    </CardContent>
+                </Card>
+            )}
+            
+            <Card>
+                <CardHeader><CardTitle className="font-headline">About the Instructor</CardTitle></CardHeader>
+                <CardContent>
+                    <div className="flex items-center gap-4">
+                        <Avatar className="h-20 w-20">
+                            <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
+                            <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <h3 className="text-xl font-bold">{instructor.name}</h3>
+                             <div className="flex items-center gap-1 text-amber-400 mt-1">
+                                <Star className="w-5 h-5 fill-current" />
+                                <span className="font-bold text-foreground text-base">{instructor.rating}</span>
+                                <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p className="mt-4 text-muted-foreground">{instructor.bio}</p>
+                    <Button variant="secondary" className="mt-4" asChild>
+                        <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+
+          </div>
+
+          {/* Right Column (Sticky) */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 space-y-6">
+              <Card className="shadow-lg">
+                  <CardHeader>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
+                      <CardDescription>or {course.priceMMK} MMK</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Button size="lg" className="w-full">Enroll Now</Button>
+                    <Button variant="outline" className="w-full">
+                        <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
+                    </Button>
+                    <div className="text-sm text-muted-foreground pt-4 space-y-3">
+                         <div className="flex items-center gap-3">
+                            <BookOpen className="h-5 w-5 text-primary"/>
+                            <span>{course.sessionPlan.length} sessions</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Users className="h-5 w-5 text-primary"/>
+                            <span>{course.format}</span>
+                        </div>
+                    </div>
+                  </CardContent>
+              </Card>
+                
+               {relatedCourses.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline">Related Courses</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                       {relatedCourses.map(relatedCourse => (
+                         <div key={relatedCourse.id}>
+                            <Link href={`/course-details/${relatedCourse.id}`} className="font-semibold hover:text-primary">{relatedCourse.title}</Link>
+                            <p className="text-sm text-muted-foreground">by {relatedCourse.instructor.name}</p>
+                        </div>
+                       ))}
+                    </CardContent>
+                </Card>
+               )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

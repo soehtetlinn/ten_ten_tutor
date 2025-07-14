@@ -18,7 +18,7 @@ export default function CourseCard({ course }: CourseCardProps) {
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
       <CardHeader className="p-0">
-        <Link href={`/courses/${course.id}`} className="block">
+        <Link href={`/course-details/${course.id}`} className="block">
           <Image
             src={course.imageUrl}
             alt={course.title}
@@ -31,7 +31,7 @@ export default function CourseCard({ course }: CourseCardProps) {
         <div className="p-6">
             <Badge variant="secondary" className="mb-2">{course.subject}</Badge>
             <CardTitle className="font-headline text-xl leading-tight">
-                <Link href={`/courses/${course.id}`}>{course.title}</Link>
+                <Link href={`/course-details/${course.id}`}>{course.title}</Link>
             </CardTitle>
         </div>
       </CardHeader>
@@ -50,7 +50,7 @@ export default function CourseCard({ course }: CourseCardProps) {
           ${course.priceUSD}
         </div>
         <Button asChild variant="outline">
-            <Link href={`/courses/${course.id}`}>View Details</Link>
+            <Link href={`/course-details/${course.id}`}>View Details</Link>
         </Button>
       </CardFooter>
     </Card>
