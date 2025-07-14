@@ -4,7 +4,15 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, GraduationCap, LayoutDashboard } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -14,8 +22,10 @@ const navLinks = [
 
 export default function Header() {
   // In a real app, you would have authentication state.
-  const isLoggedIn = true; 
-  const isInstructor = true;
+  // We'll simulate a logged-out state initially.
+  // Set isLoggedIn to true to see the logged-in state.
+  const isLoggedIn = false; 
+  const isInstructor = true; // Assume the logged in user is an instructor
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -63,7 +73,7 @@ export default function Header() {
                     {link.label}
                   </Link>
                 ))}
-                 {isInstructor && (
+                 {isLoggedIn && isInstructor && (
                     <Link
                       href="/instructor/dashboard"
                       className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
@@ -84,21 +94,60 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-2">
           {isLoggedIn ? (
-            <>
-              {isInstructor && (
-                 <Button variant="outline" size="sm" asChild className="hidden md:flex">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost">
+                  My Account
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {isInstructor && (
+                  <DropdownMenuItem asChild>
                     <Link href="/instructor/dashboard">
-                        <LayoutDashboard className="mr-2" />
-                        Instructor Dashboard
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Instructor Dashboard</span>
                     </Link>
-                 </Button>
-              )}
-              <Button variant="ghost">Log Out</Button>
-            </>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                   <Link href="#">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>My Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuSeparator />
+                 <DropdownMenuItem>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
-              <Button variant="ghost">Log In</Button>
-              <Button>Sign Up</Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost">Log In</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Log in as Student</DropdownMenuItem>
+                  <DropdownMenuItem>Log in as Instructor</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button>Sign Up</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>Sign up as Student</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/instructor/submit">Sign up as Instructor</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
         </div>
