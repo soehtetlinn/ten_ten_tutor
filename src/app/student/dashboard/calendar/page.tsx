@@ -1,7 +1,7 @@
 // src/app/student/dashboard/calendar/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { format } from 'date-fns';
@@ -10,23 +10,30 @@ import Link from 'next/link';
 
 // Mock data for student's booked sessions
 // In a real app, this would be fetched from the database for the logged-in student
-const bookedSessions: Record<string, { time: string; courseId: string; courseTitle: string; instructorName: string; }[]> = {
-  // Using a date string in 'yyyy-MM-dd' format as the key
-  [format(new Date(), 'yyyy-MM-dd')]: [
-    { time: '14:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
-  ],
-  [format(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: [
-    { time: '09:00', courseId: '2', courseTitle: 'IELTS Writing Boost', instructorName: 'Ma Thida' },
-    { time: '11:00', courseId: '2', courseTitle: 'IELTS Writing Boost', instructorName: 'Ma Thida' },
-  ],
-   [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: [
-    { time: '10:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
-  ],
-};
+type BookedSessions = Record<string, { time: string; courseId: string; courseTitle: string; instructorName: string; }[]>;
 
 
 export default function CalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [bookedSessions, setBookedSessions] = useState<BookedSessions>({});
+
+  useEffect(() => {
+    // Generate mock data on the client side to prevent hydration errors
+    const generateMockData = (): BookedSessions => ({
+      [format(new Date(), 'yyyy-MM-dd')]: [
+        { time: '14:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
+      ],
+      [format(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: [
+        { time: '09:00', courseId: '2', courseTitle: 'IELTS Writing Boost', instructorName: 'Ma Thida' },
+        { time: '11:00', courseId: '2', courseTitle: 'IELTS Writing Boost', instructorName: 'Ma Thida' },
+      ],
+      [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: [
+        { time: '10:00', courseId: '1', courseTitle: 'SAT Math Masterclass', instructorName: 'Dr. Aung Kyaw' },
+      ],
+    });
+    setBookedSessions(generateMockData());
+  }, []);
+
 
   const bookedDays = Object.keys(bookedSessions).map(d => new Date(d));
   const selectedDaySessions = date ? bookedSessions[format(date, 'yyyy-MM-dd')] || [] : [];
