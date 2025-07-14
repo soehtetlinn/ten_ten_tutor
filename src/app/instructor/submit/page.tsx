@@ -127,8 +127,8 @@ export default function SubmitCoursePage() {
 
     setIsSubmitting(false);
     toast({
-      title: "Course Submitted!",
-      description: "Your new course has been added and is pending review.",
+      title: "Course Published!",
+      description: "Your new course is now live and visible to students.",
     });
     router.push("/instructor/dashboard/courses");
   };
@@ -285,7 +285,7 @@ export default function SubmitCoursePage() {
             <div className="flex justify-end">
               <Button type="submit" disabled={isSubmitting} size="lg">
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Submit for Review
+                Publish Course
               </Button>
             </div>
         </form>
