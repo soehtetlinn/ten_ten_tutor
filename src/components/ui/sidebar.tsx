@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -567,7 +568,6 @@ const SidebarMenuButton = React.forwardRef<
         {...props}
       >
         {children}
-        <span className="group-data-[collapsible=icon]:hidden">{props.title}</span>
       </Comp>
     )
 
