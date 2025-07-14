@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, MailCheck } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -27,7 +27,6 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function InstructorSignUpPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -48,39 +47,14 @@ export default function InstructorSignUpPage() {
     console.log("Creating instructor account:", data.email);
     
     setIsLoading(false);
-    setIsSubmitted(true);
+    
     toast({
       title: "Account Created!",
-      description: "Please check your email to confirm your account.",
+      description: "Let's get your application started.",
     });
 
-    // In a real app, you would wait for email confirmation.
-    // For this demo, we'll redirect to the onboarding flow after a delay.
-    setTimeout(() => {
-        router.push('/instructor/onboarding');
-    }, 3000)
+    router.push('/instructor/onboarding');
   };
-
-  if (isSubmitted) {
-    return (
-       <div className="container max-w-lg py-20 text-center">
-            <Card>
-                <CardHeader>
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50">
-                        <MailCheck className="h-6 w-6 text-green-600 dark:text-green-400" />
-                    </div>
-                    <CardTitle className="mt-4 font-headline">Confirm Your Email</CardTitle>
-                    <CardDescription>
-                        We've sent a confirmation link to <span className="font-semibold text-primary">{form.getValues('email')}</span>. Please check your inbox and follow the instructions to activate your account.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                   <p className="text-sm text-muted-foreground">Redirecting to onboarding...</p>
-                </CardContent>
-            </Card>
-       </div>
-    )
-  }
 
   return (
     <div className="container max-w-lg py-20">
