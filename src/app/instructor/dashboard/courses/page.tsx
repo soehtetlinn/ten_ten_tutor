@@ -50,9 +50,11 @@ export default function CoursesPage() {
                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{course.subtitle}</p>
               </CardContent>
               <CardFooter className="flex gap-2">
-                <Button variant="outline" size="sm" className="w-full">
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
+                 <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href={`/instructor/courses/${course.id}/edit`}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
+                  </Link>
                 </Button>
                 <Button variant="destructive" size="sm" className="w-full">
                    <Trash2 className="mr-2 h-4 w-4" />
