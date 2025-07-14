@@ -13,7 +13,7 @@ const instructorId = '1';
 
 export default function CoursesPage() {
   // Directly filter the imported courses array. This ensures that any in-memory additions
-  // from the "Add New Course" page are immediately reflected here.
+  // from the "Add New Course" page are immediately reflected here upon navigation.
   const instructorCourses = courses.filter(c => c.instructor.id === instructorId);
 
   return (
