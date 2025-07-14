@@ -14,7 +14,7 @@ import { Star, Award, BookOpen, Clock } from 'lucide-react';
 import { format, startOfDay } from 'date-fns';
 
 export default function TeacherProfilePage({ params }: { params: { id: string } }) {
-  const id = params.id;
+  const { id } = params;
   const instructor = useMemo(() => instructors.find((i) => i.id === id), [id]);
   const instructorCourses = useMemo(() => courses.filter((c) => c.instructor.id === id), [id]);
   

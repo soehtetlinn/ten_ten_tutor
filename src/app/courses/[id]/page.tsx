@@ -16,7 +16,8 @@ import { format, startOfDay } from 'date-fns';
 
 
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
-  const course = courses.find((c) => c.id === params.id);
+  const { id } = params;
+  const course = courses.find((c) => c.id === id);
 
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
