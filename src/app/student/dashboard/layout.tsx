@@ -1,6 +1,6 @@
 // src/app/student/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarTrigger, SidebarHeader } from "@/components/ui/sidebar";
-import { Home, User, BookCopy, MessageSquare, Award, GraduationCap, Calendar } from "lucide-react";
+import { Home, User, BookCopy, MessageSquare, Award, Calendar } from "lucide-react";
 import Link from "next/link";
 
 export default function StudentDashboardLayout({
@@ -13,10 +13,7 @@ export default function StudentDashboardLayout({
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block">
           <SidebarHeader>
-             <Link href="/" className="flex items-center space-x-2">
-                <GraduationCap className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg font-headline">Ten-Ten Tutor</span>
-             </Link>
+             <SidebarTrigger />
           </SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -53,7 +50,6 @@ export default function StudentDashboardLayout({
         </Sidebar>
         <SidebarInset className="w-full">
             <header className="flex items-center gap-4 border-b p-4 h-14">
-              <SidebarTrigger />
             </header>
             <div className="p-4 md:p-8">
               {children}
