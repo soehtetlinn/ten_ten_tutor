@@ -10,6 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight } from 'lucide-react';
 import { format, startOfDay } from 'date-fns';
 import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -22,6 +23,7 @@ export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
   const course = courses.find((c) => c.id === id);
+  const { toast } = useToast();
 
   if (!course) {
     notFound();
