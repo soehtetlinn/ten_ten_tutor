@@ -293,27 +293,5 @@ const OnboardingSkeleton = () => (
 
 
 export default function InstructorDashboardPage() {
-  const [isOnboardingComplete, setIsOnboardingComplete] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // Client-side only check
-    const onboardingStatus = localStorage.getItem('onboardingComplete') === 'true';
-    setIsOnboardingComplete(onboardingStatus);
-  }, []);
-
-  const handleOnboardingComplete = () => {
-    localStorage.setItem('onboardingComplete', 'true');
-    setIsOnboardingComplete(true);
-  };
-  
-  // Render a skeleton or loading state until the client-side check is complete
-  if (isOnboardingComplete === null) {
-    return <OnboardingSkeleton />;
-  }
-
-  if (!isOnboardingComplete) {
-    return <OnboardingFlow onOnboardingComplete={handleOnboardingComplete} />;
-  }
-
   return <DashboardContent />;
 }
