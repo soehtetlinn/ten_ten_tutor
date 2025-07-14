@@ -23,7 +23,7 @@ export default function StudentDashboardPage() {
           </CardHeader>
           <CardContent>
             <Button asChild>
-              <Link href="#">View My Courses <ArrowRight className="ml-2" /></Link>
+              <Link href="/student/dashboard/my-courses">View My Courses <ArrowRight className="ml-2" /></Link>
             </Button>
           </CardContent>
         </Card>

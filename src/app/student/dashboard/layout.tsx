@@ -25,7 +25,7 @@ export default function StudentDashboardLayout({
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="My Courses">
-                <Link href="#"><BookCopy /></Link>
+                <Link href="/student/dashboard/my-courses"><BookCopy /></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
