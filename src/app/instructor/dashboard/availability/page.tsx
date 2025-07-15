@@ -8,8 +8,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual } from 'date-fns';
-import { format as formatTz, toDate } from 'date-fns-tz';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes } from 'date-fns';
+import { format as formatTz, toDate, zonedTimeToUtc, utcToZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
@@ -219,13 +219,11 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (date: Date, time: string) => {
+    const slotDateTimeUTC = zonedTimeToUtc(`${format(date, 'yyyy-MM-dd')}T${time}`, selectedTimezone);
+
     return mockAppointments.filter(appt => {
-        const apptDateInSystemTz = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
-        const apptDateInSelectedTz = toDate(apptDateInSystemTz, { timeZone: selectedTimezone });
-
-        const slotDateInSelectedTz = toDate(`${format(date, 'yyyy-MM-dd')} ${time}`, {timeZone: selectedTimezone});
-
-        return isEqual(apptDateInSelectedTz, slotDateInSelectedTz);
+        const apptDateTimeUTC = zonedTimeToUtc(`${appt.date}T${appt.time}`, 'UTC+06:30'); // Assuming mock data is in UTC+6:30
+        return slotDateTimeUTC.getTime() === apptDateTimeUTC.getTime();
     });
   }
 
@@ -234,16 +232,22 @@ export default function AvailabilityPage() {
       const dayOfWeek = daysOfWeek[getDay(date)];
       const override = overrides[dateKey];
       
-      const [hour, minute] = time.split(':').map(Number);
-      const slotTime = setHours(setMinutes(new Date(0), minute), hour).getTime();
+      const slotDateTimeUTC = zonedTimeToUtc(`${dateKey}T${time}`, selectedTimezone);
+      const slotHour = slotDateTimeUTC.getUTCHours();
+      const slotMinute = slotDateTimeUTC.getUTCMinutes();
+      const slotTimeInMinutes = slotHour * 60 + slotMinute;
 
       if (getAppointmentsForSlot(date, time).length > 0) return false;
 
       const checkRanges = (ranges: TimeRange[]) => {
           return ranges.some(range => {
-              const fromTime = parse(range.from, 'HH:mm', new Date(0)).getTime();
-              const toTime = parse(range.to, 'HH:mm', new Date(0)).getTime();
-              return slotTime >= fromTime && slotTime < toTime;
+              const fromUTC = zonedTimeToUtc(`${dateKey}T${range.from}`, selectedTimezone);
+              const fromTimeInMinutes = fromUTC.getUTCHours() * 60 + fromUTC.getUTCMinutes();
+              
+              const toUTC = zonedTimeToUtc(`${dateKey}T${range.to}`, selectedTimezone);
+              const toTimeInMinutes = toUTC.getUTCHours() * 60 + toUTC.getUTCMinutes();
+
+              return slotTimeInMinutes >= fromTimeInMinutes && slotTimeInMinutes < toTimeInMinutes;
           });
       };
       
@@ -306,8 +310,8 @@ export default function AvailabilityPage() {
 
                       {timeOptions.map((time) => {
                           const isHour = time.endsWith(':00');
-                           const baseTime = parse(time, 'HH:mm', new Date());
-                           const displayedTime = formatTz(baseTime, 'HH:mm', { timeZone: selectedTimezone });
+                          const baseTime = parse(time, 'HH:mm', new Date());
+                          const displayedTime = formatTz(utcToZonedTime(baseTime, selectedTimezone), 'HH:mm');
 
                           return (
                             <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
@@ -315,7 +319,7 @@ export default function AvailabilityPage() {
                                     {isHour && <span>{displayedTime}</span>}
                                 </div>
                                 {weekDays.map(day => {
-                                    const appointmentsInSlot = getAppointmentsForSlot(day, displayedTime);
+                                    const appointmentsInSlot = getAppointmentsForSlot(day, time);
                                     const available = isSlotAvailable(day, time);
                                     
                                     if (appointmentsInSlot.length > 0) {
