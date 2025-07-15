@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -22,33 +22,33 @@ const timeOptions = Array.from({ length: 48 }, (_, i) => {
 });
 
 const timezones = [
-  { value: 'UTC-12:00', label: '(GMT-12:00) International Date Line West' },
-  { value: 'UTC-11:00', label: '(GMT-11:00) Coordinated Universal Time-11' },
-  { value: 'UTC-10:00', label: '(GMT-10:00) Hawaii' },
-  { value: 'UTC-09:00', label: '(GMT-09:00) Alaska' },
-  { value: 'UTC-08:00', label: '(GMT-08:00) Pacific Time (US & Canada)' },
-  { value: 'UTC-07:00', label: '(GMT-07:00) Mountain Time (US & Canada)' },
-  { value: 'UTC-06:00', label: '(GMT-06:00) Central Time (US & Canada)' },
-  { value: 'UTC-05:00', label: '(GMT-05:00) Eastern Time (US & Canada)' },
-  { value: 'UTC-04:00', label: '(GMT-04:00) Atlantic Time (Canada)' },
-  { value: 'UTC-03:00', label: '(GMT-03:00) Buenos Aires' },
-  { value: 'UTC-02:00', label: '(GMT-02:00) Coordinated Universal Time-02' },
-  { value: 'UTC-01:00', label: '(GMT-01:00) Azores' },
-  { value: 'UTC+00:00', label: '(GMT+00:00) London, Dublin' },
-  { value: 'UTC+01:00', label: '(GMT+01:00) Paris, Berlin, Rome' },
-  { value: 'UTC+02:00', label: '(GMT+02:00) Athens, Cairo' },
-  { value: 'UTC+03:00', label: '(GMT+03:00) Moscow, Istanbul' },
-  { value: 'UTC+04:00', label: '(GMT+04:00) Dubai' },
-  { value: 'UTC+05:00', label: '(GMT+05:00) Islamabad, Karachi' },
-  { value: 'UTC+05:30', label: '(GMT+05:30) Mumbai, New Delhi' },
-  { value: 'UTC+06:00', label: '(GMT+06:00) Dhaka' },
-  { value: 'UTC+06:30', label: '(GMT+06:30) Yangon' },
-  { value: 'UTC+07:00', label: '(GMT+07:00) Bangkok, Jakarta' },
-  { value: 'UTC+08:00', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
-  { value: 'UTC+09:00', label: '(GMT+09:00) Tokyo, Seoul' },
-  { value: 'UTC+10:00', label: '(GMT+10:00) Sydney, Guam' },
-  { value: 'UTC+11:00', label: '(GMT+11:00) Solomon Islands' },
-  { value: 'UTC+12:00', label: '(GMT+12:00) Auckland, Fiji' },
+    { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
+    { value: 'Etc/GMT+11', label: '(GMT-11:00) Coordinated Universal Time-11' },
+    { value: 'Pacific/Honolulu', label: '(GMT-10:00) Hawaii' },
+    { value: 'America/Anchorage', label: '(GMT-09:00) Alaska' },
+    { value: 'America/Los_Angeles', label: '(GMT-08:00) Pacific Time (US & Canada)' },
+    { value: 'America/Denver', label: '(GMT-07:00) Mountain Time (US & Canada)' },
+    { value: 'America/Chicago', label: '(GMT-06:00) Central Time (US & Canada)' },
+    { value: 'America/New_York', label: '(GMT-05:00) Eastern Time (US & Canada)' },
+    { value: 'America/Halifax', label: '(GMT-04:00) Atlantic Time (Canada)' },
+    { value: 'America/Buenos_Aires', label: '(GMT-03:00) Buenos Aires' },
+    { value: 'Etc/GMT+2', label: '(GMT-02:00) Coordinated Universal Time-02' },
+    { value: 'Atlantic/Azores', label: '(GMT-01:00) Azores' },
+    { value: 'Europe/London', label: '(GMT+00:00) London, Dublin' },
+    { value: 'Europe/Paris', label: '(GMT+01:00) Paris, Berlin, Rome' },
+    { value: 'Europe/Athens', label: '(GMT+02:00) Athens, Cairo' },
+    { value: 'Europe/Moscow', label: '(GMT+03:00) Moscow, Istanbul' },
+    { value: 'Asia/Dubai', label: '(GMT+04:00) Dubai' },
+    { value: 'Asia/Karachi', label: '(GMT+05:00) Islamabad, Karachi' },
+    { value: 'Asia/Kolkata', label: '(GMT+05:30) Mumbai, New Delhi' },
+    { value: 'Asia/Dhaka', label: '(GMT+06:00) Dhaka' },
+    { value: 'Asia/Yangon', label: '(GMT+06:30) Yangon' },
+    { value: 'Asia/Bangkok', label: '(GMT+07:00) Bangkok, Jakarta' },
+    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
+    { value: 'Asia/Tokyo', label: '(GMT+09:00) Tokyo, Seoul' },
+    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney, Guam' },
+    { value: 'Pacific/Guadalcanal', label: '(GMT+11:00) Solomon Islands' },
+    { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
 
@@ -81,7 +81,7 @@ export default function AvailabilityPage() {
   });
   const [overrides, setOverrides] = useState<Overrides>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+06:30');
+  const [selectedTimezone, setSelectedTimezone] = useState<string>('Asia/Yangon');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
@@ -222,8 +222,8 @@ export default function AvailabilityPage() {
     const slotDateTime = toZonedTime(`${format(date, 'yyyy-MM-dd')}T${time}`, selectedTimezone);
 
     return mockAppointments.filter(appt => {
-        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'UTC+06:30'); // Assuming mock data is in UTC+6:30
-        return isEqual(slotDateTime, apptDateTime);
+        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'Asia/Yangon'); // Assuming mock data is in UTC+6:30
+        return slotDateTime.getTime() === apptDateTime.getTime();
     });
   }
 
