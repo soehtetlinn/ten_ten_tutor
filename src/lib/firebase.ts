@@ -2,23 +2,23 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
-// For Next.js, environment variables exposed to the browser MUST be prefixed with NEXT_PUBLIC_.
-// Your .env file should contain these variables.
+// TODO: Replace these placeholder values with your actual Firebase project configuration.
+// It is recommended to use environment variables for security.
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "YOUR_API_KEY_HERE",
+  authDomain: "YOUR_AUTH_DOMAIN_HERE",
+  projectId: "YOUR_PROJECT_ID_HERE",
+  storageBucket: "YOUR_STORAGE_BUCKET_HERE",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID_HERE",
+  appId: "YOUR_APP_ID_HERE",
 };
 
 // Initialize Firebase
 let app;
 if (!getApps().length) {
-    if (!firebaseConfig.projectId) {
-        console.error("Firebase project ID is not set in .env file. Please create a .env file and add your Firebase project configuration.");
-        throw new Error("Firebase project ID is not set. Please update your .env file.");
+    if (!firebaseConfig.projectId || firebaseConfig.projectId === "YOUR_PROJECT_ID_HERE") {
+        console.error("Firebase project ID is not set. Please update your src/lib/firebase.ts file.");
+        throw new Error("Firebase project ID is not set. Please update your src/lib/firebase.ts file.");
     }
     app = initializeApp(firebaseConfig);
 } else {
