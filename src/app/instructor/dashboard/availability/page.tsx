@@ -5,13 +5,12 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Copy, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, endOfWeek, parse } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse } from 'date-fns';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -92,7 +91,7 @@ export default function AvailabilityPage() {
     setIsClient(true);
     setSelectedDate(new Date());
     setOverrides({
-        [format(new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
+        [format(addDays(new Date(), 4), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
     });
   }, []);
 
@@ -135,7 +134,7 @@ export default function AvailabilityPage() {
   const handleOverrideTimeChange = (dateKey: string, index: number, type: 'from' | 'to', value: string) => {
     setOverrides(prev => {
         const newOverrides = { ...prev };
-        if (!newOverrides[dateKey]) {
+        if (!newOverrides[dateKey] || !newOverrides[dateKey].timeRanges) {
             newOverrides[dateKey] = { timeRanges: [...weeklyAvailabilityForSelectedDate] };
         }
         const newTimeRanges = [...newOverrides[dateKey].timeRanges];
@@ -199,7 +198,7 @@ export default function AvailabilityPage() {
     });
   };
   
-  const modifiedDays = useMemo(() => Object.keys(overrides).map(d => new Date(d)), [overrides]);
+  const modifiedDays = useMemo(() => Object.keys(overrides).map(d => parse(d, 'yyyy-MM-dd', new Date())), [overrides]);
   
   const overrideForSelectedDate = overrides[currentOverrideKey];
 
@@ -230,6 +229,8 @@ export default function AvailabilityPage() {
       const dayOfWeek = daysOfWeek[getDay(date)];
       const override = overrides[dateKey];
       const timeAsNumber = parse(time, 'HH:mm', new Date()).getTime();
+      
+      if (getAppointmentsForSlot(date, time).length > 0) return false;
 
       if (override) {
           if (override.isUnavailable) return false;
