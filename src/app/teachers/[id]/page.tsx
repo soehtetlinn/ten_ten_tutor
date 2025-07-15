@@ -11,10 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { Star, Award, BookOpen, Clock } from 'lucide-react';
+import { Star, Award, BookOpen, Clock, MessageSquare } from 'lucide-react';
 import { format, startOfDay, parseISO } from 'date-fns';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function TeacherProfilePage({ params }: { params: { id: string } }) {
   const { id } = params;
@@ -93,6 +94,61 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
                     </div>
+                     <div className="flex flex-col sm:flex-row gap-4 mt-6">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="lg">Book a Session</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Book a Session with {instructor.name}</DialogTitle>
+                                    <DialogDescription>
+                                        Select an available date and time.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="flex flex-col items-center">
+                                    <Calendar
+                                    mode="single"
+                                    selected={date}
+                                    onSelect={handleDateSelect}
+                                    disabled={(d) => d < today}
+                                    modifiers={{ available: availableDays }}
+                                    modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
+                                    className="rounded-md border p-0"
+                                    />
+                                    
+                                    {date && (
+                                    <div className="mt-4 w-full">
+                                        <h4 className="text-center font-semibold mb-2">Available times on {format(date, 'PPP')}</h4>
+                                        {availableSlots.length > 0 ? (
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {availableSlots.map(time => (
+                                            <Button 
+                                                key={time} 
+                                                variant={selectedTime === time ? "default" : "outline"}
+                                                onClick={() => setSelectedTime(time)}
+                                            >
+                                                {time}
+                                            </Button>
+                                            ))}
+                                        </div>
+                                        ) : (
+                                        <p className="text-center text-sm text-muted-foreground">No available slots on this day.</p>
+                                        )}
+                                    </div>
+                                    )}
+                                    
+                                    <Button size="lg" className="w-full mt-6" disabled={!selectedTime}>
+                                        Confirm Booking
+                                    </Button>
+                                    <p className="text-xs text-muted-foreground mt-2 text-center">You won't be charged yet</p>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+                        <Button size="lg" variant="outline">
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
+                        </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -111,7 +167,7 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
 
             {instructorCourses.length > 0 && (
                 <Card>
-                    <CardHeader><CardTitle className="font-headline">Courses Taught</CardTitle></CardHeader>
+                    <CardHeader><CardTitle className="font-headline">Courses by {instructor.name}</CardTitle></CardHeader>
                     <CardContent className="grid sm:grid-cols-2 gap-6">
                         {instructorCourses.map(course => (
                             <CourseCard key={course.id} course={course} />
@@ -122,53 +178,29 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
 
           </div>
 
-          {/* Right Column - Availability & Booking */}
+          {/* Right Column - Placeholder or additional info */}
           <div className="lg:col-span-1">
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2">
-                  <Clock size={24} /> Availability
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={handleDateSelect}
-                  disabled={(d) => d < today}
-                  modifiers={{ available: availableDays }}
-                  modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
-                  className="rounded-md border p-0"
-                />
-                
-                {date && (
-                  <div className="mt-4 w-full">
-                    <h4 className="text-center font-semibold mb-2">Available times on {format(date, 'PPP')}</h4>
-                    {availableSlots.length > 0 ? (
-                      <div className="grid grid-cols-3 gap-2">
-                        {availableSlots.map(time => (
-                          <Button 
-                            key={time} 
-                            variant={selectedTime === time ? "default" : "outline"}
-                            onClick={() => setSelectedTime(time)}
-                          >
-                            {time}
-                          </Button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-center text-sm text-muted-foreground">No available slots on this day.</p>
-                    )}
-                  </div>
-                )}
-                
-                <Button size="lg" className="w-full mt-6" disabled={!selectedTime}>
-                    Book a Session
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2 text-center">You won't be charged yet</p>
-
-              </CardContent>
-            </Card>
+            <div className="sticky top-24 space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Why learn with {instructor.name}?</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-muted-foreground">
+                        <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Personalized 1-on-1 attention to meet your learning goals.</span>
+                        </div>
+                         <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Flexible scheduling to fit your busy life.</span>
+                        </div>
+                         <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Expert guidance from a highly-rated and qualified instructor.</span>
+                        </div>
+                    </CardContent>
+                </Card>
+             </div>
           </div>
         </div>
       </div>
@@ -219,8 +251,7 @@ function TeacherProfileSkeleton() {
             <Card className="sticky top-24">
               <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
               <CardContent className="space-y-4">
-                <Skeleton className="h-72 w-full" />
-                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-24 w-full" />
               </CardContent>
             </Card>
           </div>
