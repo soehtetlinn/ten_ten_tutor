@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -29,6 +29,15 @@ const studentDashboardLinks = [
     { href: "/student/dashboard/chat", label: "Chat", icon: MessageSquare },
     { href: "/student/dashboard/rewards", label: "Rewards", icon: Award },
     { href: "/student/dashboard/profile", label: "My Profile", icon: User },
+];
+
+const instructorDashboardLinks = [
+    { href: "/instructor/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/instructor/dashboard/profile", label: "My Profile", icon: User },
+    { href: "/instructor/dashboard/courses", label: "My Courses", icon: BookCopy },
+    { href: "/instructor/dashboard/training", label: "My Training", icon: Video },
+    { href: "/instructor/dashboard/availability", label: "My Availability", icon: Calendar },
+    { href: "/instructor/dashboard/earnings", label: "My Earnings", icon: DollarSign },
 ];
 
 export default function Header() {
@@ -131,14 +140,18 @@ export default function Header() {
                  {isLoggedIn && isInstructor && (
                     <>
                         <div className="my-2 border-b"></div>
-                        <Link
-                            href="/instructor/dashboard"
-                            onClick={() => setIsSheetOpen(false)}
-                            className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                        >
-                            <LayoutDashboard className="h-5 w-5" />
-                            <span>Instructor Dashboard</span>
-                        </Link>
+                        <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                        {instructorDashboardLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setIsSheetOpen(false)}
+                                className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                            >
+                                <link.icon className="h-5 w-5" />
+                                <span>{link.label}</span>
+                            </Link>
+                        ))}
                     </>
                 )}
               </nav>
