@@ -6,18 +6,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format, startOfDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
+import { format, startOfDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, compareAsc } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
-import { Clock, BookOpen, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clock, BookOpen, ChevronLeft, ChevronRight, Video } from 'lucide-react';
 import Link from 'next/link';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { courses } from '@/lib/mock-data';
 
 // Mock data for student's booked sessions
 // In a real app, this would be fetched from the database for the logged-in student
 const mockAppointments = [
-    { id: 1, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 2, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '09:00', status: 'confirmed' },
-    { id: 3, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'confirmed' },
-    { id: 4, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", date: format(addDays(new Date(), 5), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
+    { id: 1, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", instructorAvatar: courses[0].instructor.avatarUrl, date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
+    { id: 2, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", instructorAvatar: courses[1].instructor.avatarUrl, date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '09:00', status: 'confirmed' },
+    { id: 3, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", instructorAvatar: courses[1].instructor.avatarUrl, date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'confirmed' },
+    { id: 4, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", instructorAvatar: courses[0].instructor.avatarUrl, date: format(addDays(new Date(), 5), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
 ];
 
 const timezones = [
@@ -70,12 +72,25 @@ export default function CalendarPage() {
     return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [displayTimezone, isClient]);
 
+  const upcomingAppointments = useMemo(() => {
+    const now = new Date();
+    return mockAppointments
+      .map(appt => ({
+        ...appt,
+        dateTime: parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date()),
+      }))
+      .filter(appt => compareAsc(appt.dateTime, now) >= 0)
+      .sort((a, b) => compareAsc(a.dateTime, b.dateTime));
+  }, []);
+
   const getAppointmentForSlot = (slotDateTime: Date) => {
     return mockAppointments.find(appt => {
       // The appointment date/time is assumed to be in the 'Asia/Yangon' timezone (where instructors set it)
       // We need to compare it to the slot's time in the currently selected display timezone.
-      const apptDateTimeInDisplayZone = toZonedTime(`${appt.date} ${appt.time}`, 'Asia/Yangon');
-      return isEqual(apptDateTimeInDisplayZone, slotDateTime);
+      const apptDateTimeInSystemTz = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date())
+      const apptDateTimeInTargetTz = toZonedTime(apptDateTimeInSystemTz, 'Asia/Yangon');
+
+      return isEqual(apptDateTimeInTargetTz, slotDateTime);
     });
   }
 
@@ -95,6 +110,43 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">My Calendar</h1>
+        <p className="text-muted-foreground mt-1">Here are your upcoming classes.</p>
+      </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Upcoming Appointments</CardTitle>
+          <CardDescription>Your next scheduled classes. All times are shown in your local timezone.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {upcomingAppointments.length > 0 ? (
+            <div className="space-y-4">
+              {upcomingAppointments.slice(0, 3).map(appt => (
+                <div key={appt.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-lg bg-secondary/50">
+                  <Avatar className="h-12 w-12">
+                     <AvatarImage src={appt.instructorAvatar} data-ai-hint="person" />
+                    <AvatarFallback>{appt.instructorName.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <Link href={`/student/dashboard/courses/${appt.courseId}`} className="font-semibold hover:underline">{appt.courseTitle}</Link>
+                    <p className="text-sm text-muted-foreground">with {appt.instructorName}</p>
+                  </div>
+                  <div className="flex-1 text-left sm:text-center">
+                    <p className="font-medium">{format(appt.dateTime, 'eeee, MMM d')}</p>
+                    <p className="text-sm text-muted-foreground">{formatTz(appt.dateTime, 'p', { timeZone: displayTimezone })}</p>
+                  </div>
+                  <Button size="sm" className="w-full sm:w-auto"><Video size={16} className="mr-2"/>Join Call</Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-center py-4">You have no upcoming appointments.</p>
+          )}
+        </CardContent>
+      </Card>
+      
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
