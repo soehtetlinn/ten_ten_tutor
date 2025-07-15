@@ -7,7 +7,7 @@ import { courses } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Progress } from '@/components/ui/progress';
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -268,16 +269,22 @@ export default function EnrolledCoursePage() {
                       <CardTitle className="font-headline">Student Hub</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                     <div>
-                        <div className="flex justify-between items-center mb-1">
-                            <p className="text-sm text-muted-foreground">Course Progress</p>
-                            <p className="text-sm font-semibold">{progress}%</p>
-                        </div>
-                        <Progress value={progress} className="h-2" />
-                    </div>
-                    <Button variant="outline" className="w-full">
-                        <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
-                    </Button>
+                     <Button variant="outline" className="w-full justify-start" asChild>
+                       <Link href="https://classroom.google.com/" target="_blank">
+                         <LinkIcon className="mr-2 h-4 w-4" /> Google Classroom
+                       </Link>
+                     </Button>
+                     <Button variant="outline" className="w-full justify-start" asChild>
+                       <Link href="https://zoom.us/" target="_blank">
+                         <Video className="mr-2 h-4 w-4" /> Zoom Meeting Info
+                       </Link>
+                     </Button>
+                     <div className="space-y-2 pt-2">
+                        <h4 className="font-semibold flex items-center gap-2 text-sm"><NotebookPen size={16}/> Teacher's Note</h4>
+                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md">
+                            Welcome, class! Please remember to complete the readings for Session 1 before our first meeting. I'm excited to get started!
+                        </p>
+                     </div>
                   </CardContent>
               </Card>
 
@@ -367,3 +374,5 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
+
+    
