@@ -10,9 +10,9 @@ export default function StudentDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen">
-        <Sidebar collapsible="icon">
+        <Sidebar collapsible="icon" className="hidden md:block pt-14">
           <div className="flex flex-col h-full">
             <SidebarMenu className="flex-grow">
               <SidebarMenuItem>
