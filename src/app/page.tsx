@@ -62,7 +62,7 @@ export default function Home() {
   return (
     <div className="py-12 md:py-16 space-y-20 md:space-y-32">
       {/* Hero Section */}
-      <section className="container max-w-screen-xl text-center py-20 md:py-32">
+      <section className="container max-w-screen-xl text-center py-20 md:py-32 px-4 sm:px-6 lg:px-8">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight mb-6">
           Find your perfect class.
           <br />
@@ -84,7 +84,7 @@ export default function Home() {
       </section>
 
       {/* 1-on-1 Courses Section */}
-      <section className="container max-w-screen-xl">
+      <section className="container max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline">1-on-1 Courses</h2>
             <p className="mt-4 text-lg text-muted-foreground">Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.</p>
@@ -106,7 +106,7 @@ export default function Home() {
       </section>
       
       {/* Tutoring Bundles Section */}
-      <section className="container max-w-screen-xl">
+      <section className="container max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline">Tutoring Bundles</h2>
             <p className="mt-4 text-lg text-muted-foreground">Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
@@ -129,7 +129,7 @@ export default function Home() {
 
       {/* Testimonials Section */}
       <section className="bg-secondary py-20 md:py-28">
-        <div className="container max-w-screen-xl">
+        <div className="container max-w-screen-xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline">Success Stories from Our Students</h2>
             <p className="mt-4 text-lg text-muted-foreground">See how Ten-Ten Tutor has made a difference.</p>
@@ -157,7 +157,7 @@ export default function Home() {
       </section>
 
       {/* Become an Instructor Section */}
-      <section className="container max-w-screen-xl py-20">
+      <section className="container max-w-screen-xl py-20 px-4 sm:px-6 lg:px-8">
         <div className="bg-primary/10 rounded-lg p-8 md:p-12">
             <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
