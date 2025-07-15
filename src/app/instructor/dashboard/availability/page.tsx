@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -50,7 +50,6 @@ const timezones = [
     { value: 'Pacific/Guadalcanal', label: '(GMT+11:00) Solomon Islands' },
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
-
 
 type TimeRange = { from: string; to: string };
 type Availability = {
@@ -96,6 +95,12 @@ export default function AvailabilityPage() {
         [format(addDays(new Date(), 4), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
     });
   }, []);
+
+  const timeSlots = useMemo(() => {
+    if (!isClient) return [];
+    const startOfDayInZone = toZonedTime(startOfDay(new Date()), selectedTimezone);
+    return Array.from({ length: 48 }, (_, i) => addMinutes(startOfDayInZone, i * 30));
+  }, [selectedTimezone, isClient]);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
       setAvailability(prev => {
@@ -218,23 +223,19 @@ export default function AvailabilityPage() {
   const weekStart = startOfWeek(currentDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  const getAppointmentsForSlot = (date: Date, time: string) => {
-    const slotDateTime = toZonedTime(`${format(date, 'yyyy-MM-dd')}T${time}`, selectedTimezone);
-
+  const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'Asia/Yangon'); // Assuming mock data is in UTC+6:30
-        return slotDateTime.getTime() === apptDateTime.getTime();
+        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'Asia/Yangon');
+        return isEqual(toZonedTime(slotDateTime, selectedTimezone), toZonedTime(apptDateTime, selectedTimezone));
     });
   }
 
-  const isSlotAvailable = (date: Date, time: string) => {
-      const dateKey = format(date, 'yyyy-MM-dd');
-      const dayOfWeek = daysOfWeek[getDay(date)];
+  const isSlotAvailable = (slotDateTime: Date) => {
+      const dateKey = format(slotDateTime, 'yyyy-MM-dd');
+      const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
       const override = overrides[dateKey];
       
-      const slotDateTime = toZonedTime(`${dateKey}T${time}`, selectedTimezone);
-
-      if (getAppointmentsForSlot(date, time).length > 0) return false;
+      if (getAppointmentsForSlot(slotDateTime).length > 0) return false;
 
       const checkRanges = (ranges: TimeRange[]) => {
           return ranges.some(range => {
@@ -307,32 +308,36 @@ export default function AvailabilityPage() {
                           </div>
                       ))}
 
-                      {timeOptions.map((time) => {
-                          const isHour = time.endsWith(':00');
-                          const baseTime = parse(time, 'HH:mm', new Date());
-                          const displayedTime = formatTz(toZonedTime(baseTime, selectedTimezone), 'HH:mm', { timeZone: selectedTimezone });
+                      {timeSlots.map((slot, slotIndex) => {
+                          const isHour = slot.getMinutes() === 0;
+                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: selectedTimezone });
 
                           return (
-                            <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                            <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
                                 <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10 h-8 flex items-end justify-end">
                                     {isHour && <span>{displayedTime}</span>}
                                 </div>
                                 {weekDays.map(day => {
-                                    const appointmentsInSlot = getAppointmentsForSlot(day, time);
-                                    const available = isSlotAvailable(day, time);
+                                    const currentSlotDateTime = toZonedTime(
+                                      setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), 
+                                      selectedTimezone
+                                    );
+                                    
+                                    const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
+                                    const available = isSlotAvailable(currentSlotDateTime);
                                     
                                     if (appointmentsInSlot.length > 0) {
                                         const appt = appointmentsInSlot[0];
                                         const isPending = appt.status === 'pending';
                                         return (
-                                            <div key={day.toString()+time} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
+                                            <div key={day.toString()+slotIndex} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
                                                 <p className="font-semibold">{appt.studentName}</p>
                                                 <p>{appt.courseTitle}</p>
                                             </div>
                                         )
                                     }
                                     return (
-                                        <div key={day.toString()+time} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
+                                        <div key={day.toString()+slotIndex} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
                                             &nbsp;
                                         </div>
                                     )
