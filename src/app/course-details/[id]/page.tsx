@@ -35,6 +35,10 @@ export default function PublicCourseDetailPage() {
           .filter(c => c.subject === fetchedCourse.subject && c.id !== fetchedCourse.id)
           .slice(0, 2);
         setRelatedCourses(related);
+      } else {
+        // If course is not found, we can set state to reflect that,
+        // which will trigger the notFound() call below.
+        setCourse(null);
       }
       setIsLoading(false);
     }
@@ -69,7 +73,7 @@ export default function PublicCourseDetailPage() {
               width={800}
               height={450}
               className="w-full rounded-lg shadow-lg"
-              data-ai-hint={`${course.subject.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+              data-ai-hint={`${course.subject.toLowerCase()} ${course.tags?.[0]?.toLowerCase() ?? 'course'}`}
             />
             
             <Card>
@@ -101,7 +105,7 @@ export default function PublicCourseDetailPage() {
                 </CardContent>
             </Card>
             
-            {testimonials.length > 0 && (
+            {testimonials && testimonials.length > 0 && (
                 <Card>
                     <CardHeader><CardTitle className="font-headline">What Students Are Saying</CardTitle></CardHeader>
                     <CardContent className="space-y-6">

@@ -19,6 +19,10 @@ export async function getAllInstructors(): Promise<Instructor[]> {
 }
 
 export async function getInstructorById(id: string): Promise<Instructor | null> {
+  if (!id) {
+    console.error("getInstructorById called with no ID.");
+    return null;
+  }
   try {
     const docRef = doc(db, 'instructors', id);
     const docSnap = await getDoc(docRef);

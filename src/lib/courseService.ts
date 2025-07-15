@@ -13,6 +13,10 @@ export async function getAllCourses(): Promise<Course[]> {
       const courseData = doc.data() as CourseDocument;
       
       // The instructor is stored as a reference object in the course document
+      if (!courseData.instructor || !courseData.instructor.id) {
+          console.warn(`Course ${doc.id} is missing instructor information.`);
+          return null;
+      }
       const instructor = await getInstructorById(courseData.instructor.id);
 
       if (!instructor) {
@@ -38,6 +42,10 @@ export async function getAllCourses(): Promise<Course[]> {
 
 
 export async function getCourseById(id: string): Promise<Course | null> {
+  if (!id) {
+    console.error("getCourseById called with no ID.");
+    return null;
+  }
   try {
     const courseDocRef = doc(db, 'courses', id);
     const docSnap = await getDoc(courseDocRef);
@@ -50,6 +58,10 @@ export async function getCourseById(id: string): Promise<Course | null> {
     const courseData = docSnap.data() as CourseDocument;
     
     // The instructor is stored as a reference object
+    if (!courseData.instructor || !courseData.instructor.id) {
+        console.warn(`Course ${id} is missing instructor information.`);
+        return null;
+    }
     const instructor = await getInstructorById(courseData.instructor.id);
     
     if (!instructor) {
@@ -70,6 +82,10 @@ export async function getCourseById(id: string): Promise<Course | null> {
 }
 
 export async function getCoursesByInstructor(instructorId: string): Promise<Course[]> {
+   if (!instructorId) {
+    console.error("getCoursesByInstructor called with no instructorId.");
+    return [];
+   }
    try {
     const q = query(coursesCollection, where("instructor.id", "==", instructorId));
     const snapshot = await getDocs(q);
