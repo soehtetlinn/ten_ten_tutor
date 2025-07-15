@@ -51,11 +51,11 @@ type Availability = {
 // Memoized TimeSlot component to prevent unnecessary re-renders
 const TimeSlot = memo(function TimeSlot({ day, time, isAvailable, onSlotClick }: { day: string; time: string; isAvailable: boolean; onSlotClick: (day: string, time: string) => void; }) {
     return (
-        <TableCell className="p-0">
+        <TableCell className="p-0 h-8">
             <button
                 onClick={() => onSlotClick(day, time)}
                 className={cn(
-                    'w-full h-12 border-l border-t transition-colors',
+                    'w-full h-full border-b border-r transition-colors',
                     isAvailable ? 'bg-primary/80 hover:bg-primary' : 'bg-card hover:bg-secondary'
                 )}
                 aria-label={`Set availability for ${day} at ${time}`}
@@ -189,55 +189,55 @@ export default function AvailabilityPage() {
             <CardDescription>Click on a time slot to mark it as available. This schedule will be used if a calendar is not connected.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto border rounded-lg">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-28 min-w-28 sticky left-0 bg-card z-10">Day</TableHead>
-                        {timeSlots.map(time => (
-                            <TableHead key={time} className="text-center w-20 min-w-20">
-                                {time.endsWith(':00') ? time : ''}
+                        <TableHead className="w-24 min-w-24 text-center sticky left-0 bg-card z-10 border-r">Time</TableHead>
+                        {daysOfWeek.map(day => (
+                            <TableHead key={day} className="text-center w-28 min-w-28">
+                                <div className="flex items-center justify-center gap-2">
+                                    <span>{day}</span>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-6 w-6">
+                                                <Copy className="h-3 w-3" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent>
+                                            <div className="p-2 text-sm font-medium">Copy {day}'s hours to...</div>
+                                            {daysOfWeek.filter(d => d !== day).map(d => (
+                                                <DropdownMenuItem key={d} onSelect={(e) => e.preventDefault()}>
+                                                    <Checkbox
+                                                      id={`check-${day}-${d}`}
+                                                      checked={daysToApply.includes(d)}
+                                                      onCheckedChange={(checked) => {
+                                                        setDaysToApply(prev => 
+                                                          checked ? [...prev, d] : prev.filter(dayToApply => dayToApply !== d)
+                                                        );
+                                                      }}
+                                                      className="mr-2"
+                                                    />
+                                                    <label htmlFor={`check-${day}-${d}`}>{d}</label>
+                                                </DropdownMenuItem>
+                                            ))}
+                                             <Button className="w-full mt-2" size="sm" onClick={() => handleApplyToDays(day)} disabled={daysToApply.length === 0}>
+                                                Apply
+                                            </Button>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
                             </TableHead>
                         ))}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {daysOfWeek.map(day => (
-                        <TableRow key={day}>
-                            <TableCell className="font-semibold sticky left-0 bg-card z-10">
-                               <div className="flex items-center justify-between">
-                                 <span>{day}</span>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-6 w-6">
-                                            <Copy className="h-3 w-3" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent>
-                                        <div className="p-2 text-sm font-medium">Copy {day}'s hours to...</div>
-                                        {daysOfWeek.filter(d => d !== day).map(d => (
-                                            <DropdownMenuItem key={d} onSelect={(e) => e.preventDefault()}>
-                                                <Checkbox
-                                                  id={`check-${day}-${d}`}
-                                                  checked={daysToApply.includes(d)}
-                                                  onCheckedChange={(checked) => {
-                                                    setDaysToApply(prev => 
-                                                      checked ? [...prev, d] : prev.filter(dayToApply => dayToApply !== d)
-                                                    );
-                                                  }}
-                                                  className="mr-2"
-                                                />
-                                                <label htmlFor={`check-${day}-${d}`}>{d}</label>
-                                            </DropdownMenuItem>
-                                        ))}
-                                         <Button className="w-full mt-2" size="sm" onClick={() => handleApplyToDays(day)} disabled={daysToApply.length === 0}>
-                                            Apply
-                                        </Button>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                               </div>
+                    {timeSlots.map(time => (
+                        <TableRow key={time}>
+                             <TableCell className="font-mono text-xs text-muted-foreground text-center sticky left-0 bg-card z-10 border-r">
+                                {time.endsWith(':00') ? time : ''}
                             </TableCell>
-                            {timeSlots.map(time => {
+                            {daysOfWeek.map(day => {
                                 const isAvailable = availability[day]?.includes(time);
                                 return (
                                     <TimeSlot
