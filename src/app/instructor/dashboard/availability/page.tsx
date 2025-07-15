@@ -8,8 +8,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes } from 'date-fns';
-import { format as formatTz, toDate, zonedTimeToUtc, utcToZonedTime } from 'date-fns-tz';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual } from 'date-fns';
+import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
@@ -219,11 +219,11 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (date: Date, time: string) => {
-    const slotDateTimeUTC = zonedTimeToUtc(`${format(date, 'yyyy-MM-dd')}T${time}`, selectedTimezone);
+    const slotDateTime = toZonedTime(`${format(date, 'yyyy-MM-dd')}T${time}`, selectedTimezone);
 
     return mockAppointments.filter(appt => {
-        const apptDateTimeUTC = zonedTimeToUtc(`${appt.date}T${appt.time}`, 'UTC+06:30'); // Assuming mock data is in UTC+6:30
-        return slotDateTimeUTC.getTime() === apptDateTimeUTC.getTime();
+        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'UTC+06:30'); // Assuming mock data is in UTC+6:30
+        return isEqual(slotDateTime, apptDateTime);
     });
   }
 
@@ -232,22 +232,15 @@ export default function AvailabilityPage() {
       const dayOfWeek = daysOfWeek[getDay(date)];
       const override = overrides[dateKey];
       
-      const slotDateTimeUTC = zonedTimeToUtc(`${dateKey}T${time}`, selectedTimezone);
-      const slotHour = slotDateTimeUTC.getUTCHours();
-      const slotMinute = slotDateTimeUTC.getUTCMinutes();
-      const slotTimeInMinutes = slotHour * 60 + slotMinute;
+      const slotDateTime = toZonedTime(`${dateKey}T${time}`, selectedTimezone);
 
       if (getAppointmentsForSlot(date, time).length > 0) return false;
 
       const checkRanges = (ranges: TimeRange[]) => {
           return ranges.some(range => {
-              const fromUTC = zonedTimeToUtc(`${dateKey}T${range.from}`, selectedTimezone);
-              const fromTimeInMinutes = fromUTC.getUTCHours() * 60 + fromUTC.getUTCMinutes();
-              
-              const toUTC = zonedTimeToUtc(`${dateKey}T${range.to}`, selectedTimezone);
-              const toTimeInMinutes = toUTC.getUTCHours() * 60 + toUTC.getUTCMinutes();
-
-              return slotTimeInMinutes >= fromTimeInMinutes && slotTimeInMinutes < toTimeInMinutes;
+              const fromTime = toZonedTime(`${dateKey}T${range.from}`, selectedTimezone);
+              const toTime = toZonedTime(`${dateKey}T${range.to}`, selectedTimezone);
+              return slotDateTime >= fromTime && slotDateTime < toTime;
           });
       };
       
@@ -265,7 +258,13 @@ export default function AvailabilityPage() {
   };
 
   if (!isClient) {
-    return null;
+    return <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">My Availability</h1>
+        <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
+      </div>
+      <Card><CardHeader><CardTitle>Loading Calendar...</CardTitle></CardHeader><CardContent><p>Please wait.</p></CardContent></Card>
+    </div>;
   }
 
   return (
@@ -311,7 +310,7 @@ export default function AvailabilityPage() {
                       {timeOptions.map((time) => {
                           const isHour = time.endsWith(':00');
                           const baseTime = parse(time, 'HH:mm', new Date());
-                          const displayedTime = formatTz(utcToZonedTime(baseTime, selectedTimezone), 'HH:mm');
+                          const displayedTime = formatTz(toZonedTime(baseTime, selectedTimezone), 'HH:mm', { timeZone: selectedTimezone });
 
                           return (
                             <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
