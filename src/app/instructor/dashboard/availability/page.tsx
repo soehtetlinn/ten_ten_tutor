@@ -5,12 +5,13 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Copy } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Copy, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, endOfWeek, parse } from 'date-fns';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -64,6 +65,14 @@ type Overrides = {
   [date: string]: DateOverride;
 }
 
+// Mock data for appointments
+const mockAppointments = [
+    { id: 1, studentName: "Aye Chan", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
+    { id: 2, studentName: "Min Htet", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
+    { id: 3, studentName: "Kaung Myat", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
+];
+
+
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<Availability>({
     Monday: [{ from: '09:00', to: '11:00' }],
@@ -74,17 +83,16 @@ export default function AvailabilityPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+6.5');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
   
   const { toast } = useToast();
 
   useEffect(() => {
-    // This effect runs only on the client after hydration,
-    // preventing the hydration mismatch error.
     setIsClient(true);
     setSelectedDate(new Date());
     setOverrides({
-        [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
+        [format(new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
     });
   }, []);
 
@@ -127,16 +135,13 @@ export default function AvailabilityPage() {
   const handleOverrideTimeChange = (dateKey: string, index: number, type: 'from' | 'to', value: string) => {
     setOverrides(prev => {
         const newOverrides = { ...prev };
-        // If the date isn't in overrides, create it from the weekly schedule.
         if (!newOverrides[dateKey]) {
             newOverrides[dateKey] = { timeRanges: [...weeklyAvailabilityForSelectedDate] };
         }
-        // Ensure the timeRanges array is a new copy to avoid direct state mutation.
         newOverrides[dateKey] = {
           ...newOverrides[dateKey],
           timeRanges: [...newOverrides[dateKey].timeRanges]
         };
-        // Ensure the specific timeRange object is also a new copy.
         newOverrides[dateKey].timeRanges[index] = {
           ...newOverrides[dateKey].timeRanges[index],
           [type]: value
@@ -148,8 +153,6 @@ export default function AvailabilityPage() {
   const handleAddOverrideTimeRange = (dateKey: string) => {
     setOverrides(prev => {
         const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
-        // If there are no existing time ranges, it might be because it's showing the weekly schedule.
-        // In that case, we start fresh from the weekly schedule for that day. Otherwise, add to existing overrides.
         const currentRanges = dateOverrides.timeRanges.length > 0 || prev[dateKey] ? dateOverrides.timeRanges : weeklyAvailabilityForSelectedDate;
         dateOverrides.timeRanges = [...currentRanges, { from: '09:00', to: '10:00' }];
         return {...prev, [dateKey]: dateOverrides};
@@ -172,7 +175,6 @@ export default function AvailabilityPage() {
        setOverrides(prev => {
             const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
             dateOverrides.isUnavailable = checked;
-            // When marking as unavailable, we can clear the time ranges for that override
             if(checked) {
                 dateOverrides.timeRanges = [];
             }
@@ -202,21 +204,52 @@ export default function AvailabilityPage() {
 
   const timeRangesForSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
-    // If a specific override exists for the date, use it.
     if (overrideForSelectedDate) {
         return overrideForSelectedDate.timeRanges;
     }
-    // Otherwise, fall back to the recurring weekly schedule.
     return weeklyAvailabilityForSelectedDate;
   }, [selectedDate, overrideForSelectedDate, weeklyAvailabilityForSelectedDate]);
 
 
   const isCurrentDateUnavailable = overrideForSelectedDate?.isUnavailable || false;
 
-  // Prevent rendering calendar on server to avoid hydration mismatch
+  const weekStart = startOfWeek(currentDate);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
   if (!isClient) {
     return null;
   }
+
+  const getAppointmentsForSlot = (date: Date, time: string) => {
+    return mockAppointments.filter(appt => appt.date === format(date, 'yyyy-MM-dd') && appt.time === time);
+  }
+
+  const isSlotAvailable = (date: Date, time: string) => {
+      const dateKey = format(date, 'yyyy-MM-dd');
+      const dayOfWeek = daysOfWeek[getDay(date)];
+      const override = overrides[dateKey];
+      const timeAsNumber = parse(time, 'HH:mm', new Date()).getTime();
+
+      if (override) {
+          if (override.isUnavailable) return false;
+          return override.timeRanges.some(range => {
+              const from = parse(range.from, 'HH:mm', new Date()).getTime();
+              const to = parse(range.to, 'HH:mm', new Date()).getTime();
+              return timeAsNumber >= from && timeAsNumber < to;
+          });
+      }
+
+      const weeklyDayAvailability = availability[dayOfWeek];
+      if (weeklyDayAvailability) {
+          return weeklyDayAvailability.some(range => {
+              const from = parse(range.from, 'HH:mm', new Date()).getTime();
+              const to = parse(range.to, 'HH:mm', new Date()).getTime();
+              return timeAsNumber >= from && timeAsNumber < to;
+          });
+      }
+      return false;
+  };
+
 
   return (
     <div className="space-y-6">
@@ -224,23 +257,80 @@ export default function AvailabilityPage() {
         <h1 className="text-3xl font-bold font-headline">My Availability</h1>
         <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
       </div>
+
+       <Card>
+          <CardHeader>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                      <CardTitle>My Calendar</CardTitle>
+                      <CardDescription>A view of your available hours and appointments.</CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2">
+                       <div className="w-full sm:w-52">
+                          <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
+                              <SelectTrigger><SelectValue/></SelectTrigger>
+                              <SelectContent>
+                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                              </SelectContent>
+                          </Select>
+                      </div>
+                      <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
+                      <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
+                      <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
+                  </div>
+              </div>
+          </CardHeader>
+          <CardContent>
+              <div className="overflow-x-auto">
+                  <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[800px]">
+                      <div className="sticky left-0 bg-background z-10">&nbsp;</div>
+                      {weekDays.map(day => (
+                          <div key={day.toString()} className="text-center font-semibold p-2 border-b">
+                              <p className="text-sm text-muted-foreground">{format(day, 'EEE')}</p>
+                              <p className="text-xl">{format(day, 'd')}</p>
+                          </div>
+                      ))}
+
+                      {timeOptions.map((time, timeIndex) => (
+                          <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                              <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10">
+                                  {time.endsWith(':00') && time}
+                              </div>
+                              {weekDays.map(day => {
+                                  const appointmentsInSlot = getAppointmentsForSlot(day, time);
+                                  const available = isSlotAvailable(day, time);
+                                  if (appointmentsInSlot.length > 0) {
+                                      const appt = appointmentsInSlot[0];
+                                      const isPending = appt.status === 'pending';
+                                      return (
+                                          <div key={day.toString()+time} className={`p-1 text-xs border-r border-b ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'}`}>
+                                              <p className="font-semibold">{appt.studentName}</p>
+                                              <p>{appt.courseTitle}</p>
+                                          </div>
+                                      )
+                                  }
+                                  return (
+                                      <div key={day.toString()+time} className={`h-8 border-r border-b ${available ? 'bg-green-500/10' : ''}`}>
+                                          &nbsp;
+                                      </div>
+                                  )
+                              })}
+                          </div>
+                      ))}
+                  </div>
+              </div>
+               <div className="flex items-center gap-4 mt-4 text-sm">
+                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-green-500/10 border"/> Available</div>
+                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-primary/20 border"/> Confirmed</div>
+                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-amber-500/20 border"/> Pending</div>
+              </div>
+          </CardContent>
+      </Card>
       
       <Card>
         <CardHeader>
             <CardTitle>Weekly Hours</CardTitle>
-            <CardDescription>Define the time slots you are available for bookings each week. All times are in your selected timezone.</CardDescription>
-             <div className="pt-4 max-w-sm">
-                <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select a timezone" />
-                    </SelectTrigger>
-                    <SelectContent>
-                       {timezones.map(tz => (
-                         <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
-                       ))}
-                    </SelectContent>
-                </Select>
-            </div>
+            <CardDescription>Define the time slots you are available for bookings each week. This is your default schedule.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {daysOfWeek.map(day => (
@@ -366,3 +456,5 @@ export default function AvailabilityPage() {
     </div>
   );
 }
+
+    
