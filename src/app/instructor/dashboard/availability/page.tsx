@@ -219,13 +219,13 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (date: Date, time: string) => {
-    const targetDate = toDate(date.toISOString(), { timeZone: selectedTimezone });
-    const [hour, minute] = time.split(':').map(Number);
-    const targetSlotTime = setHours(setMinutes(targetDate, minute), hour);
-
     return mockAppointments.filter(appt => {
-        const apptDate = toDate(`${appt.date}T${appt.time}:00`, { timeZone: selectedTimezone });
-        return isEqual(targetSlotTime, apptDate);
+        const apptDateInSystemTz = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+        const apptDateInSelectedTz = toDate(apptDateInSystemTz, { timeZone: selectedTimezone });
+
+        const slotDateInSelectedTz = toDate(`${format(date, 'yyyy-MM-dd')} ${time}`, {timeZone: selectedTimezone});
+
+        return isEqual(apptDateInSelectedTz, slotDateInSelectedTz);
     });
   }
 
@@ -234,17 +234,16 @@ export default function AvailabilityPage() {
       const dayOfWeek = daysOfWeek[getDay(date)];
       const override = overrides[dateKey];
       
-      const targetDate = toDate(date.toISOString(), { timeZone: selectedTimezone });
       const [hour, minute] = time.split(':').map(Number);
-      const targetSlotTime = setHours(setMinutes(targetDate, minute), hour);
+      const slotTime = setHours(setMinutes(new Date(0), minute), hour).getTime();
 
       if (getAppointmentsForSlot(date, time).length > 0) return false;
 
       const checkRanges = (ranges: TimeRange[]) => {
           return ranges.some(range => {
-              const fromTime = toDate(`${dateKey}T${range.from}:00`, { timeZone: selectedTimezone });
-              const toTime = toDate(`${dateKey}T${range.to}:00`, { timeZone: selectedTimezone });
-              return targetSlotTime >= fromTime && targetSlotTime < toTime;
+              const fromTime = parse(range.from, 'HH:mm', new Date(0)).getTime();
+              const toTime = parse(range.to, 'HH:mm', new Date(0)).getTime();
+              return slotTime >= fromTime && slotTime < toTime;
           });
       };
       
@@ -305,23 +304,20 @@ export default function AvailabilityPage() {
                           </div>
                       ))}
 
-                      {timeOptions.map((time, timeIndex) => {
+                      {timeOptions.map((time) => {
                           const isHour = time.endsWith(':00');
-                          const dateForConversion = toDate(new Date(), { timeZone: selectedTimezone });
-                          const [h, m] = time.split(':').map(Number);
-                          const baseTime = setHours(setMinutes(dateForConversion, m), h);
-                          const displayedTime = formatTz(baseTime, 'HH:mm', { timeZone: selectedTimezone });
+                           const baseTime = parse(time, 'HH:mm', new Date());
+                           const displayedTime = formatTz(baseTime, 'HH:mm', { timeZone: selectedTimezone });
 
                           return (
                             <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
-                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10">
-                                    {isHour && displayedTime}
+                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10 h-8 flex items-end justify-end">
+                                    {isHour && <span>{displayedTime}</span>}
                                 </div>
                                 {weekDays.map(day => {
-                                    const appointmentsInSlot = getAppointmentsForSlot(day, time);
+                                    const appointmentsInSlot = getAppointmentsForSlot(day, displayedTime);
                                     const available = isSlotAvailable(day, time);
                                     
-
                                     if (appointmentsInSlot.length > 0) {
                                         const appt = appointmentsInSlot[0];
                                         const isPending = appt.status === 'pending';
