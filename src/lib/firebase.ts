@@ -15,9 +15,10 @@ const firebaseConfig = {
 // Initialize Firebase
 let app;
 if (!getApps().length) {
-    if (!firebaseConfig.projectId || firebaseConfig.projectId === "YOUR_PROJECT_ID_HERE") {
-        console.error("Firebase project ID is not set. Please update your .env file with the correct NEXT_PUBLIC_FIREBASE_PROJECT_ID.");
-        throw new Error("Firebase project ID is not set. Please update your .env file.");
+    // A simple check to see if the project ID is placeholder text.
+    // Firebase itself will throw a more specific error if the config is invalid.
+    if (firebaseConfig.projectId === 'YOUR_PROJECT_ID_HERE' || !firebaseConfig.projectId) {
+       console.error("Firebase project ID is not set. Please update your .env file with the correct NEXT_PUBLIC_FIREBASE_PROJECT_ID.");
     }
     app = initializeApp(firebaseConfig);
 } else {
