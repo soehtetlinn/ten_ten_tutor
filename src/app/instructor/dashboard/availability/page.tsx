@@ -98,7 +98,12 @@ export default function AvailabilityPage() {
 
   const timeSlots = useMemo(() => {
     if (!isClient) return [];
-    const start = toZonedTime(startOfDay(new Date()), selectedTimezone);
+    // Use startOfHour to create a consistent, non-moving base time for calculations.
+    const baseDate = startOfHour(new Date()); 
+    // This correctly gets midnight of the baseDate *in the selected timezone*.
+    const start = toZonedTime(baseDate, selectedTimezone);
+    start.setHours(0, 0, 0, 0);
+
     return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [selectedTimezone, isClient]);
 
@@ -225,15 +230,11 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      // Create a Date object from appt.date and appt.time. Assume stored times are in UTC or a known timezone. 
-      // For this mock, we assume 'Asia/Yangon' as the base.
-      const apptDateTimeInUTC = toZonedTime(`${appt.date}T${appt.time}:00`, 'Asia/Yangon');
-      // Convert both to the selected timezone for comparison
+      const apptDateTimeInUTC = parse(`${appt.date}T${appt.time}:00`, "yyyy-MM-dd'T'HH:mm:ss", new Date());
       const apptInSelectedZone = toZonedTime(apptDateTimeInUTC, selectedTimezone);
       const slotInSelectedZone = toZonedTime(slotDateTime, selectedTimezone);
 
-      return apptInSelectedZone.getHours() === slotInSelectedZone.getHours() &&
-             apptInSelectedZone.getMinutes() === slotInSelectedZone.getMinutes() &&
+      return isEqual(startOfHour(apptInSelectedZone), startOfHour(slotInSelectedZone)) &&
              format(apptInSelectedZone, 'yyyy-MM-dd') === format(slotInSelectedZone, 'yyyy-MM-dd');
     });
   }
