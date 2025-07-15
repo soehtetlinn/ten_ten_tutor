@@ -5,15 +5,32 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { Loader2, Copy } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Loader2, PlusCircle, Trash2 } from 'lucide-react';
+
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const timeSlots = [
-  '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', 
-  '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'
+const timeSlots = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+
+// A more representative list of timezones
+const timezones = [
+  "UTC-12:00", "UTC-11:00", "UTC-10:00", "UTC-09:00", "UTC-08:00",
+  "UTC-07:00", "UTC-06:00", "UTC-05:00", "UTC-04:00", "UTC-03:00",
+  "UTC-02:00", "UTC-01:00", "UTC+00:00", "UTC+01:00", "UTC+02:00",
+  "UTC+03:00", "UTC+04:00", "UTC+05:00", "UTC+05:30", "UTC+05:45",
+  "UTC+06:00", "UTC+06:30", "UTC+07:00", "UTC+08:00", "UTC+08:45",
+  "UTC+09:00", "UTC+09:30", "UTC+10:00", "UTC+10:30", "UTC+11:00",
+  "UTC+12:00", "UTC+12:45", "UTC+13:00", "UTC+14:00"
 ];
+
 
 type Availability = {
   [day: string]: string[];
@@ -21,27 +38,46 @@ type Availability = {
 
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<Availability>({
-    Monday: ['09:00', '11:00'],
+    Monday: ['09:00', '10:00', '11:00'],
     Wednesday: ['10:00', '14:00', '15:00'],
-    Friday: ['09:00'],
+    Friday: ['09:00', '13:00'],
   });
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [selectedTimezone, setSelectedTimezone] = useState("UTC+06:30");
+  const [daysToApply, setDaysToApply] = useState<string[]>([]);
 
-  const handleTimeSlotChange = (day: string, time: string) => {
+  const handleTimeSlotClick = (day: string, time: string) => {
     setAvailability(prev => {
       const daySlots = prev[day] || [];
       const newDaySlots = daySlots.includes(time)
         ? daySlots.filter(t => t !== time)
-        : [...daySlots, time].sort();
-      return { ...prev, [day]: newDaySlots };
+        : [...daySlots, time].sort((a, b) => a.localeCompare(b));
+      
+      const newAvailability = { ...prev, [day]: newDaySlots };
+       if (newDaySlots.length === 0) {
+        delete newAvailability[day];
+      }
+      return newAvailability;
     });
+  };
+  
+  const handleApplyToDays = (fromDay: string) => {
+      const fromDaySlots = availability[fromDay] || [];
+      const newAvailability = {...availability};
+      daysToApply.forEach(day => {
+          newAvailability[day] = [...fromDaySlots];
+      });
+      setAvailability(newAvailability);
+      toast({ title: 'Schedule Copied', description: `Copied ${fromDay}'s schedule to selected days.` });
+      setDaysToApply([]); // Reset after applying
   };
 
   const handleSaveChanges = async () => {
     setIsLoading(true);
     // In a real app, you would save this to your database.
     console.log("Saving availability:", availability);
+    console.log("Timezone:", selectedTimezone);
     
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -60,47 +96,96 @@ export default function AvailabilityPage() {
         <p className="text-muted-foreground mt-1">Set your weekly teaching schedule. Students will be able to book these times.</p>
       </div>
       
-      <Card>
-          <CardHeader>
-              <CardTitle>Google Calendar Sync</CardTitle>
-              <CardDescription>Automatically sync your availability with your Google Calendar to avoid booking conflicts. (Coming Soon!)</CardDescription>
-          </CardHeader>
-          <CardContent>
-              <Button disabled>
-                  Connect Google Calendar
-              </Button>
-          </CardContent>
+       <Card>
+        <CardHeader>
+            <CardTitle>Schedule Settings</CardTitle>
+            <CardDescription>Configure your timezone and default weekly hours.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="max-w-xs">
+            <p className="text-sm font-medium mb-2">Time Zone</p>
+            <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select your time zone" />
+                </SelectTrigger>
+                <SelectContent>
+                    {timezones.map(tz => (
+                        <SelectItem key={tz} value={tz}>{tz}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
       </Card>
       
       <Card>
         <CardHeader>
-            <CardTitle>Weekly Schedule</CardTitle>
-            <CardDescription>Select the hours you are typically available for teaching each week. All times are in your local timezone.</CardDescription>
+            <CardTitle>Weekly Hours</CardTitle>
+            <CardDescription>Click on a time slot to mark it as available. Click again to remove it.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {daysOfWeek.map(day => (
-            <div key={day} className="p-4 border rounded-lg">
-              <h3 className="font-semibold mb-4">{day}</h3>
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-3">
-                {timeSlots.map(time => {
-                  const isChecked = availability[day]?.includes(time);
-                  return (
-                    <div key={time} className="flex items-center">
-                       <Checkbox
-                        id={`${day}-${time}`}
-                        checked={isChecked}
-                        onCheckedChange={() => handleTimeSlotChange(day, time)}
-                      />
-                      <Label htmlFor={`${day}-${time}`} className="ml-2 text-sm">
-                        {time}
-                      </Label>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <div className="pt-4 flex justify-end">
+        <CardContent>
+          <div className="overflow-x-auto">
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-28">Day</TableHead>
+                        {timeSlots.map(time => (
+                            <TableHead key={time} className="text-center w-20">{time.substring(0,2)}</TableHead>
+                        ))}
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {daysOfWeek.map(day => (
+                        <TableRow key={day}>
+                            <TableCell className="font-semibold sticky left-0 bg-card flex items-center justify-between">
+                                <span>{day}</span>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6">
+                                            <Copy className="h-3 w-3" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                        <div className="p-2 text-sm font-medium">Copy {day}'s hours to...</div>
+                                        {daysOfWeek.filter(d => d !== day).map(d => (
+                                            <DropdownMenuItem key={d} onSelect={(e) => e.preventDefault()}>
+                                                <Checkbox
+                                                  id={`check-${day}-${d}`}
+                                                  checked={daysToApply.includes(d)}
+                                                  onCheckedChange={(checked) => {
+                                                    setDaysToApply(prev => 
+                                                      checked ? [...prev, d] : prev.filter(dayToApply => dayToApply !== d)
+                                                    );
+                                                  }}
+                                                  className="mr-2"
+                                                />
+                                                <label htmlFor={`check-${day}-${d}`}>{d}</label>
+                                            </DropdownMenuItem>
+                                        ))}
+                                         <Button className="w-full mt-2" size="sm" onClick={() => handleApplyToDays(day)} disabled={daysToApply.length === 0}>
+                                            Apply
+                                        </Button>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TableCell>
+                            {timeSlots.map(time => {
+                                const isAvailable = availability[day]?.includes(time);
+                                return (
+                                <TableCell key={time} className="p-0">
+                                    <button 
+                                        onClick={() => handleTimeSlotClick(day, time)}
+                                        className={`w-full h-12 border-l border-t transition-colors ${isAvailable ? 'bg-primary/80 hover:bg-primary' : 'bg-card hover:bg-secondary'}`}
+                                        aria-label={`Set availability for ${day} at ${time}`}
+                                    />
+                                </TableCell>
+                                )
+                            })}
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+          </div>
+          <div className="pt-6 flex justify-end">
              <Button onClick={handleSaveChanges} disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
