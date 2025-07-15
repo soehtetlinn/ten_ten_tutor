@@ -2,7 +2,8 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
-// For Next.js, environment variables exposed to the browser must be prefixed with NEXT_PUBLIC_.
+// For Next.js, environment variables exposed to the browser MUST be prefixed with NEXT_PUBLIC_.
+// Your .env file should contain these variables.
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
