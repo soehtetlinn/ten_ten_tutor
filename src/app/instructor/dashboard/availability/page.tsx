@@ -8,7 +8,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual } from 'date-fns';
+import { format as formatTz, toDate } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
@@ -21,33 +22,33 @@ const timeOptions = Array.from({ length: 48 }, (_, i) => {
 });
 
 const timezones = [
-  { value: 'UTC-12', label: '(GMT-12:00) International Date Line West' },
-  { value: 'UTC-11', label: '(GMT-11:00) Coordinated Universal Time-11' },
-  { value: 'UTC-10', label: '(GMT-10:00) Hawaii' },
-  { value: 'UTC-9', label: '(GMT-09:00) Alaska' },
-  { value: 'UTC-8', label: '(GMT-08:00) Pacific Time (US & Canada)' },
-  { value: 'UTC-7', label: '(GMT-07:00) Mountain Time (US & Canada)' },
-  { value: 'UTC-6', label: '(GMT-06:00) Central Time (US & Canada)' },
-  { value: 'UTC-5', label: '(GMT-05:00) Eastern Time (US & Canada)' },
-  { value: 'UTC-4', label: '(GMT-04:00) Atlantic Time (Canada)' },
-  { value: 'UTC-3', label: '(GMT-03:00) Buenos Aires' },
-  { value: 'UTC-2', label: '(GMT-02:00) Coordinated Universal Time-02' },
-  { value: 'UTC-1', label: '(GMT-01:00) Azores' },
-  { value: 'UTC+0', label: '(GMT+00:00) London, Dublin' },
-  { value: 'UTC+1', label: '(GMT+01:00) Paris, Berlin, Rome' },
-  { value: 'UTC+2', label: '(GMT+02:00) Athens, Cairo' },
-  { value: 'UTC+3', label: '(GMT+03:00) Moscow, Istanbul' },
-  { value: 'UTC+4', label: '(GMT+04:00) Dubai' },
-  { value: 'UTC+5', label: '(GMT+05:00) Islamabad, Karachi' },
-  { value: 'UTC+5.5', label: '(GMT+05:30) Mumbai, New Delhi' },
-  { value: 'UTC+6', label: '(GMT+06:00) Dhaka' },
-  { value: 'UTC+6.5', label: '(GMT+06:30) Yangon' },
-  { value: 'UTC+7', label: '(GMT+07:00) Bangkok, Jakarta' },
-  { value: 'UTC+8', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
-  { value: 'UTC+9', label: '(GMT+09:00) Tokyo, Seoul' },
-  { value: 'UTC+10', label: '(GMT+10:00) Sydney, Guam' },
-  { value: 'UTC+11', label: '(GMT+11:00) Solomon Islands' },
-  { value: 'UTC+12', label: '(GMT+12:00) Auckland, Fiji' },
+  { value: 'UTC-12:00', label: '(GMT-12:00) International Date Line West' },
+  { value: 'UTC-11:00', label: '(GMT-11:00) Coordinated Universal Time-11' },
+  { value: 'UTC-10:00', label: '(GMT-10:00) Hawaii' },
+  { value: 'UTC-09:00', label: '(GMT-09:00) Alaska' },
+  { value: 'UTC-08:00', label: '(GMT-08:00) Pacific Time (US & Canada)' },
+  { value: 'UTC-07:00', label: '(GMT-07:00) Mountain Time (US & Canada)' },
+  { value: 'UTC-06:00', label: '(GMT-06:00) Central Time (US & Canada)' },
+  { value: 'UTC-05:00', label: '(GMT-05:00) Eastern Time (US & Canada)' },
+  { value: 'UTC-04:00', label: '(GMT-04:00) Atlantic Time (Canada)' },
+  { value: 'UTC-03:00', label: '(GMT-03:00) Buenos Aires' },
+  { value: 'UTC-02:00', label: '(GMT-02:00) Coordinated Universal Time-02' },
+  { value: 'UTC-01:00', label: '(GMT-01:00) Azores' },
+  { value: 'UTC+00:00', label: '(GMT+00:00) London, Dublin' },
+  { value: 'UTC+01:00', label: '(GMT+01:00) Paris, Berlin, Rome' },
+  { value: 'UTC+02:00', label: '(GMT+02:00) Athens, Cairo' },
+  { value: 'UTC+03:00', label: '(GMT+03:00) Moscow, Istanbul' },
+  { value: 'UTC+04:00', label: '(GMT+04:00) Dubai' },
+  { value: 'UTC+05:00', label: '(GMT+05:00) Islamabad, Karachi' },
+  { value: 'UTC+05:30', label: '(GMT+05:30) Mumbai, New Delhi' },
+  { value: 'UTC+06:00', label: '(GMT+06:00) Dhaka' },
+  { value: 'UTC+06:30', label: '(GMT+06:30) Yangon' },
+  { value: 'UTC+07:00', label: '(GMT+07:00) Bangkok, Jakarta' },
+  { value: 'UTC+08:00', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
+  { value: 'UTC+09:00', label: '(GMT+09:00) Tokyo, Seoul' },
+  { value: 'UTC+10:00', label: '(GMT+10:00) Sydney, Guam' },
+  { value: 'UTC+11:00', label: '(GMT+11:00) Solomon Islands' },
+  { value: 'UTC+12:00', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
 
@@ -80,7 +81,7 @@ export default function AvailabilityPage() {
   });
   const [overrides, setOverrides] = useState<Overrides>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+6.5');
+  const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+06:30');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
@@ -89,6 +90,7 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     setIsClient(true);
+    // Initialize date-dependent state on the client
     setSelectedDate(new Date());
     setOverrides({
         [format(addDays(new Date(), 4), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
@@ -216,42 +218,52 @@ export default function AvailabilityPage() {
   const weekStart = startOfWeek(currentDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  if (!isClient) {
-    return null;
-  }
-
   const getAppointmentsForSlot = (date: Date, time: string) => {
-    return mockAppointments.filter(appt => appt.date === format(date, 'yyyy-MM-dd') && appt.time === time);
+    const targetDate = toDate(date.toISOString(), { timeZone: selectedTimezone });
+    const [hour, minute] = time.split(':').map(Number);
+    const targetSlotTime = setHours(setMinutes(targetDate, minute), hour);
+
+    return mockAppointments.filter(appt => {
+        const apptDate = toDate(`${appt.date}T${appt.time}:00`, { timeZone: selectedTimezone });
+        return isEqual(targetSlotTime, apptDate);
+    });
   }
 
   const isSlotAvailable = (date: Date, time: string) => {
       const dateKey = format(date, 'yyyy-MM-dd');
       const dayOfWeek = daysOfWeek[getDay(date)];
       const override = overrides[dateKey];
-      const timeAsNumber = parse(time, 'HH:mm', new Date()).getTime();
       
+      const targetDate = toDate(date.toISOString(), { timeZone: selectedTimezone });
+      const [hour, minute] = time.split(':').map(Number);
+      const targetSlotTime = setHours(setMinutes(targetDate, minute), hour);
+
       if (getAppointmentsForSlot(date, time).length > 0) return false;
 
+      const checkRanges = (ranges: TimeRange[]) => {
+          return ranges.some(range => {
+              const fromTime = toDate(`${dateKey}T${range.from}:00`, { timeZone: selectedTimezone });
+              const toTime = toDate(`${dateKey}T${range.to}:00`, { timeZone: selectedTimezone });
+              return targetSlotTime >= fromTime && targetSlotTime < toTime;
+          });
+      };
+      
       if (override) {
           if (override.isUnavailable) return false;
-          return override.timeRanges.some(range => {
-              const from = parse(range.from, 'HH:mm', new Date()).getTime();
-              const to = parse(range.to, 'HH:mm', new Date()).getTime();
-              return timeAsNumber >= from && timeAsNumber < to;
-          });
+          return checkRanges(override.timeRanges);
       }
 
       const weeklyDayAvailability = availability[dayOfWeek];
       if (weeklyDayAvailability) {
-          return weeklyDayAvailability.some(range => {
-              const from = parse(range.from, 'HH:mm', new Date()).getTime();
-              const to = parse(range.to, 'HH:mm', new Date()).getTime();
-              return timeAsNumber >= from && timeAsNumber < to;
-          });
+          return checkRanges(weeklyDayAvailability);
       }
+
       return false;
   };
 
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">
@@ -293,34 +305,42 @@ export default function AvailabilityPage() {
                           </div>
                       ))}
 
-                      {timeOptions.map((time, timeIndex) => (
-                          <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
-                              <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10">
-                                  {time.endsWith(':00') && time}
-                              </div>
-                              {weekDays.map(day => {
-                                  const appointmentsInSlot = getAppointmentsForSlot(day, time);
-                                  const available = isSlotAvailable(day, time);
-                                  const isHour = time.endsWith(':00');
+                      {timeOptions.map((time, timeIndex) => {
+                          const isHour = time.endsWith(':00');
+                          const dateForConversion = toDate(new Date(), { timeZone: selectedTimezone });
+                          const [h, m] = time.split(':').map(Number);
+                          const baseTime = setHours(setMinutes(dateForConversion, m), h);
+                          const displayedTime = formatTz(baseTime, 'HH:mm', { timeZone: selectedTimezone });
 
-                                  if (appointmentsInSlot.length > 0) {
-                                      const appt = appointmentsInSlot[0];
-                                      const isPending = appt.status === 'pending';
-                                      return (
-                                          <div key={day.toString()+time} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
-                                              <p className="font-semibold">{appt.studentName}</p>
-                                              <p>{appt.courseTitle}</p>
-                                          </div>
-                                      )
-                                  }
-                                  return (
-                                      <div key={day.toString()+time} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
-                                          &nbsp;
-                                      </div>
-                                  )
-                              })}
-                          </div>
-                      ))}
+                          return (
+                            <div key={time} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10">
+                                    {isHour && displayedTime}
+                                </div>
+                                {weekDays.map(day => {
+                                    const appointmentsInSlot = getAppointmentsForSlot(day, time);
+                                    const available = isSlotAvailable(day, time);
+                                    
+
+                                    if (appointmentsInSlot.length > 0) {
+                                        const appt = appointmentsInSlot[0];
+                                        const isPending = appt.status === 'pending';
+                                        return (
+                                            <div key={day.toString()+time} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
+                                                <p className="font-semibold">{appt.studentName}</p>
+                                                <p>{appt.courseTitle}</p>
+                                            </div>
+                                        )
+                                    }
+                                    return (
+                                        <div key={day.toString()+time} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
+                                            &nbsp;
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                          )
+                      })}
                   </div>
               </div>
                <div className="flex items-center gap-4 mt-4 text-sm">
