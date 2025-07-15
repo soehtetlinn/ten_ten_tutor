@@ -59,7 +59,6 @@ type Overrides = {
   [date: string]: DateOverride;
 }
 
-// Mock data for appointments
 const mockAppointments = [
     { id: 1, studentName: "Aye Chan", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
     { id: 2, studentName: "Min Htet", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
@@ -75,7 +74,8 @@ export default function AvailabilityPage() {
   });
   const [overrides, setOverrides] = useState<Overrides>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedTimezone, setSelectedTimezone] = useState<string>('Asia/Yangon');
+  const [settingsTimezone, setSettingsTimezone] = useState<string>('Asia/Yangon');
+  const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
@@ -84,25 +84,31 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     setIsClient(true);
-    // Initialize date-dependent state on the client
     setSelectedDate(new Date());
     setOverrides({
         [format(addDays(new Date(), 4), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
     });
   }, []);
 
-  const {timeSlots, timeOptionsInZone} = useMemo(() => {
-    if (!isClient) return { timeSlots: [], timeOptionsInZone: []};
-    // Use startOfHour to create a consistent, non-moving base time for calculations.
+  const {timeSlots: displayTimeSlots} = useMemo(() => {
+    if (!isClient) return { timeSlots: [] };
     const baseDate = startOfHour(new Date()); 
-    // This correctly gets midnight of the baseDate *in the selected timezone*.
-    const start = toZonedTime(baseDate, selectedTimezone);
+    const start = toZonedTime(baseDate, displayTimezone);
+    start.setHours(0, 0, 0, 0);
+    const slots = Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
+    return { timeSlots: slots };
+  }, [displayTimezone, isClient]);
+
+  const {timeOptionsInZone: settingsTimeOptions} = useMemo(() => {
+    if (!isClient) return { timeOptionsInZone: []};
+    const baseDate = startOfHour(new Date()); 
+    const start = toZonedTime(baseDate, settingsTimezone);
     start.setHours(0, 0, 0, 0);
 
     const slots = Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
-    const options = slots.map(slot => formatTz(slot, 'HH:mm', { timeZone: selectedTimezone }));
-    return { timeSlots: slots, timeOptionsInZone: options };
-  }, [selectedTimezone, isClient]);
+    const options = slots.map(slot => formatTz(slot, 'HH:mm', { timeZone: settingsTimezone }));
+    return { timeOptionsInZone: options };
+  }, [settingsTimezone, isClient]);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
       setAvailability(prev => {
@@ -195,10 +201,9 @@ export default function AvailabilityPage() {
        });
   }
 
-
   const handleSaveChanges = async () => {
     setIsLoading(true);
-    console.log("Saving availability:", { availability, overrides, timezone: selectedTimezone });
+    console.log("Saving availability:", { availability, overrides, timezone: settingsTimezone });
     await new Promise(resolve => setTimeout(resolve, 1000));
     setIsLoading(false);
     toast({
@@ -208,7 +213,6 @@ export default function AvailabilityPage() {
   };
   
   const modifiedDays = useMemo(() => Object.keys(overrides).map(d => parse(d, 'yyyy-MM-dd', new Date())), [overrides]);
-  
   const overrideForSelectedDate = overrides[currentOverrideKey];
 
   const timeRangesForSelectedDate = useMemo(() => {
@@ -219,7 +223,6 @@ export default function AvailabilityPage() {
     return weeklyAvailabilityForSelectedDate;
   }, [selectedDate, overrideForSelectedDate, weeklyAvailabilityForSelectedDate]);
 
-
   const isCurrentDateUnavailable = overrideForSelectedDate?.isUnavailable || false;
 
   const weekStart = startOfWeek(currentDate);
@@ -227,16 +230,15 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      // The appointment date/time is stored as a naive string. We need to parse it as if it's in the *selected* timezone.
-      const apptDateTimeInSelectedZone = toZonedTime(`${appt.date} ${appt.time}`, selectedTimezone);
-      return isEqual(apptDateTimeInSelectedZone, slotDateTime);
+      const apptDateTimeInDisplayZone = toZonedTime(`${appt.date} ${appt.time}`, displayTimezone);
+      return isEqual(apptDateTimeInDisplayZone, slotDateTime);
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
+    const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: displayTimezone });
     const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
-    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: selectedTimezone });
+    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: displayTimezone });
     
     const override = overrides[dateKey];
 
@@ -280,16 +282,27 @@ export default function AvailabilityPage() {
 
        <Card>
           <CardHeader>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div>
                       <CardTitle>My Calendar</CardTitle>
                       <CardDescription>A view of your available hours and appointments.</CardDescription>
                   </div>
-                  <div className="flex items-center gap-2 self-end">
-                      <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
-                      <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
-                      <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
-                  </div>
+                   <div className="flex items-center gap-4">
+                      <div className="w-full sm:w-64">
+                          <Label>Display Timezone</Label>
+                           <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
+                              <SelectTrigger><SelectValue/></SelectTrigger>
+                              <SelectContent>
+                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                              </SelectContent>
+                          </Select>
+                      </div>
+                      <div className="flex items-center gap-2 self-end">
+                          <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
+                          <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
+                          <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
+                      </div>
+                   </div>
               </div>
           </CardHeader>
           <CardContent>
@@ -303,9 +316,9 @@ export default function AvailabilityPage() {
                           </div>
                       ))}
 
-                      {timeSlots.map((slot, slotIndex) => {
+                      {displayTimeSlots.map((slot, slotIndex) => {
                           const isHour = slot.getMinutes() === 0;
-                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: selectedTimezone });
+                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
 
                           return (
                             <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
@@ -313,7 +326,7 @@ export default function AvailabilityPage() {
                                     {isHour && <span className="relative -top-2">{displayedTime}</span>}
                                 </div>
                                 {weekDays.map((day, dayIndex) => {
-                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), selectedTimezone);
+                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
                                     
                                     const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
                                     const available = isSlotAvailable(currentSlotDateTime) && appointmentsInSlot.length === 0;
@@ -362,8 +375,8 @@ export default function AvailabilityPage() {
               <CardDescription>Set your recurring weekly hours and add specific date overrides. All times are in your selected timezone.</CardDescription>
             </div>
             <div className="w-full sm:w-64">
-                <Label>Timezone</Label>
-                <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
+                <Label>Timezone for Settings</Label>
+                <Select value={settingsTimezone} onValueChange={setSettingsTimezone}>
                     <SelectTrigger><SelectValue/></SelectTrigger>
                     <SelectContent>
                       {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
@@ -388,14 +401,14 @@ export default function AvailabilityPage() {
                                   <Select value={range.from} onValueChange={(value) => handleWeeklyTimeChange(day, index, 'from', value)}>
                                       <SelectTrigger><SelectValue/></SelectTrigger>
                                       <SelectContent>
-                                          {timeOptionsInZone.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                          {settingsTimeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                       </SelectContent>
                                   </Select>
                                   <span>-</span>
                                   <Select value={range.to} onValueChange={(value) => handleWeeklyTimeChange(day, index, 'to', value)}>
                                       <SelectTrigger><SelectValue/></SelectTrigger>
                                       <SelectContent>
-                                          {timeOptionsInZone.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                          {settingsTimeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                       </SelectContent>
                                   </Select>
                                   <Button variant="ghost" size="icon" onClick={() => handleRemoveWeeklyTimeRange(day, index)}>
@@ -452,14 +465,14 @@ export default function AvailabilityPage() {
                                                 <Select value={range.from} onValueChange={(value) => handleOverrideTimeChange(currentOverrideKey, index, 'from', value)}>
                                                     <SelectTrigger><SelectValue/></SelectTrigger>
                                                     <SelectContent>
-                                                        {timeOptionsInZone.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                                        {settingsTimeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
                                                 <span>-</span>
                                                 <Select value={range.to} onValueChange={(value) => handleOverrideTimeChange(currentOverrideKey, index, 'to', value)}>
                                                     <SelectTrigger><SelectValue/></SelectTrigger>
                                                     <SelectContent>
-                                                        {timeOptionsInZone.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                                        {settingsTimeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
                                                 <Button variant="ghost" size="icon" onClick={() => handleRemoveOverrideTimeRange(currentOverrideKey, index)}>
