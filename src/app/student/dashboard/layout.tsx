@@ -10,9 +10,9 @@ export default function StudentDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider>
       <div className="flex min-h-screen">
-        <Sidebar collapsible="icon" className="hidden md:block">
+        <Sidebar collapsible="icon">
           <div className="flex flex-col h-full">
             <SidebarMenu className="flex-grow">
               <SidebarMenuItem>
@@ -32,7 +32,7 @@ export default function StudentDashboardLayout({
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Chat">
-                  <Link href="#"><MessageSquare /><span>Chat</span></Link>
+                  <Link href="/student/dashboard/chat"><MessageSquare /><span>Chat</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>

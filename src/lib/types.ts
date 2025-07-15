@@ -37,3 +37,18 @@ export type Course = {
   description: string;
   testimonials: { quote: string; studentName: string; }[];
 };
+
+export type Conversation = {
+    id: string;
+    participants: string[]; // array of user IDs
+    lastMessage: string;
+    lastMessageTimestamp: string;
+}
+
+export type Message = {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    content: string;
+    timestamp: string;
+}
