@@ -138,13 +138,14 @@ export default function AvailabilityPage() {
         if (!newOverrides[dateKey]) {
             newOverrides[dateKey] = { timeRanges: [...weeklyAvailabilityForSelectedDate] };
         }
+        const newTimeRanges = [...newOverrides[dateKey].timeRanges];
+        newTimeRanges[index] = {
+          ...newTimeRanges[index],
+          [type]: value
+        };
         newOverrides[dateKey] = {
           ...newOverrides[dateKey],
-          timeRanges: [...newOverrides[dateKey].timeRanges]
-        };
-        newOverrides[dateKey].timeRanges[index] = {
-          ...newOverrides[dateKey].timeRanges[index],
-          [type]: value
+          timeRanges: newTimeRanges
         };
         return newOverrides;
     });
@@ -299,18 +300,20 @@ export default function AvailabilityPage() {
                               {weekDays.map(day => {
                                   const appointmentsInSlot = getAppointmentsForSlot(day, time);
                                   const available = isSlotAvailable(day, time);
+                                  const isHour = time.endsWith(':00');
+
                                   if (appointmentsInSlot.length > 0) {
                                       const appt = appointmentsInSlot[0];
                                       const isPending = appt.status === 'pending';
                                       return (
-                                          <div key={day.toString()+time} className={`p-1 text-xs border-r border-b ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'}`}>
+                                          <div key={day.toString()+time} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
                                               <p className="font-semibold">{appt.studentName}</p>
                                               <p>{appt.courseTitle}</p>
                                           </div>
                                       )
                                   }
                                   return (
-                                      <div key={day.toString()+time} className={`h-8 border-r border-b ${available ? 'bg-green-500/10' : ''}`}>
+                                      <div key={day.toString()+time} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
                                           &nbsp;
                                       </div>
                                   )
@@ -456,5 +459,3 @@ export default function AvailabilityPage() {
     </div>
   );
 }
-
-    
