@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { Star, Award, BookOpen, Clock } from 'lucide-react';
-import { format, startOfDay } from 'date-fns';
+import { format, startOfDay, parseISO } from 'date-fns';
 
 export default function TeacherProfilePage({ params }: { params: { id: string } }) {
   const { id } = params;
@@ -27,14 +27,21 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
   
   const today = startOfDay(new Date());
 
-  const availableSlots = date && instructor.availability ? instructor.availability[format(date, 'yyyy-MM-dd')] || [] : [];
+  const availableDays = useMemo(() => {
+    if (!instructor.availability) return [];
+    return Object.keys(instructor.availability).map(dateStr => parseISO(dateStr));
+  }, [instructor.availability]);
+  
+  const availableSlots = useMemo(() => {
+    if (!date || !instructor.availability) return [];
+    const dateKey = format(date, 'yyyy-MM-dd');
+    return instructor.availability[dateKey] || [];
+  }, [date, instructor.availability]);
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
     setSelectedTime(null);
   };
-  
-  const availableDays = instructor.availability ? Object.keys(instructor.availability).map(d => new Date(d)) : [];
 
   return (
     <div className="bg-secondary/50">
