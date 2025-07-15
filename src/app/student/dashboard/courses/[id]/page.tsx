@@ -259,36 +259,7 @@ export default function EnrolledCoursePage() {
                     })}
                 </CardContent>
             </Card>
-          </div>
-
-          {/* Right Column (Sticky) */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-24 space-y-6">
-              <Card className="shadow-lg">
-                  <CardHeader>
-                      <CardTitle className="font-headline">Student Hub</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                     <Button variant="outline" className="w-full justify-start" asChild>
-                       <Link href="https://classroom.google.com/" target="_blank">
-                         <LinkIcon className="mr-2 h-4 w-4" /> Google Classroom
-                       </Link>
-                     </Button>
-                     <Button variant="outline" className="w-full justify-start" asChild>
-                       <Link href="https://zoom.us/" target="_blank">
-                         <Video className="mr-2 h-4 w-4" /> Zoom Meeting Info
-                       </Link>
-                     </Button>
-                     <div className="space-y-2 pt-2">
-                        <h4 className="font-semibold flex items-center gap-2 text-sm"><NotebookPen size={16}/> Teacher's Note</h4>
-                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md">
-                            Welcome, class! Please remember to complete the readings for Session 1 before our first meeting. I'm excited to get started!
-                        </p>
-                     </div>
-                  </CardContent>
-              </Card>
-
-              <Card>
+             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2">
                        <Clock size={20} /> Tutor's Weekly Schedule
@@ -367,6 +338,36 @@ export default function EnrolledCoursePage() {
                   </div>
                 </CardContent>
              </Card>
+          </div>
+
+          {/* Right Column (Sticky) */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 space-y-6">
+              <Card className="shadow-lg">
+                  <CardHeader>
+                      <CardTitle className="font-headline">Student Hub</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                     <Button variant="outline" className="w-full justify-start" asChild>
+                       <Link href="https://classroom.google.com/" target="_blank">
+                         <LinkIcon className="mr-2 h-4 w-4" /> Google Classroom
+                       </Link>
+                     </Button>
+                     <Button variant="outline" className="w-full justify-start" asChild>
+                       <Link href="https://zoom.us/" target="_blank">
+                         <Video className="mr-2 h-4 w-4" /> Zoom Meeting Info
+                       </Link>
+                     </Button>
+                     <div className="space-y-2 pt-2">
+                        <h4 className="font-semibold flex items-center gap-2 text-sm"><NotebookPen size={16}/> Teacher's Note</h4>
+                        <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md">
+                            Welcome, class! Please remember to complete the readings for Session 1 before our first meeting. I'm excited to get started!
+                        </p>
+                     </div>
+                  </CardContent>
+              </Card>
+
+             
             </div>
           </div>
         </div>
@@ -374,5 +375,3 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
-
-    
