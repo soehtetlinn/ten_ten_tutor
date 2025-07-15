@@ -1,18 +1,16 @@
-
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
+    
     // Allow public read access to courses and instructors
     match /courses/{courseId} {
       allow read: if true;
-      allow write: if false; // Protect against unauthorized writes
+      allow write: if false; // Lock down writes for now
     }
-
+    
     match /instructors/{instructorId} {
       allow read: if true;
-      allow write: if false; // Protect against unauthorized writes
+      allow write: if false; // Lock down writes for now
     }
   }
 }
