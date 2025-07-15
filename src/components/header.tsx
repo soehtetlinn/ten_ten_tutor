@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,11 +79,18 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="pr-0">
-              <Link href="/" className="mr-6 flex items-center space-x-2 mb-6">
-                <GraduationCap className="h-6 w-6 text-primary" />
-                <span className="font-bold font-headline">Ten-Ten Tutor</span>
-              </Link>
-              <nav className="flex flex-col gap-4">
+              <SheetHeader className="p-6 text-left">
+                  <SheetTitle>
+                    <Link href="/" className="flex items-center space-x-2">
+                      <GraduationCap className="h-6 w-6 text-primary" />
+                      <span className="font-bold font-headline">Ten-Ten Tutor</span>
+                    </Link>
+                  </SheetTitle>
+                  <SheetDescription>
+                    Navigation menu
+                  </SheetDescription>
+              </SheetHeader>
+              <nav className="flex flex-col gap-4 p-6 pt-2">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
