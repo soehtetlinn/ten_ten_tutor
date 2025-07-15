@@ -90,24 +90,22 @@ export default function AvailabilityPage() {
     });
   }, []);
 
-  const {timeSlots: displayTimeSlots} = useMemo(() => {
-    if (!isClient) return { timeSlots: [] };
+  const displayTimeSlots = useMemo(() => {
+    if (!isClient) return [];
     const baseDate = startOfHour(new Date()); 
     const start = toZonedTime(baseDate, displayTimezone);
     start.setHours(0, 0, 0, 0);
-    const slots = Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
-    return { timeSlots: slots };
+    return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [displayTimezone, isClient]);
 
-  const {timeOptionsInZone: settingsTimeOptions} = useMemo(() => {
-    if (!isClient) return { timeOptionsInZone: []};
+  const settingsTimeOptions = useMemo(() => {
+    if (!isClient) return [];
     const baseDate = startOfHour(new Date()); 
     const start = toZonedTime(baseDate, settingsTimezone);
     start.setHours(0, 0, 0, 0);
 
     const slots = Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
-    const options = slots.map(slot => formatTz(slot, 'HH:mm', { timeZone: settingsTimezone }));
-    return { timeOptionsInZone: options };
+    return slots.map(slot => formatTz(slot, 'HH:mm', { timeZone: settingsTimezone }));
   }, [settingsTimezone, isClient]);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
@@ -238,7 +236,9 @@ export default function AvailabilityPage() {
   const isSlotAvailable = (slotDateTime: Date) => {
     const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: displayTimezone });
     const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
-    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: displayTimezone });
+    
+    // We must check the time in the timezone the schedule was SET in.
+    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: settingsTimezone });
     
     const override = overrides[dateKey];
 
@@ -511,3 +511,5 @@ export default function AvailabilityPage() {
     </div>
   );
 }
+
+    
