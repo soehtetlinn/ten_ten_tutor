@@ -60,7 +60,7 @@ export default function Home() {
   );
 
   return (
-    <div className="py-12 md:py-16 space-y-20 md:space-y-32">
+    <div className="space-y-20 md:space-y-32">
       {/* Hero Section */}
       <section className="container max-w-screen-xl text-center py-20 md:py-32 px-4 sm:px-6 lg:px-8">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight mb-6">
@@ -157,18 +157,20 @@ export default function Home() {
       </section>
 
       {/* Become an Instructor Section */}
-      <section className="container max-w-screen-xl py-20 px-4 sm:px-6 lg:px-8">
-        <div className="bg-primary/10 rounded-lg p-8 md:p-12">
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div>
-                    <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">Share Your Expertise</h2>
-                    <p className="mt-4 text-lg text-muted-foreground">Join our community of instructors and start earning by teaching subjects you're passionate about.</p>
-                    <Button asChild size="lg" className="mt-6">
-                        <Link href="/instructor/submit">Become an Instructor</Link>
-                    </Button>
-                </div>
-                <div className="hidden md:block">
-                    <Image src="https://placehold.co/600x400.png" alt="Instructor teaching online" data-ai-hint="teacher laptop" width={600} height={400} className="rounded-lg shadow-md" />
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="container max-w-screen-xl">
+            <div className="bg-primary/10 rounded-lg p-8 md:p-12">
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">Share Your Expertise</h2>
+                        <p className="mt-4 text-lg text-muted-foreground">Join our community of instructors and start earning by teaching subjects you're passionate about.</p>
+                        <Button asChild size="lg" className="mt-6">
+                            <Link href="/instructor/submit">Become an Instructor</Link>
+                        </Button>
+                    </div>
+                    <div className="hidden md:block">
+                        <Image src="https://placehold.co/600x400.png" alt="Instructor teaching online" data-ai-hint="teacher laptop" width={600} height={400} className="rounded-lg shadow-md" />
+                    </div>
                 </div>
             </div>
         </div>
