@@ -5,8 +5,12 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -52,17 +56,38 @@ type Availability = {
   [day: string]: TimeRange[];
 };
 
+type DateOverride = {
+  isUnavailable?: boolean;
+  timeRanges: TimeRange[];
+}
+type Overrides = {
+  [date: string]: DateOverride;
+}
+
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<Availability>({
     Monday: [{ from: '09:00', to: '11:00' }],
     Wednesday: [{ from: '10:00', to: '12:00' }, { from: '14:00', to: '16:00' }],
     Friday: [{ from: '09:00', to: '13:00' }],
   });
+  const [overrides, setOverrides] = useState<Overrides>({
+      [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+6.5');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  
   const { toast } = useToast();
 
-  const handleAddTimeRange = (day: string) => {
+  const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
+      setAvailability(prev => {
+          const daySlots = [...(prev[day] || [])];
+          daySlots[index][type] = value;
+          return {...prev, [day]: daySlots};
+      });
+  }
+
+  const handleAddWeeklyTimeRange = (day: string) => {
     setAvailability(prev => {
       const daySlots = prev[day] || [];
       const newDaySlots = [...daySlots, { from: '09:00', to: '10:00' }];
@@ -70,7 +95,7 @@ export default function AvailabilityPage() {
     });
   };
 
-  const handleRemoveTimeRange = (day: string, index: number) => {
+  const handleRemoveWeeklyTimeRange = (day: string, index: number) => {
     setAvailability(prev => {
       const daySlots = prev[day] || [];
       const newDaySlots = daySlots.filter((_, i) => i !== index);
@@ -81,23 +106,56 @@ export default function AvailabilityPage() {
       return newAvailability;
     });
   };
-  
-  const handleTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
-      setAvailability(prev => {
-          const daySlots = [...(prev[day] || [])];
-          daySlots[index][type] = value;
-          return {...prev, [day]: daySlots};
-      });
+
+  const handleDateSelect = (date: Date | undefined) => {
+    setSelectedDate(date);
   }
+
+  const handleOverrideTimeChange = (dateKey: string, index: number, type: 'from' | 'to', value: string) => {
+    setOverrides(prev => {
+        const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
+        dateOverrides.timeRanges[index][type] = value;
+        return {...prev, [dateKey]: dateOverrides};
+    });
+  }
+
+  const handleAddOverrideTimeRange = (dateKey: string) => {
+    setOverrides(prev => {
+        const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
+        dateOverrides.timeRanges = [...dateOverrides.timeRanges, { from: '09:00', to: '10:00' }];
+        return {...prev, [dateKey]: dateOverrides};
+    });
+  }
+
+  const handleRemoveOverrideTimeRange = (dateKey: string, index: number) => {
+    setOverrides(prev => {
+        const dateOverrides = { ...prev[dateKey] };
+        dateOverrides.timeRanges = dateOverrides.timeRanges.filter((_, i) => i !== index);
+        const newOverrides = { ...prev, [dateKey]: dateOverrides };
+        if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
+            delete newOverrides[dateKey];
+        }
+        return newOverrides;
+    });
+  }
+
+  const handleUnavailableToggle = (dateKey: string, checked: boolean) => {
+       setOverrides(prev => {
+            const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
+            dateOverrides.isUnavailable = checked;
+            const newOverrides = { ...prev, [dateKey]: dateOverrides };
+            if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
+                delete newOverrides[dateKey];
+            }
+            return newOverrides;
+       });
+  }
+
 
   const handleSaveChanges = async () => {
     setIsLoading(true);
-    // In a real app, you would save this to your database.
-    console.log("Saving availability:", { availability, timezone: selectedTimezone });
-    
-    // Simulate API call
+    console.log("Saving availability:", { availability, overrides, timezone: selectedTimezone });
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
     setIsLoading(false);
     toast({
       title: 'Availability Updated!',
@@ -105,25 +163,16 @@ export default function AvailabilityPage() {
     });
   };
   
-  const handleCopyToOtherDays = (fromDay: string) => {
-      const fromSlots = availability[fromDay];
-      if (!fromSlots) return;
-
-      const newAvailability = {...availability};
-      daysOfWeek.forEach(day => {
-          if (day !== fromDay) {
-              newAvailability[day] = JSON.parse(JSON.stringify(fromSlots)); // deep copy
-          }
-      });
-      setAvailability(newAvailability);
-      toast({title: "Schedule Copied", description: `Copied ${fromDay}'s schedule to all other days.`})
-  }
+  const modifiedDays = Object.keys(overrides).map(d => new Date(d));
+  const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
+  const currentOverride = overrides[currentOverrideKey];
+  const isCurrentDateUnavailable = currentOverride?.isUnavailable || false;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold font-headline">My Availability</h1>
-        <p className="text-muted-foreground mt-1">Set your weekly recurring teaching hours.</p>
+        <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
       </div>
       
       <Card>
@@ -148,26 +197,25 @@ export default function AvailabilityPage() {
             <div key={day} className="flex flex-col md:flex-row md:items-start gap-4 p-4 border rounded-lg">
                 <div className="w-full md:w-32 flex-shrink-0">
                     <h3 className="font-semibold">{day}</h3>
-                    <Button variant="link" className="p-0 h-auto text-xs" onClick={() => handleCopyToOtherDays(day)}>Copy to all</Button>
                 </div>
                 <div className="flex-grow space-y-3">
                    {(availability[day] || []).length > 0 ? (
                        (availability[day] || []).map((range, index) => (
                            <div key={index} className="flex items-center gap-2">
-                               <Select value={range.from} onValueChange={(value) => handleTimeChange(day, index, 'from', value)}>
+                               <Select value={range.from} onValueChange={(value) => handleWeeklyTimeChange(day, index, 'from', value)}>
                                    <SelectTrigger><SelectValue/></SelectTrigger>
                                    <SelectContent>
                                        {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                    </SelectContent>
                                </Select>
                                <span>-</span>
-                               <Select value={range.to} onValueChange={(value) => handleTimeChange(day, index, 'to', value)}>
+                               <Select value={range.to} onValueChange={(value) => handleWeeklyTimeChange(day, index, 'to', value)}>
                                    <SelectTrigger><SelectValue/></SelectTrigger>
                                    <SelectContent>
                                        {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                    </SelectContent>
                                </Select>
-                               <Button variant="ghost" size="icon" onClick={() => handleRemoveTimeRange(day, index)}>
+                               <Button variant="ghost" size="icon" onClick={() => handleRemoveWeeklyTimeRange(day, index)}>
                                    <Trash2 className="h-4 w-4 text-muted-foreground"/>
                                </Button>
                            </div>
@@ -175,20 +223,98 @@ export default function AvailabilityPage() {
                    ) : (
                        <p className="text-sm text-muted-foreground pt-2">Unavailable</p>
                    )}
-                   <Button variant="outline" size="sm" onClick={() => handleAddTimeRange(day)}>
+                   <Button variant="outline" size="sm" onClick={() => handleAddWeeklyTimeRange(day)}>
                         <Plus className="mr-2 h-4 w-4"/> Add hours
                    </Button>
                 </div>
             </div>
           ))}
-          <div className="pt-6 flex justify-end">
-             <Button onClick={handleSaveChanges} disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Changes
-            </Button>
-          </div>
         </CardContent>
       </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle>Date Overrides</CardTitle>
+            <CardDescription>Add or remove availability for specific dates. This will override your weekly hours.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid md:grid-cols-2 gap-8">
+            <div className="flex justify-center">
+                 <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={handleDateSelect}
+                    disabled={(d) => d < new Date(new Date().setDate(new Date().getDate() - 1))}
+                    modifiers={{ modified: modifiedDays }}
+                    modifiersStyles={{ modified: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
+                    className="rounded-md border"
+                />
+            </div>
+            <div className="space-y-4">
+                {selectedDate ? (
+                    <div>
+                        <h3 className="font-semibold text-lg mb-4">Editing for {format(selectedDate, 'PPP')}</h3>
+                        
+                        <div className="flex items-center space-x-2 mb-4 p-3 bg-secondary rounded-md">
+                            <Label htmlFor={`unavailable-toggle-${currentOverrideKey}`}>I'm unavailable all day</Label>
+                            <Switch 
+                                id={`unavailable-toggle-${currentOverrideKey}`} 
+                                checked={isCurrentDateUnavailable}
+                                onCheckedChange={(checked) => handleUnavailableToggle(currentOverrideKey, checked)}
+                            />
+                        </div>
+
+                        {!isCurrentDateUnavailable && (
+                           <div className="space-y-3">
+                                <h4 className="font-medium text-sm text-muted-foreground">What hours are you available?</h4>
+                                {(currentOverride?.timeRanges || []).length > 0 ? (
+                                    (currentOverride.timeRanges).map((range, index) => (
+                                        <div key={index} className="flex items-center gap-2">
+                                            <Select value={range.from} onValueChange={(value) => handleOverrideTimeChange(currentOverrideKey, index, 'from', value)}>
+                                                <SelectTrigger><SelectValue/></SelectTrigger>
+                                                <SelectContent>
+                                                    {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                            <span>-</span>
+                                            <Select value={range.to} onValueChange={(value) => handleOverrideTimeChange(currentOverrideKey, index, 'to', value)}>
+                                                <SelectTrigger><SelectValue/></SelectTrigger>
+                                                <SelectContent>
+                                                    {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                            <Button variant="ghost" size="icon" onClick={() => handleRemoveOverrideTimeRange(currentOverrideKey, index)}>
+                                                <Trash2 className="h-4 w-4 text-muted-foreground"/>
+                                            </Button>
+                                        </div>
+                                    ))
+                                ) : (
+                                     <p className="text-sm text-muted-foreground pt-2">No specific hours set. Using weekly schedule.</p>
+                                )}
+                                <Button variant="outline" size="sm" onClick={() => handleAddOverrideTimeRange(currentOverrideKey)}>
+                                    <Plus className="mr-2 h-4 w-4"/> Add hours
+                                </Button>
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <div className="flex items-center justify-center text-center h-full bg-secondary/50 rounded-lg p-8">
+                        <div>
+                            <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+                            <p className="mt-2 text-muted-foreground">Select a date to set a custom schedule or block it off.</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </CardContent>
+      </Card>
+      
+       <div className="pt-6 flex justify-end">
+         <Button onClick={handleSaveChanges} disabled={isLoading} size="lg">
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Save All Changes
+        </Button>
+      </div>
     </div>
   );
 }
+
