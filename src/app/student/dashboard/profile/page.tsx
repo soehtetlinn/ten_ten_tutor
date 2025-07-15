@@ -1,4 +1,3 @@
-
 // src/app/student/dashboard/profile/page.tsx
 "use client";
 
@@ -95,7 +94,7 @@ export default function ProfilePage() {
                   <FormItem>
                     <FormLabel>Profile Picture</FormLabel>
                     <FormControl>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                             <Avatar className="h-20 w-20">
                                 <AvatarImage src={avatarPreview} data-ai-hint="person" />
                                 <AvatarFallback>{mockStudent.name.charAt(0)}</AvatarFallback>
