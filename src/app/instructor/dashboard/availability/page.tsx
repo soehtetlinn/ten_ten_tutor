@@ -231,25 +231,21 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      const apptDateTimeInUTC = parse(`${appt.date}T${appt.time}:00`, "yyyy-MM-dd'T'HH:mm:ss", new Date());
-      const apptInSelectedZone = toZonedTime(apptDateTimeInUTC, selectedTimezone);
-      
-      // Compare based on the provided slot's timezone
-      return isEqual(startOfHour(apptInSelectedZone), startOfHour(slotDateTime)) &&
-             format(apptInSelectedZone, 'yyyy-MM-dd') === format(slotDateTime, 'yyyy-MM-dd');
+      const apptDate = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+      const apptInSelectedZone = toZonedTime(apptDate, selectedTimezone);
+      return isEqual(apptInSelectedZone, slotDateTime);
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-    const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: selectedTimezone });
+    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
     const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
+    const timeToCheck = format(slotDateTime, 'HH:mm');
     const override = overrides[dateKey];
 
     const checkRanges = (ranges: TimeRange[]) => {
       return ranges.some(range => {
-        const fromTime = toZonedTime(parse(range.from, 'HH:mm', slotDateTime), selectedTimezone);
-        const toTime = toZonedTime(parse(range.to, 'HH:mm', slotDateTime), selectedTimezone);
-        return slotDateTime >= fromTime && slotDateTime < toTime;
+        return timeToCheck >= range.from && timeToCheck < range.to;
       });
     };
 
@@ -314,7 +310,7 @@ export default function AvailabilityPage() {
                   <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[800px]">
                       <div className="sticky left-0 bg-background z-10">&nbsp;</div>
                       {weekDays.map(day => (
-                          <div key={day.toString()} className="text-center font-semibold p-2 border-b">
+                          <div key={day.toString()} className="text-center font-semibold p-2 border-b border-t">
                               <p className="text-sm text-muted-foreground">{format(day, 'EEE')}</p>
                               <p className="text-xl">{format(day, 'd')}</p>
                           </div>
@@ -326,10 +322,10 @@ export default function AvailabilityPage() {
 
                           return (
                             <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
-                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2 sticky left-0 bg-background z-10 h-8 flex items-end justify-end">
-                                    {isHour && <span>{displayedTime}</span>}
+                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 sticky left-0 bg-background z-10 h-0 flex items-end justify-end">
+                                    {isHour && <span className="relative -top-2">{displayedTime}</span>}
                                 </div>
-                                {weekDays.map(day => {
+                                {weekDays.map((day, dayIndex) => {
                                     const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), selectedTimezone);
                                     
                                     const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
@@ -339,7 +335,7 @@ export default function AvailabilityPage() {
                                         const appt = appointmentsInSlot[0];
                                         const isPending = appt.status === 'pending';
                                         return (
-                                            <div key={day.toString()+slotIndex} className={`p-1 text-xs border-r border-b ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
+                                            <div key={day.toString()+slotIndex} className={`flex flex-col p-1 text-xs border-r border-b ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
                                                 <p className="font-semibold">{appt.studentName}</p>
                                                 <p>{appt.courseTitle}</p>
                                             </div>
