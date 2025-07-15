@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import { Instructor } from '@/lib/types';
@@ -48,7 +49,7 @@ export default function BrowseTeachersPage() {
     );
 
     return (
-        <div className="container max-w-screen-xl py-12">
+        <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
                 <h1 className="text-4xl md:text-5xl font-bold font-headline">Meet Our Instructors</h1>
                 <p className="mt-4 text-lg text-muted-foreground">Find an expert to guide you on your learning journey.</p>
