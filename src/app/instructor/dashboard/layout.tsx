@@ -12,9 +12,6 @@ export default function InstructorDashboardLayout({
     <SidebarProvider>
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block">
-           <SidebarHeader>
-             <SidebarTrigger />
-          </SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Dashboard">
