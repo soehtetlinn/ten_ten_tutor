@@ -1,6 +1,6 @@
 // src/app/student/dashboard/layout.tsx
-import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarTrigger, SidebarHeader } from "@/components/ui/sidebar";
-import { Home, User, BookCopy, MessageSquare, Award, Calendar } from "lucide-react";
+import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
+import { Home, User, BookCopy, MessageSquare, Award, Calendar, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function StudentDashboardLayout({
@@ -12,7 +12,7 @@ export default function StudentDashboardLayout({
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block">
-          <SidebarMenu>
+          <SidebarMenu className="flex-grow">
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Dashboard">
                 <Link href="/student/dashboard"><Home /><span>Dashboard</span></Link>
@@ -44,6 +44,15 @@ export default function StudentDashboardLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
+           <SidebarFooter>
+             <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip="Back to Site">
+                        <Link href="/"><ArrowLeft /><span>Back to Site</span></Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+             </SidebarMenu>
+          </SidebarFooter>
         </Sidebar>
         <SidebarInset className="w-full">
             <div className="p-4 md:p-8">
