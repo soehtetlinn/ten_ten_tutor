@@ -1,5 +1,6 @@
+
 // src/app/instructor/dashboard/layout.tsx
-import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarTrigger, SidebarHeader, SidebarFooter } from "@/components/ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
 import { Home, User, BookCopy, Calendar, DollarSign, Video, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
@@ -12,47 +13,49 @@ export default function InstructorDashboardLayout({
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block">
-          <SidebarMenu className="flex-grow">
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/instructor/dashboard"><Home /><span>Dashboard</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Profile">
-                <Link href="/instructor/dashboard/profile"><User /><span>My Profile</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Courses">
-                <Link href="/instructor/dashboard/courses"><BookCopy /><span>My Courses</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Training">
-                <Link href="/instructor/dashboard/training"><Video /><span>My Training</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Availability">
-                <Link href="/instructor/dashboard/availability"><Calendar /><span>My Availability</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="My Earnings">
-                <Link href="/instructor/dashboard/earnings"><DollarSign /><span>My Earnings</span></Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-          <SidebarFooter>
-             <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Back to Site">
-                        <Link href="/"><ArrowLeft /><span>Back to Site</span></Link>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-             </SidebarMenu>
-          </SidebarFooter>
+          <div className="flex flex-col h-full">
+            <SidebarMenu className="flex-grow">
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Dashboard">
+                  <Link href="/instructor/dashboard"><Home /><span>Dashboard</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="My Profile">
+                  <Link href="/instructor/dashboard/profile"><User /><span>My Profile</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="My Courses">
+                  <Link href="/instructor/dashboard/courses"><BookCopy /><span>My Courses</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="My Training">
+                  <Link href="/instructor/dashboard/training"><Video /><span>My Training</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="My Availability">
+                  <Link href="/instructor/dashboard/availability"><Calendar /><span>My Availability</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="My Earnings">
+                  <Link href="/instructor/dashboard/earnings"><DollarSign /><span>My Earnings</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+            <SidebarFooter>
+              <SidebarMenu>
+                  <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip="Back to Site">
+                          <Link href="/"><ArrowLeft /><span>Back to Site</span></Link>
+                      </SidebarMenuButton>
+                  </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarFooter>
+          </div>
         </Sidebar>
         <SidebarInset className="w-full">
             <div className="p-4 md:p-8">
