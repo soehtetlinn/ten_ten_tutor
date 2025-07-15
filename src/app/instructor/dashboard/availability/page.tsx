@@ -98,8 +98,8 @@ export default function AvailabilityPage() {
 
   const timeSlots = useMemo(() => {
     if (!isClient) return [];
-    const startOfDayInZone = toZonedTime(startOfDay(new Date()), selectedTimezone);
-    return Array.from({ length: 48 }, (_, i) => addMinutes(startOfDayInZone, i * 30));
+    const start = toZonedTime(startOfDay(new Date()), selectedTimezone);
+    return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [selectedTimezone, isClient]);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
@@ -225,37 +225,43 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-        const apptDateTime = toZonedTime(`${appt.date}T${appt.time}`, 'Asia/Yangon');
-        return isEqual(toZonedTime(slotDateTime, selectedTimezone), toZonedTime(apptDateTime, selectedTimezone));
+      // Create a Date object from appt.date and appt.time. Assume stored times are in UTC or a known timezone. 
+      // For this mock, we assume 'Asia/Yangon' as the base.
+      const apptDateTimeInUTC = toZonedTime(`${appt.date}T${appt.time}:00`, 'Asia/Yangon');
+      // Convert both to the selected timezone for comparison
+      const apptInSelectedZone = toZonedTime(apptDateTimeInUTC, selectedTimezone);
+      const slotInSelectedZone = toZonedTime(slotDateTime, selectedTimezone);
+
+      return apptInSelectedZone.getHours() === slotInSelectedZone.getHours() &&
+             apptInSelectedZone.getMinutes() === slotInSelectedZone.getMinutes() &&
+             format(apptInSelectedZone, 'yyyy-MM-dd') === format(slotInSelectedZone, 'yyyy-MM-dd');
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-      const dateKey = format(slotDateTime, 'yyyy-MM-dd');
-      const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
-      const override = overrides[dateKey];
-      
-      if (getAppointmentsForSlot(slotDateTime).length > 0) return false;
+    const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: selectedTimezone });
+    const dayOfWeek = daysOfWeek[getDay(toZonedTime(slotDateTime, selectedTimezone))];
+    const override = overrides[dateKey];
 
-      const checkRanges = (ranges: TimeRange[]) => {
-          return ranges.some(range => {
-              const fromTime = toZonedTime(`${dateKey}T${range.from}`, selectedTimezone);
-              const toTime = toZonedTime(`${dateKey}T${range.to}`, selectedTimezone);
-              return slotDateTime >= fromTime && slotDateTime < toTime;
-          });
-      };
-      
-      if (override) {
-          if (override.isUnavailable) return false;
-          return checkRanges(override.timeRanges);
-      }
+    const checkRanges = (ranges: TimeRange[]) => {
+      return ranges.some(range => {
+        const fromTime = toZonedTime(`${dateKey}T${range.from}`, selectedTimezone);
+        const toTime = toZonedTime(`${dateKey}T${range.to}`, selectedTimezone);
+        return slotDateTime >= fromTime && slotDateTime < toTime;
+      });
+    };
 
-      const weeklyDayAvailability = availability[dayOfWeek];
-      if (weeklyDayAvailability) {
-          return checkRanges(weeklyDayAvailability);
-      }
+    if (override) {
+      if (override.isUnavailable) return false;
+      if (override.timeRanges.length > 0) return checkRanges(override.timeRanges);
+    }
 
-      return false;
+    const weeklyDayAvailability = availability[dayOfWeek];
+    if (weeklyDayAvailability) {
+      return checkRanges(weeklyDayAvailability);
+    }
+
+    return false;
   };
 
   if (!isClient) {
@@ -270,10 +276,22 @@ export default function AvailabilityPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold font-headline">My Availability</h1>
-        <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
+       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold font-headline">My Availability</h1>
+            <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
+          </div>
+          <div className="w-full sm:w-64">
+              <Label>Timezone</Label>
+              <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
+                  <SelectTrigger><SelectValue/></SelectTrigger>
+                  <SelectContent>
+                    {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                  </SelectContent>
+              </Select>
+          </div>
       </div>
+
 
        <Card>
           <CardHeader>
@@ -283,14 +301,6 @@ export default function AvailabilityPage() {
                       <CardDescription>A view of your available hours and appointments.</CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
-                       <div className="w-full sm:w-52">
-                          <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
-                              <SelectTrigger><SelectValue/></SelectTrigger>
-                              <SelectContent>
-                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
-                              </SelectContent>
-                          </Select>
-                      </div>
                       <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
                       <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
                       <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
@@ -318,26 +328,23 @@ export default function AvailabilityPage() {
                                     {isHour && <span>{displayedTime}</span>}
                                 </div>
                                 {weekDays.map(day => {
-                                    const currentSlotDateTime = toZonedTime(
-                                      setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), 
-                                      selectedTimezone
-                                    );
+                                    const currentSlotDateTime = setHours(setMinutes(day, slot.getMinutes()), slot.getHours());
                                     
                                     const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
-                                    const available = isSlotAvailable(currentSlotDateTime);
+                                    const available = isSlotAvailable(currentSlotDateTime) && appointmentsInSlot.length === 0;
                                     
                                     if (appointmentsInSlot.length > 0) {
                                         const appt = appointmentsInSlot[0];
                                         const isPending = appt.status === 'pending';
                                         return (
-                                            <div key={day.toString()+slotIndex} className={`p-1 text-xs border-r ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
+                                            <div key={day.toString()+slotIndex} className={`p-1 text-xs border-r border-b ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'} ${isHour ? 'border-t' : ''}`}>
                                                 <p className="font-semibold">{appt.studentName}</p>
                                                 <p>{appt.courseTitle}</p>
                                             </div>
                                         )
                                     }
                                     return (
-                                        <div key={day.toString()+slotIndex} className={`h-8 border-r ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
+                                        <div key={day.toString()+slotIndex} className={`h-8 border-r border-b ${available ? 'bg-green-500/10' : ''} ${isHour ? 'border-t' : ''}`}>
                                             &nbsp;
                                         </div>
                                     )
