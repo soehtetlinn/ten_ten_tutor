@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -22,9 +22,19 @@ const navLinks = [
   { href: "/teachers", label: "Find a Teacher" },
 ];
 
+const studentDashboardLinks = [
+    { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/student/dashboard/my-courses", label: "My Courses", icon: BookCopy },
+    { href: "/student/dashboard/calendar", label: "My Calendar", icon: Calendar },
+    { href: "/student/dashboard/chat", label: "Chat", icon: MessageSquare },
+    { href: "/student/dashboard/rewards", label: "Rewards", icon: Award },
+    { href: "/student/dashboard/profile", label: "My Profile", icon: User },
+];
+
 export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userType, setUserType] = useState<string | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -71,7 +81,7 @@ export default function Header() {
         </div>
 
         <div className="flex items-center md:hidden">
-           <Sheet>
+           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="mr-2">
                 <Menu className="h-5 w-5" />
@@ -81,40 +91,55 @@ export default function Header() {
             <SheetContent side="left" className="pr-0">
               <SheetHeader className="p-6 text-left">
                   <SheetTitle>
-                    <Link href="/" className="flex items-center space-x-2">
-                      <GraduationCap className="h-6 w-6 text-primary" />
-                      <span className="font-bold font-headline">Ten-Ten Tutor</span>
+                    <Link href="/" onClick={() => setIsSheetOpen(false)}>
+                      <div className="flex items-center space-x-2">
+                        <GraduationCap className="h-6 w-6 text-primary" />
+                        <span className="font-bold font-headline">Ten-Ten Tutor</span>
+                      </div>
                     </Link>
                   </SheetTitle>
-                  <SheetDescription>
-                    Navigation menu
-                  </SheetDescription>
               </SheetHeader>
-              <nav className="flex flex-col gap-4 p-6 pt-2">
+              <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
                 {navLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
+                    onClick={() => setIsSheetOpen(false)}
+                    className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
                   >
                     {link.label}
                   </Link>
                 ))}
-                 {isLoggedIn && isInstructor && (
-                    <Link
-                      href="/instructor/dashboard"
-                      className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
-                    >
-                      Instructor Dashboard
-                    </Link>
+                
+                {isLoggedIn && isStudent && (
+                    <>
+                        <div className="my-2 border-b"></div>
+                        <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                        {studentDashboardLinks.map((link) => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setIsSheetOpen(false)}
+                                className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                            >
+                                <link.icon className="h-5 w-5" />
+                                <span>{link.label}</span>
+                            </Link>
+                        ))}
+                    </>
                 )}
-                 {isLoggedIn && isStudent && (
-                    <Link
-                      href="/student/dashboard"
-                      className="transition-colors hover:text-foreground/80 text-foreground/60 text-lg"
-                    >
-                      Student Dashboard
-                    </Link>
+                 {isLoggedIn && isInstructor && (
+                    <>
+                        <div className="my-2 border-b"></div>
+                        <Link
+                            href="/instructor/dashboard"
+                            onClick={() => setIsSheetOpen(false)}
+                            className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                        >
+                            <LayoutDashboard className="h-5 w-5" />
+                            <span>Instructor Dashboard</span>
+                        </Link>
+                    </>
                 )}
               </nav>
             </SheetContent>
@@ -156,7 +181,7 @@ export default function Header() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem asChild>
-                   <Link href={isInstructor ? "/instructor/dashboard/profile" : "#"}>
+                   <Link href={isInstructor ? "/instructor/dashboard/profile" : "/student/dashboard/profile"}>
                     <User className="mr-2 h-4 w-4" />
                     <span>My Profile</span>
                   </Link>
