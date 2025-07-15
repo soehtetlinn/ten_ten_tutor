@@ -46,8 +46,6 @@ export default function InstructorDashboardLayout({
           </SidebarMenu>
         </Sidebar>
         <SidebarInset className="w-full">
-            <header className="flex items-center gap-4 border-b p-4 h-14">
-            </header>
             <div className="p-4 md:p-8">
               {children}
             </div>
