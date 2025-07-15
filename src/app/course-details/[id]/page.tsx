@@ -1,28 +1,55 @@
 // src/app/course-details/[id]/page.tsx
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
-import { courses } from '@/lib/mock-data';
+import { getCourseById, getAllCourses } from '@/lib/courseService';
+import { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, BookOpen, Users, Star, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
   const id = params.id as string;
-  const course = courses.find((c) => c.id === id);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!id) return;
+
+    async function fetchData() {
+      setIsLoading(true);
+      const fetchedCourse = await getCourseById(id);
+      if (fetchedCourse) {
+        setCourse(fetchedCourse);
+        // Fetch related courses
+        const allCourses = await getAllCourses();
+        const related = allCourses
+          .filter(c => c.subject === fetchedCourse.subject && c.id !== fetchedCourse.id)
+          .slice(0, 2);
+        setRelatedCourses(related);
+      }
+      setIsLoading(false);
+    }
+    fetchData();
+  }, [id]);
+
+  if (isLoading) {
+    return <CourseDetailSkeleton />;
+  }
 
   if (!course) {
     notFound();
   }
 
   const { instructor, testimonials } = course;
-  const relatedCourses = courses.filter(c => c.subject === course.subject && c.id !== course.id).slice(0, 2);
 
   return (
     <div className="bg-secondary/20">
@@ -161,4 +188,29 @@ export default function PublicCourseDetailPage() {
       </div>
     </div>
   );
+}
+
+function CourseDetailSkeleton() {
+  return (
+    <div className="container max-w-screen-xl py-12 animate-pulse">
+        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
+            <div className="lg:col-span-2 space-y-8">
+                <div className="space-y-4">
+                    <Skeleton className="h-6 w-1/4" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-8 w-3/4" />
+                </div>
+                <Skeleton className="w-full h-96 rounded-lg" />
+                <Skeleton className="w-full h-64 rounded-lg" />
+                <Skeleton className="w-full h-48 rounded-lg" />
+            </div>
+            <div className="lg:col-span-1">
+                <div className="sticky top-24 space-y-6">
+                    <Skeleton className="w-full h-64 rounded-lg" />
+                    <Skeleton className="w-full h-48 rounded-lg" />
+                </div>
+            </div>
+        </div>
+    </div>
+  )
 }

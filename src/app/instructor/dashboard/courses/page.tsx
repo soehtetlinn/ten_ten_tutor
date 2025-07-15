@@ -1,10 +1,13 @@
 // src/app/instructor/dashboard/courses/page.tsx
 "use client"
 import Link from "next/link";
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
-import { courses } from "@/lib/mock-data";
+import { Course } from "@/lib/types";
+import { getCoursesByInstructor } from "@/lib/courseService";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 
@@ -12,9 +15,33 @@ import { Badge } from "@/components/ui/badge";
 const instructorId = '1';
 
 export default function CoursesPage() {
-  // Directly filter the imported courses array. This ensures that any in-memory additions
-  // from the "Add New Course" page are immediately reflected here upon navigation.
-  const instructorCourses = courses.filter(c => c.instructor.id === instructorId);
+  const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCourses() {
+      setIsLoading(true);
+      const courses = await getCoursesByInstructor(instructorId);
+      setInstructorCourses(courses);
+      setIsLoading(false);
+    }
+    fetchCourses();
+  }, []);
+
+  const CourseSkeleton = () => (
+    <div className="flex flex-col space-y-3">
+      <Skeleton className="h-40 w-full rounded-t-lg" />
+      <div className="p-4 space-y-2">
+        <Skeleton className="h-4 w-1/4" />
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+       <div className="p-4 flex gap-2">
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -31,7 +58,11 @@ export default function CoursesPage() {
         </Button>
       </div>
 
-      {instructorCourses.length > 0 ? (
+      {isLoading ? (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[...Array(3)].map((_, i) => <CourseSkeleton key={i} />)}
+        </div>
+      ) : instructorCourses.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {instructorCourses.map(course => (
             <Card key={course.id} className="flex flex-col">

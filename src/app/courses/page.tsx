@@ -5,7 +5,7 @@ import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { courses as mockCourses } from '@/lib/mock-data';
+import { getAllCourses } from '@/lib/courseService';
 
 export default function BrowseCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -14,17 +14,21 @@ export default function BrowseCoursesPage() {
   const [subject, setSubject] = useState('all');
   const [format, setFormat] = useState('all');
   
-  // Use a useEffect to set the courses from mock data on the client side.
-  // This avoids potential hydration issues if we were to initialize the state directly.
+  const [allSubjects, setAllSubjects] = useState<string[]>([]);
+  const [allFormats, setAllFormats] = useState<string[]>([]);
+  
   useEffect(() => {
-    // In a real app, you would fetch from a database. Here we use mock data.
-    setCourses(mockCourses);
-    setIsLoading(false);
+    async function fetchCourses() {
+      setIsLoading(true);
+      const fetchedCourses = await getAllCourses();
+      setCourses(fetchedCourses);
+      setAllSubjects([...new Set(fetchedCourses.map(c => c.subject))]);
+      setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
+      setIsLoading(false);
+    }
+    fetchCourses();
   }, []);
   
-  const allSubjects = [...new Set(mockCourses.map(c => c.subject))];
-  const allFormats = [...new Set(mockCourses.map(c => c.format))];
-
   const filteredCourses = courses.filter(course => {
     return (
       (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

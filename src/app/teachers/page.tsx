@@ -1,16 +1,31 @@
 'use client';
-import { useState } from 'react';
-import { instructors } from '@/lib/mock-data';
+import { useState, useEffect } from 'react';
+import { Instructor } from '@/lib/types';
 import TeacherCard from '@/components/teacher-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
-const allSubjects = [...new Set(instructors.flatMap(i => i.subjects))];
+import { Skeleton } from '@/components/ui/skeleton';
+import { getAllInstructors } from '@/lib/instructorService';
 
 export default function BrowseTeachersPage() {
+    const [instructors, setInstructors] = useState<Instructor[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [subject, setSubject] = useState('all');
     const [rating, setRating] = useState('all');
+
+    const [allSubjects, setAllSubjects] = useState<string[]>([]);
+
+    useEffect(() => {
+        async function fetchInstructors() {
+            setIsLoading(true);
+            const fetchedInstructors = await getAllInstructors();
+            setInstructors(fetchedInstructors);
+            setAllSubjects([...new Set(fetchedInstructors.flatMap(i => i.subjects))]);
+            setIsLoading(false);
+        }
+        fetchInstructors();
+    }, []);
 
     const filteredInstructors = instructors.filter(instructor => {
         return (
@@ -20,6 +35,17 @@ export default function BrowseTeachersPage() {
             (rating === 'all' || instructor.rating >= parseFloat(rating))
         );
     });
+    
+    const TeacherSkeleton = () => (
+      <div className="flex flex-col items-center space-y-3 text-center">
+        <Skeleton className="h-24 w-24 rounded-full" />
+        <div className="space-y-2 w-full">
+          <Skeleton className="h-6 w-3/4 mx-auto" />
+          <Skeleton className="h-4 w-1/2 mx-auto" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      </div>
+    );
 
     return (
         <div className="container max-w-screen-xl py-12">
@@ -35,7 +61,7 @@ export default function BrowseTeachersPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="md:col-span-1"
                 />
-                <Select value={subject} onValueChange={setSubject}>
+                <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
                     <SelectTrigger>
                         <SelectValue placeholder="Filter by subject" />
                     </SelectTrigger>
@@ -44,7 +70,7 @@ export default function BrowseTeachersPage() {
                         {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
                 </Select>
-                <Select value={rating} onValueChange={setRating}>
+                <Select value={rating} onValueChange={setRating} disabled={isLoading}>
                     <SelectTrigger>
                         <SelectValue placeholder="Filter by rating" />
                     </SelectTrigger>
@@ -57,7 +83,11 @@ export default function BrowseTeachersPage() {
                 </Select>
             </div>
 
-            {filteredInstructors.length > 0 ? (
+            {isLoading ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {[...Array(6)].map((_, i) => <TeacherSkeleton key={i} />)}
+                </div>
+            ) : filteredInstructors.length > 0 ? (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredInstructors.map((instructor) => (
                         <TeacherCard key={instructor.id} instructor={instructor} />
@@ -66,7 +96,7 @@ export default function BrowseTeachersPage() {
             ) : (
                 <div className="text-center py-20 bg-card rounded-lg">
                     <h2 className="text-2xl font-semibold">No Instructors Found</h2>
-                    <p className="mt-2 text-muted-foreground">Try adjusting your filters to find what you're looking for.</p>
+                    <p className="mt-2 text-muted-foreground">Try adjusting your filters or add instructors to your Firestore database.</p>
                 </div>
             )}
         </div>

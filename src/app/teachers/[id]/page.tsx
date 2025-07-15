@@ -1,11 +1,14 @@
 // src/app/teachers/[id]/page.tsx
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { instructors, courses } from '@/lib/mock-data';
+import { getInstructorById } from '@/lib/instructorService';
+import { getCoursesByInstructor } from '@/lib/courseService';
+import { Instructor, Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,33 +18,53 @@ import { format, startOfDay, parseISO } from 'date-fns';
 
 export default function TeacherProfilePage({ params }: { params: { id: string } }) {
   const { id } = params;
-  const instructor = useMemo(() => instructors.find((i) => i.id === id), [id]);
-  const instructorCourses = useMemo(() => courses.filter((c) => c.instructor.id === id), [id]);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-
-  if (!instructor) {
-    notFound();
-  }
   
+  useEffect(() => {
+    if (!id) return;
+    async function fetchData() {
+      setIsLoading(true);
+      const [fetchedInstructor, fetchedCourses] = await Promise.all([
+        getInstructorById(id),
+        getCoursesByInstructor(id)
+      ]);
+      setInstructor(fetchedInstructor);
+      setInstructorCourses(fetchedCourses);
+      setIsLoading(false);
+    }
+    fetchData();
+  }, [id]);
+
   const today = startOfDay(new Date());
 
   const availableDays = useMemo(() => {
-    if (!instructor.availability) return [];
+    if (!instructor?.availability) return [];
     return Object.keys(instructor.availability).map(dateStr => parseISO(dateStr));
-  }, [instructor.availability]);
+  }, [instructor?.availability]);
   
   const availableSlots = useMemo(() => {
-    if (!date || !instructor.availability) return [];
+    if (!date || !instructor?.availability) return [];
     const dateKey = format(date, 'yyyy-MM-dd');
     return instructor.availability[dateKey] || [];
-  }, [date, instructor.availability]);
+  }, [date, instructor?.availability]);
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
     setSelectedTime(null);
   };
+  
+  if (isLoading) {
+    return <TeacherProfileSkeleton />;
+  }
+
+  if (!instructor) {
+    notFound();
+  }
 
   return (
     <div className="bg-secondary/50">
@@ -151,4 +174,58 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
       </div>
     </div>
   );
+}
+
+function TeacherProfileSkeleton() {
+  return (
+    <div className="bg-secondary/50 animate-pulse">
+      <div className="container max-w-screen-xl py-12 md:py-20">
+        <div className="grid lg:grid-cols-3 gap-12">
+          {/* Left Column */}
+          <div className="lg:col-span-2 space-y-12">
+            <Card>
+              <CardContent className="pt-8">
+                <div className="flex flex-col sm:flex-row items-start gap-6">
+                  <Skeleton className="h-32 w-32 rounded-full" />
+                  <div className="flex-1 space-y-4">
+                    <Skeleton className="h-10 w-3/4" />
+                    <Skeleton className="h-6 w-1/2" />
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                      <Skeleton className="h-6 w-24 rounded-full" />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><Skeleton className="h-8 w-1/3" /></CardHeader>
+              <CardContent className="space-y-4">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><Skeleton className="h-8 w-1/4" /></CardHeader>
+              <CardContent className="grid sm:grid-cols-2 gap-6">
+                <div className="space-y-3"><Skeleton className="h-40 w-full rounded-lg" /><Skeleton className="h-6 w-full" /></div>
+                <div className="space-y-3"><Skeleton className="h-40 w-full rounded-lg" /><Skeleton className="h-6 w-full" /></div>
+              </CardContent>
+            </Card>
+          </div>
+          {/* Right Column */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-24">
+              <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
+              <CardContent className="space-y-4">
+                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }

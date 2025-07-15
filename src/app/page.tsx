@@ -1,12 +1,15 @@
+'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import CourseCard from '@/components/course-card';
-import { courses } from '@/lib/mock-data';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { Course } from '@/lib/types';
+import { getAllCourses } from '@/lib/courseService';
 import { CheckCircle, BookOpen, Users, ArrowRight } from 'lucide-react';
-
 
 const testimonials = [
   {
@@ -23,12 +26,38 @@ const testimonials = [
   },
 ];
 
-const oneOnOneCourses = courses.filter(c => c.format === '1-on-1 Course');
-const tutoringBundles = courses.filter(c => c.format === 'Tutoring Bundle');
-const groupCourses = courses.filter(c => c.format === 'Group Course');
-
-
 export default function Home() {
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCourses() {
+      setIsLoading(true);
+      const courses = await getAllCourses();
+      setAllCourses(courses);
+      setIsLoading(false);
+    }
+    fetchCourses();
+  }, []);
+
+  const oneOnOneCourses = allCourses.filter(c => c.format === '1-on-1 Course');
+  const tutoringBundles = allCourses.filter(c => c.format === 'Tutoring Bundle');
+
+  const CourseListSkeleton = () => (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="flex flex-col space-y-3">
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-20 md:space-y-28">
       {/* Hero Section */}
@@ -59,16 +88,20 @@ export default function Home() {
             <h2 className="text-3xl md:text-4xl font-bold font-headline">1-on-1 Courses</h2>
             <p className="mt-4 text-lg text-muted-foreground">Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.</p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {oneOnOneCourses.slice(0, 3).map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-         <div className="text-center mt-12">
-            <Button asChild size="lg" variant="outline">
-                <Link href="/courses?format=1-on-1+Course">View All 1-on-1 Courses</Link>
-            </Button>
-        </div>
+        {isLoading ? <CourseListSkeleton /> : (
+            <>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+                {oneOnOneCourses.slice(0, 3).map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+              </div>
+              <div className="text-center mt-12">
+                  <Button asChild size="lg" variant="outline">
+                      <Link href="/courses?format=1-on-1+Course">View All 1-on-1 Courses</Link>
+                  </Button>
+              </div>
+            </>
+        )}
       </section>
       
       {/* Tutoring Bundles Section */}
@@ -77,16 +110,20 @@ export default function Home() {
             <h2 className="text-3xl md:text-4xl font-bold font-headline">Tutoring Bundles</h2>
             <p className="mt-4 text-lg text-muted-foreground">Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 justify-center">
-          {tutoringBundles.slice(0, 3).map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-         <div className="text-center mt-12">
-            <Button asChild size="lg" variant="outline">
-                <Link href="/courses?format=Tutoring+Bundle">View All Tutoring Bundles</Link>
-            </Button>
-        </div>
+        {isLoading ? <CourseListSkeleton /> : (
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 justify-center">
+              {tutoringBundles.slice(0, 3).map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
+            </div>
+             <div className="text-center mt-12">
+                <Button asChild size="lg" variant="outline">
+                    <Link href="/courses?format=Tutoring+Bundle">View All Tutoring Bundles</Link>
+                </Button>
+            </div>
+          </>
+        )}
       </section>
 
       {/* Testimonials Section */}
