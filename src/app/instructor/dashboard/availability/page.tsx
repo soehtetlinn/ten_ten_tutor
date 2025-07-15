@@ -1,3 +1,4 @@
+
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -232,22 +233,22 @@ export default function AvailabilityPage() {
     return mockAppointments.filter(appt => {
       const apptDateTimeInUTC = parse(`${appt.date}T${appt.time}:00`, "yyyy-MM-dd'T'HH:mm:ss", new Date());
       const apptInSelectedZone = toZonedTime(apptDateTimeInUTC, selectedTimezone);
-      const slotInSelectedZone = toZonedTime(slotDateTime, selectedTimezone);
-
-      return isEqual(startOfHour(apptInSelectedZone), startOfHour(slotInSelectedZone)) &&
-             format(apptInSelectedZone, 'yyyy-MM-dd') === format(slotInSelectedZone, 'yyyy-MM-dd');
+      
+      // Compare based on the provided slot's timezone
+      return isEqual(startOfHour(apptInSelectedZone), startOfHour(slotDateTime)) &&
+             format(apptInSelectedZone, 'yyyy-MM-dd') === format(slotDateTime, 'yyyy-MM-dd');
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
     const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: selectedTimezone });
-    const dayOfWeek = daysOfWeek[getDay(toZonedTime(slotDateTime, selectedTimezone))];
+    const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
     const override = overrides[dateKey];
 
     const checkRanges = (ranges: TimeRange[]) => {
       return ranges.some(range => {
-        const fromTime = toZonedTime(`${dateKey}T${range.from}`, selectedTimezone);
-        const toTime = toZonedTime(`${dateKey}T${range.to}`, selectedTimezone);
+        const fromTime = toZonedTime(parse(range.from, 'HH:mm', slotDateTime), selectedTimezone);
+        const toTime = toZonedTime(parse(range.to, 'HH:mm', slotDateTime), selectedTimezone);
         return slotDateTime >= fromTime && slotDateTime < toTime;
       });
     };
@@ -329,7 +330,7 @@ export default function AvailabilityPage() {
                                     {isHour && <span>{displayedTime}</span>}
                                 </div>
                                 {weekDays.map(day => {
-                                    const currentSlotDateTime = setHours(setMinutes(day, slot.getMinutes()), slot.getHours());
+                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), selectedTimezone);
                                     
                                     const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
                                     const available = isSlotAvailable(currentSlotDateTime) && appointmentsInSlot.length === 0;
@@ -406,6 +407,12 @@ export default function AvailabilityPage() {
             </div>
           ))}
         </CardContent>
+        <CardFooter className="pt-6 flex justify-end">
+            <Button onClick={handleSaveChanges} disabled={isLoading} size="lg">
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save All Changes
+            </Button>
+        </CardFooter>
       </Card>
       
       <Card>
