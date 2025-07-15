@@ -47,6 +47,21 @@ export const instructors: Instructor[] = [
       [new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['19:00', '20:00'],
       [new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['18:00', '20:00'],
     }
+  },
+  {
+    id: '4',
+    name: 'JTK',
+    avatarUrl: 'https://placehold.co/100x100.png',
+    bio: 'A passionate educator with a knack for making difficult subjects understandable and fun. Specializing in modern web development and test preparation, I help students build real-world skills and achieve their academic goals.',
+    rating: 4.9,
+    reviews: 75,
+    subjects: ['React', 'Next.js', 'Test Prep'],
+    qualifications: ['B.Sc. in Computer Science', '5+ years of industry experience'],
+    availability: {
+      [new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['10:00', '11:00', '14:00'],
+      [new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['10:00', '11:00', '14:00', '15:00'],
+      [new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]]: ['13:00', '14:00'],
+    }
   }
 ];
 
