@@ -1,18 +1,18 @@
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, X } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Copy } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format, getDay } from 'date-fns';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
-const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const timeOptions = Array.from({ length: 48 }, (_, i) => {
     const hour = Math.floor(i / 2);
@@ -122,14 +122,17 @@ export default function AvailabilityPage() {
   const handleAddOverrideTimeRange = (dateKey: string) => {
     setOverrides(prev => {
         const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
-        dateOverrides.timeRanges = [...dateOverrides.timeRanges, { from: '09:00', to: '10:00' }];
+        // If there are no existing time ranges, it might be because it's showing the weekly schedule.
+        // In that case, we start fresh. Otherwise, we add to the existing overrides.
+        const currentRanges = dateOverrides.timeRanges.length > 0 ? dateOverrides.timeRanges : [];
+        dateOverrides.timeRanges = [...currentRanges, { from: '09:00', to: '10:00' }];
         return {...prev, [dateKey]: dateOverrides};
     });
   }
 
   const handleRemoveOverrideTimeRange = (dateKey: string, index: number) => {
     setOverrides(prev => {
-        const dateOverrides = { ...prev[dateKey] };
+        const dateOverrides = { ...(prev[dateKey] || { timeRanges: [] }) };
         dateOverrides.timeRanges = dateOverrides.timeRanges.filter((_, i) => i !== index);
         const newOverrides = { ...prev, [dateKey]: dateOverrides };
         if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
@@ -143,6 +146,10 @@ export default function AvailabilityPage() {
        setOverrides(prev => {
             const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
             dateOverrides.isUnavailable = checked;
+            // When marking as unavailable, we can clear the time ranges for that override
+            if(checked) {
+                dateOverrides.timeRanges = [];
+            }
             const newOverrides = { ...prev, [dateKey]: dateOverrides };
             if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
                 delete newOverrides[dateKey];
@@ -164,9 +171,25 @@ export default function AvailabilityPage() {
   };
   
   const modifiedDays = Object.keys(overrides).map(d => new Date(d));
+  
   const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
-  const currentOverride = overrides[currentOverrideKey];
-  const isCurrentDateUnavailable = currentOverride?.isUnavailable || false;
+  
+  const overrideForSelectedDate = overrides[currentOverrideKey];
+  const dayOfWeekForSelectedDate = selectedDate ? daysOfWeek[getDay(selectedDate)] : '';
+  const weeklyAvailabilityForSelectedDate = availability[dayOfWeekForSelectedDate] || [];
+
+  const timeRangesForSelectedDate = useMemo(() => {
+    if (!selectedDate) return [];
+    // If a specific override exists for the date, use it.
+    if (overrideForSelectedDate) {
+        return overrideForSelectedDate.timeRanges;
+    }
+    // Otherwise, fall back to the recurring weekly schedule.
+    return weeklyAvailabilityForSelectedDate;
+  }, [selectedDate, overrideForSelectedDate, weeklyAvailabilityForSelectedDate]);
+
+
+  const isCurrentDateUnavailable = overrideForSelectedDate?.isUnavailable || false;
 
   return (
     <div className="space-y-6">
@@ -266,8 +289,8 @@ export default function AvailabilityPage() {
                         {!isCurrentDateUnavailable && (
                            <div className="space-y-3">
                                 <h4 className="font-medium text-sm text-muted-foreground">What hours are you available?</h4>
-                                {(currentOverride?.timeRanges || []).length > 0 ? (
-                                    (currentOverride.timeRanges).map((range, index) => (
+                                {timeRangesForSelectedDate.length > 0 ? (
+                                    timeRangesForSelectedDate.map((range, index) => (
                                         <div key={index} className="flex items-center gap-2">
                                             <Select value={range.from} onValueChange={(value) => handleOverrideTimeChange(currentOverrideKey, index, 'from', value)}>
                                                 <SelectTrigger><SelectValue/></SelectTrigger>
@@ -288,7 +311,7 @@ export default function AvailabilityPage() {
                                         </div>
                                     ))
                                 ) : (
-                                     <p className="text-sm text-muted-foreground pt-2">No specific hours set. Using weekly schedule.</p>
+                                     <p className="text-sm text-muted-foreground pt-2">No specific hours set. Add available hours for this day.</p>
                                 )}
                                 <Button variant="outline" size="sm" onClick={() => handleAddOverrideTimeRange(currentOverrideKey)}>
                                     <Plus className="mr-2 h-4 w-4"/> Add hours
@@ -317,4 +340,3 @@ export default function AvailabilityPage() {
     </div>
   );
 }
-
