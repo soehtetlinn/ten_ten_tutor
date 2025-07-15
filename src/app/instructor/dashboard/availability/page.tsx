@@ -19,7 +19,11 @@ import { cn } from '@/lib/utils';
 
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const timeSlots = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+const timeSlots = Array.from({ length: 48 }, (_, i) => {
+    const hour = String(Math.floor(i / 2)).padStart(2, '0');
+    const minute = i % 2 === 0 ? '00' : '30';
+    return `${hour}:${minute}`;
+});
 
 // A more representative list of timezones
 const timezones = [
@@ -56,9 +60,9 @@ const TimeSlot = memo(function TimeSlot({ day, time, isAvailable, onSlotClick }:
 
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<Availability>({
-    Monday: ['09:00', '10:00', '11:00'],
-    Wednesday: ['10:00', '14:00', '15:00'],
-    Friday: ['09:00', '13:00'],
+    Monday: ['09:00', '09:30', '10:00', '10:30'],
+    Wednesday: ['10:00', '14:00', '14:30', '15:00'],
+    Friday: ['09:00', '13:00', '13:30'],
   });
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -146,7 +150,7 @@ export default function AvailabilityPage() {
               <p className="text-sm font-medium mb-2">Calendar Integration</p>
               <p className="text-sm text-muted-foreground mb-3">Automatically sync your availability with your Google Calendar.</p>
               <Button variant="outline" onClick={handleConnectGoogleCalendar}>
-                  <CalendarIcon className="mr-2" />
+                  <CalendarIcon className="mr-2 h-4 w-4" />
                   Connect Google Calendar
               </Button>
           </div>
@@ -163,17 +167,20 @@ export default function AvailabilityPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-28">Day</TableHead>
+                        <TableHead className="w-28 min-w-28 sticky left-0 bg-card z-10">Day</TableHead>
                         {timeSlots.map(time => (
-                            <TableHead key={time} className="text-center w-20">{time.substring(0,2)}</TableHead>
+                            <TableHead key={time} className="text-center w-20 min-w-20">
+                                {time.endsWith(':00') ? time : ''}
+                            </TableHead>
                         ))}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {daysOfWeek.map(day => (
                         <TableRow key={day}>
-                            <TableCell className="font-semibold sticky left-0 bg-card flex items-center justify-between">
-                                <span>{day}</span>
+                            <TableCell className="font-semibold sticky left-0 bg-card z-10">
+                               <div className="flex items-center justify-between">
+                                 <span>{day}</span>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-6 w-6">
@@ -202,12 +209,13 @@ export default function AvailabilityPage() {
                                         </Button>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
+                               </div>
                             </TableCell>
                             {timeSlots.map(time => {
                                 const isAvailable = availability[day]?.includes(time);
                                 return (
                                     <TimeSlot
-                                        key={time}
+                                        key={`${day}-${time}`}
                                         day={day}
                                         time={time}
                                         isAvailable={!!isAvailable}
