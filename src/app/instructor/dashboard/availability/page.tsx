@@ -1,7 +1,7 @@
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
-import { useState, memo } from 'react';
+import { useState, memo, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -19,10 +19,10 @@ import { cn } from '@/lib/utils';
 
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const timeSlots = Array.from({ length: 48 }, (_, i) => {
-    const hour = String(Math.floor(i / 2)).padStart(2, '0');
+const baseTimeSlots = Array.from({ length: 48 }, (_, i) => {
+    const hour = Math.floor(i / 2);
     const minute = i % 2 === 0 ? '00' : '30';
-    return `${hour}:${minute}`;
+    return `${String(hour).padStart(2, '0')}:${minute}`;
 });
 
 // A more representative list of timezones
@@ -35,6 +35,13 @@ const timezones = [
   "UTC+09:00", "UTC+09:30", "UTC+10:00", "UTC+10:30", "UTC+11:00",
   "UTC+12:00", "UTC+12:45", "UTC+13:00", "UTC+14:00"
 ];
+
+const parseTimezoneOffset = (tz: string): number => {
+    const parts = tz.replace('UTC', '').split(':');
+    const hour = parseInt(parts[0], 10);
+    const minute = parts[1] ? parseInt(parts[1], 10) : 0;
+    return hour + minute / 60;
+};
 
 
 type Availability = {
@@ -68,6 +75,25 @@ export default function AvailabilityPage() {
   const { toast } = useToast();
   const [selectedTimezone, setSelectedTimezone] = useState("UTC+06:30");
   const [daysToApply, setDaysToApply] = useState<string[]>([]);
+
+  const timeSlots = useMemo(() => {
+    const baseOffset = parseTimezoneOffset("UTC+06:30");
+    const currentOffset = parseTimezoneOffset(selectedTimezone);
+    const diff = currentOffset - baseOffset; // in hours
+    
+    const diffSlots = diff * 2; // number of 30-min slots to shift
+
+    const newTimeSlots = [...baseTimeSlots];
+    if (diffSlots > 0) { // Shift left
+        const removed = newTimeSlots.splice(0, diffSlots);
+        newTimeSlots.push(...removed);
+    } else if (diffSlots < 0) { // Shift right
+        const removed = newTimeSlots.splice(newTimeSlots.length + diffSlots, -diffSlots);
+        newTimeSlots.unshift(...removed);
+    }
+    
+    return newTimeSlots;
+  }, [selectedTimezone]);
 
   const handleTimeSlotClick = (day: string, time: string) => {
     setAvailability(prev => {
