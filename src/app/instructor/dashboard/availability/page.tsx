@@ -1,7 +1,7 @@
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -35,6 +36,23 @@ const timezones = [
 type Availability = {
   [day: string]: string[];
 };
+
+// Memoized TimeSlot component to prevent unnecessary re-renders
+const TimeSlot = memo(function TimeSlot({ day, time, isAvailable, onSlotClick }: { day: string; time: string; isAvailable: boolean; onSlotClick: (day: string, time: string) => void; }) {
+    return (
+        <TableCell className="p-0">
+            <button
+                onClick={() => onSlotClick(day, time)}
+                className={cn(
+                    'w-full h-12 border-l border-t transition-colors',
+                    isAvailable ? 'bg-primary/80 hover:bg-primary' : 'bg-card hover:bg-secondary'
+                )}
+                aria-label={`Set availability for ${day} at ${time}`}
+            />
+        </TableCell>
+    );
+});
+
 
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<Availability>({
@@ -171,13 +189,13 @@ export default function AvailabilityPage() {
                             {timeSlots.map(time => {
                                 const isAvailable = availability[day]?.includes(time);
                                 return (
-                                <TableCell key={time} className="p-0">
-                                    <button 
-                                        onClick={() => handleTimeSlotClick(day, time)}
-                                        className={`w-full h-12 border-l border-t transition-colors ${isAvailable ? 'bg-primary/80 hover:bg-primary' : 'bg-card hover:bg-secondary'}`}
-                                        aria-label={`Set availability for ${day} at ${time}`}
+                                    <TimeSlot
+                                        key={time}
+                                        day={day}
+                                        time={time}
+                                        isAvailable={!!isAvailable}
+                                        onSlotClick={handleTimeSlotClick}
                                     />
-                                </TableCell>
                                 )
                             })}
                         </TableRow>
