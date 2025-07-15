@@ -1,14 +1,14 @@
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
-import { useState, useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState, useMemo, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Copy } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay } from 'date-fns';
+import { format, getDay, startOfDay } from 'date-fns';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
@@ -70,14 +70,23 @@ export default function AvailabilityPage() {
     Wednesday: [{ from: '10:00', to: '12:00' }, { from: '14:00', to: '16:00' }],
     Friday: [{ from: '09:00', to: '13:00' }],
   });
-  const [overrides, setOverrides] = useState<Overrides>({
-      [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
-  });
+  const [overrides, setOverrides] = useState<Overrides>({});
   const [isLoading, setIsLoading] = useState(false);
   const [selectedTimezone, setSelectedTimezone] = useState<string>('UTC+6.5');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [isClient, setIsClient] = useState(false);
   
   const { toast } = useToast();
+
+  useEffect(() => {
+    // This effect runs only on the client after hydration,
+    // preventing the hydration mismatch error.
+    setIsClient(true);
+    setSelectedDate(new Date());
+    setOverrides({
+        [format(new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
+    });
+  }, []);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
       setAvailability(prev => {
@@ -170,7 +179,7 @@ export default function AvailabilityPage() {
     });
   };
   
-  const modifiedDays = Object.keys(overrides).map(d => new Date(d));
+  const modifiedDays = useMemo(() => Object.keys(overrides).map(d => new Date(d)), [overrides]);
   
   const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
   
@@ -190,6 +199,11 @@ export default function AvailabilityPage() {
 
 
   const isCurrentDateUnavailable = overrideForSelectedDate?.isUnavailable || false;
+
+  // Prevent rendering calendar on server to avoid hydration mismatch
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">
@@ -266,7 +280,7 @@ export default function AvailabilityPage() {
                     mode="single"
                     selected={selectedDate}
                     onSelect={handleDateSelect}
-                    disabled={(d) => d < new Date(new Date().setDate(new Date().getDate() - 1))}
+                    disabled={(d) => d < startOfDay(new Date())}
                     modifiers={{ modified: modifiedDays }}
                     modifiersStyles={{ modified: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
                     className="rounded-md border"
@@ -329,14 +343,13 @@ export default function AvailabilityPage() {
                 )}
             </div>
         </CardContent>
+         <CardFooter className="pt-6 flex justify-end">
+            <Button onClick={handleSaveChanges} disabled={isLoading} size="lg">
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save All Changes
+            </Button>
+        </CardFooter>
       </Card>
-      
-       <div className="pt-6 flex justify-end">
-         <Button onClick={handleSaveChanges} disabled={isLoading} size="lg">
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save All Changes
-        </Button>
-      </div>
     </div>
   );
 }
