@@ -119,12 +119,29 @@ export default function AvailabilityPage() {
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
   }
+  
+  const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
+  const dayOfWeekForSelectedDate = selectedDate ? daysOfWeek[getDay(selectedDate)] : '';
+  const weeklyAvailabilityForSelectedDate = availability[dayOfWeekForSelectedDate] || [];
 
   const handleOverrideTimeChange = (dateKey: string, index: number, type: 'from' | 'to', value: string) => {
     setOverrides(prev => {
-        const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
-        dateOverrides.timeRanges[index][type] = value;
-        return {...prev, [dateKey]: dateOverrides};
+        const newOverrides = { ...prev };
+        // If the date isn't in overrides, create it from the weekly schedule.
+        if (!newOverrides[dateKey]) {
+            newOverrides[dateKey] = { timeRanges: [...weeklyAvailabilityForSelectedDate] };
+        }
+        // Ensure the timeRanges array is a new copy to avoid direct state mutation.
+        newOverrides[dateKey] = {
+          ...newOverrides[dateKey],
+          timeRanges: [...newOverrides[dateKey].timeRanges]
+        };
+        // Ensure the specific timeRange object is also a new copy.
+        newOverrides[dateKey].timeRanges[index] = {
+          ...newOverrides[dateKey].timeRanges[index],
+          [type]: value
+        };
+        return newOverrides;
     });
   }
 
@@ -132,8 +149,8 @@ export default function AvailabilityPage() {
     setOverrides(prev => {
         const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
         // If there are no existing time ranges, it might be because it's showing the weekly schedule.
-        // In that case, we start fresh. Otherwise, we add to the existing overrides.
-        const currentRanges = dateOverrides.timeRanges.length > 0 ? dateOverrides.timeRanges : [];
+        // In that case, we start fresh from the weekly schedule for that day. Otherwise, add to existing overrides.
+        const currentRanges = dateOverrides.timeRanges.length > 0 || prev[dateKey] ? dateOverrides.timeRanges : weeklyAvailabilityForSelectedDate;
         dateOverrides.timeRanges = [...currentRanges, { from: '09:00', to: '10:00' }];
         return {...prev, [dateKey]: dateOverrides};
     });
@@ -181,11 +198,7 @@ export default function AvailabilityPage() {
   
   const modifiedDays = useMemo(() => Object.keys(overrides).map(d => new Date(d)), [overrides]);
   
-  const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
-  
   const overrideForSelectedDate = overrides[currentOverrideKey];
-  const dayOfWeekForSelectedDate = selectedDate ? daysOfWeek[getDay(selectedDate)] : '';
-  const weeklyAvailabilityForSelectedDate = availability[dayOfWeekForSelectedDate] || [];
 
   const timeRangesForSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
