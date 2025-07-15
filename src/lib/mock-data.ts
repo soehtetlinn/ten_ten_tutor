@@ -57,10 +57,33 @@ export const courses: Course[] = [
     tags: ['SAT', 'Math', 'Advanced'],
     sessionPlan: [
       { title: 'Session 1: Heart of Algebra', description: 'Mastering linear equations and systems.' },
+      { title: 'Session 2: Problem Solving and Data Analysis', description: 'Working with rates, ratios, and percentages.' },
+      { title: 'Session 3: Passport to Advanced Math', description: 'Exploring the structure of expressions and functions.' },
     ],
-    description: 'This goal-based course provides intensive practice for the SAT Math section.',
+    description: 'This goal-based course provides intensive practice for the SAT Math section, covering all major topics from Heart of Algebra to Passport to Advanced Math. Each session includes targeted lessons and practice problems.',
     testimonials: [
       { quote: 'Dr. Aung Kyaw made complex math problems seem easy.', studentName: 'Myat Thu' }
+    ]
+  },
+  {
+    id: '2',
+    title: 'IELTS Writing Boost',
+    subtitle: 'Master Task 1 and Task 2 for a higher band score.',
+    instructor: instructors[1],
+    imageUrl: 'https://placehold.co/600x400.png',
+    priceUSD: 120,
+    priceMMK: 360000,
+    format: '1-on-1 Course',
+    subject: 'Test Prep',
+    tags: ['IELTS', 'Writing', 'English'],
+    sessionPlan: [
+      { title: 'Session 1: Understanding Task 1 (Academic)', description: 'Analyzing charts, graphs, and diagrams effectively.' },
+      { title: 'Session 2: Structuring Task 2 Essays', description: 'Developing strong arguments and clear paragraphing.' },
+      { title: 'Session 3: Advanced Vocabulary and Grammar', description: 'Enhancing lexical resource and grammatical range.' },
+    ],
+    description: 'This course is designed to elevate your IELTS Writing score. You will learn the key strategies for both Task 1 and Task 2, focusing on structure, vocabulary, and grammar to meet the examiners\' criteria.',
+    testimonials: [
+      { quote: 'Ma Thida\'s feedback was incredibly detailed. I finally understood what IELTS examiners are looking for.', studentName: 'Thiri' }
     ]
   },
 ];

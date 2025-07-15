@@ -9,8 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 // For now, we'll pretend the student is enrolled in the first two courses.
 const enrolledCourses = [
   { course: courses[0], progress: 66, status: 'in-progress' },
-  { course: courses[1], progress: 20, status: 'in-progress' },
-  { course: courses[3], progress: 100, status: 'completed' },
+  { course: courses[1], progress: 100, status: 'completed' },
 ];
 
 export default function MyCoursesPage() {
