@@ -17,7 +17,7 @@ export default function EnrolledCourseCard({ course, progress }: EnrolledCourseC
   return (
     <Card className="flex flex-col h-full overflow-hidden">
       <CardHeader className="p-0">
-        <Link href={`/courses/${course.id}`} className="block">
+        <Link href={`/student/dashboard/courses/${course.id}`} className="block">
           <Image
             src={course.imageUrl}
             alt={course.title}
@@ -29,7 +29,7 @@ export default function EnrolledCourseCard({ course, progress }: EnrolledCourseC
         </Link>
         <div className="p-6 pb-2">
             <CardTitle className="font-headline text-lg leading-tight">
-                <Link href={`/courses/${course.id}`}>{course.title}</Link>
+                <Link href={`/student/dashboard/courses/${course.id}`}>{course.title}</Link>
             </CardTitle>
              <p className="text-sm text-muted-foreground mt-1">by {instructorName}</p>
         </div>
@@ -45,7 +45,7 @@ export default function EnrolledCourseCard({ course, progress }: EnrolledCourseC
       </CardContent>
       <CardFooter>
         <Button asChild className="w-full">
-            <Link href={`/courses/${course.id}`}>
+            <Link href={`/student/dashboard/courses/${course.id}`}>
                 {progress === 100 ? 'Review Course' : 'Continue Learning'}
             </Link>
         </Button>

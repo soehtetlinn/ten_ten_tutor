@@ -93,7 +93,7 @@ export default function CalendarPage() {
                       <div className="flex items-start gap-3 text-sm">
                         <BookOpen className="w-4 h-4 mt-1 text-muted-foreground" />
                         <div>
-                          <Link href={`/courses/${session.courseId}`} className="font-semibold hover:underline">
+                          <Link href={`/student/dashboard/courses/${session.courseId}`} className="font-semibold hover:underline">
                             {session.courseTitle}
                           </Link>
                           <p className="text-muted-foreground">with {session.instructorName}</p>

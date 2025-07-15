@@ -1,4 +1,4 @@
-// src/app/courses/[id]/page.tsx
+// src/app/student/dashboard/courses/[id]/page.tsx
 'use client'; 
 
 import { useState, useMemo, useEffect } from 'react';
