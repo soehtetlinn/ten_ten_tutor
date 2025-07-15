@@ -1,18 +1,21 @@
 // src/app/courses/[id]/page.tsx
 'use client'; 
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import { courses } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight } from 'lucide-react';
-import { format, startOfDay } from 'date-fns';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
+import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -21,17 +24,48 @@ type SessionBooking = {
     }
 }
 
+const timezones = [
+    { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
+    { value: 'Etc/GMT+11', label: '(GMT-11:00) Coordinated Universal Time-11' },
+    { value: 'Pacific/Honolulu', label: '(GMT-10:00) Hawaii' },
+    { value: 'America/Anchorage', label: '(GMT-09:00) Alaska' },
+    { value: 'America/Los_Angeles', label: '(GMT-08:00) Pacific Time (US & Canada)' },
+    { value: 'America/Denver', label: '(GMT-07:00) Mountain Time (US & Canada)' },
+    { value: 'America/Chicago', label: '(GMT-06:00) Central Time (US & Canada)' },
+    { value: 'America/New_York', label: '(GMT-05:00) Eastern Time (US & Canada)' },
+    { value: 'America/Halifax', label: '(GMT-04:00) Atlantic Time (Canada)' },
+    { value: 'America/Buenos_Aires', label: '(GMT-03:00) Buenos Aires' },
+    { value: 'Etc/GMT+2', label: '(GMT-02:00) Coordinated Universal Time-02' },
+    { value: 'Atlantic/Azores', label: '(GMT-01:00) Azores' },
+    { value: 'Europe/London', label: '(GMT+00:00) London, Dublin' },
+    { value: 'Europe/Paris', label: '(GMT+01:00) Paris, Berlin, Rome' },
+    { value: 'Europe/Athens', label: '(GMT+02:00) Athens, Cairo' },
+    { value: 'Europe/Moscow', label: '(GMT+03:00) Moscow, Istanbul' },
+    { value: 'Asia/Dubai', label: '(GMT+04:00) Dubai' },
+    { value: 'Asia/Karachi', label: '(GMT+05:00) Islamabad, Karachi' },
+    { value: 'Asia/Kolkata', label: '(GMT+05:30) Mumbai, New Delhi' },
+    { value: 'Asia/Dhaka', label: '(GMT+06:00) Dhaka' },
+    { value: 'Asia/Yangon', label: '(GMT+06:30) Yangon' },
+    { value: 'Asia/Bangkok', label: '(GMT+07:00) Bangkok, Jakarta' },
+    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
+    { value: 'Asia/Tokyo', label: '(GMT+09:00) Tokyo, Seoul' },
+    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney, Guam' },
+    { value: 'Pacific/Guadalcanal', label: '(GMT+11:00) Solomon Islands' },
+    { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
+];
+
+const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
   const course = courses.find((c) => c.id === id);
   const { toast } = useToast();
-
-  if (!course) {
-    notFound();
-  }
   
-  // State for the calendar
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => setIsClient(true), []);
+
+  // State for the calendar in the dialog
   const today = startOfDay(new Date());
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -41,8 +75,16 @@ export default function EnrolledCoursePage() {
       0: { date: new Date(), time: "14:00" } // Pre-book the first session for demo
   });
   
+  // State for weekly calendar view
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
+
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
+
+  if (!course) {
+    notFound();
+  }
 
   const { instructor } = course;
   const availableSlots = date && instructor.availability ? instructor.availability[format(date, 'yyyy-MM-dd')] || [] : [];
@@ -80,13 +122,42 @@ export default function EnrolledCoursePage() {
     return Math.round((completedSessions / totalSessions) * 100);
   }, [bookedSessions, course.sessionPlan.length]);
   
-  const upcomingAppointments = Object.entries(bookedSessions)
-    .map(([sessionId, booking]) => ({
-      sessionId: parseInt(sessionId, 10),
-      sessionTitle: course.sessionPlan[parseInt(sessionId, 10)].title,
-      ...booking
-    }))
-    .sort((a,b) => a.date.getTime() - b.date.getTime());
+  const weekStart = startOfWeek(currentDate);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  const displayTimeSlots = useMemo(() => {
+    if (!isClient) return [];
+    const baseDate = startOfHour(new Date()); 
+    const start = toZonedTime(baseDate, displayTimezone);
+    start.setHours(0, 0, 0, 0);
+    return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
+  }, [displayTimezone, isClient]);
+
+  const getBookedSessionForSlot = (slotDateTime: Date) => {
+    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
+    const timeKey = format(slotDateTime, 'HH:mm');
+
+    for (const sessionId in bookedSessions) {
+        const booking = bookedSessions[sessionId];
+        if (format(booking.date, 'yyyy-MM-dd') === dateKey && booking.time === timeKey) {
+            return {
+                ...booking,
+                sessionTitle: course.sessionPlan[parseInt(sessionId, 10)].title
+            }
+        }
+    }
+    return null;
+  }
+
+  const isSlotAvailable = (slotDateTime: Date) => {
+    if (!instructor.availability) return false;
+    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
+    const timeToCheck = format(slotDateTime, 'HH:mm');
+    const dayAvailability = instructor.availability[dateKey] || [];
+    return dayAvailability.includes(timeToCheck);
+  };
+  
+  if (!isClient) return null;
 
 
   return (
@@ -213,26 +284,80 @@ export default function EnrolledCoursePage() {
               <Card>
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2">
-                       <Clock size={20} /> Upcoming Appointments
+                       <Clock size={20} /> Tutor's Weekly Schedule
                     </CardTitle>
-                    <CardDescription>Your confirmed class schedule.</CardDescription>
+                    <CardDescription>View {instructor.name}'s availability.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  {upcomingAppointments.length > 0 ? (
-                    <div className="space-y-3">
-                      {upcomingAppointments.map(appt => (
-                        <div key={appt.sessionId} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
-                          <div>
-                            <p className="font-semibold text-sm">{appt.sessionTitle}</p>
-                            <p className="text-xs text-muted-foreground">{format(appt.date, 'EEEE, MMM d')}</p>
+                <CardContent className="space-y-4">
+                   <div className="flex items-center justify-between gap-4">
+                        <div className="w-full sm:w-64">
+                          <Label className="text-xs">Timezone</Label>
+                           <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
+                              <SelectTrigger className="h-9"><SelectValue/></SelectTrigger>
+                              <SelectContent>
+                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                              </SelectContent>
+                          </Select>
+                      </div>
+                      <div className="flex items-center gap-2 self-end">
+                          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
+                          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
+                      </div>
+                   </div>
+                   <div className="overflow-x-auto">
+                     <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[500px] border-l border-t">
+                      <div>&nbsp;</div>
+                      {weekDays.map(day => (
+                          <div key={day.toString()} className="text-center font-semibold p-2 border-b border-r">
+                              <p className="text-xs text-muted-foreground">{format(day, 'EEE')}</p>
+                              <p className="text-base">{format(day, 'd')}</p>
                           </div>
-                          <Badge variant="outline">{appt.time}</Badge>
-                        </div>
                       ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No sessions booked yet.</p>
-                  )}
+
+                      {displayTimeSlots.map((slot, slotIndex) => {
+                          const isHour = slot.getMinutes() === 0;
+                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
+
+                          return (
+                            <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 h-0 flex items-end justify-end">
+                                    {isHour && <span className="relative -top-2">{displayedTime}</span>}
+                                </div>
+                                {weekDays.map((day, dayIndex) => {
+                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
+                                    
+                                    const bookedSession = getBookedSessionForSlot(currentSlotDateTime);
+                                    const available = isSlotAvailable(currentSlotDateTime) && !bookedSession;
+                                    
+                                    const cellClasses = `flex flex-col border-r border-b`;
+                                    const timeSlotClasses = `h-6 flex-grow`;
+                                    
+                                    if (bookedSession) {
+                                        return (
+                                            <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                                <div className={`${timeSlotClasses} p-1 text-xs bg-primary/20 text-primary-foreground`}>
+                                                    Booked
+                                                </div>
+                                            </div>
+                                        )
+                                    }
+                                    return (
+                                        <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                            <div className={`${timeSlotClasses} ${available ? 'bg-green-500/10' : ''}`}>
+                                                &nbsp;
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                          )
+                      })}
+                     </div>
+                   </div>
+                    <div className="flex items-center gap-4 text-xs">
+                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-green-500/10 border"/> Available</div>
+                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-primary/20 border"/> Booked</div>
+                  </div>
                 </CardContent>
              </Card>
             </div>
