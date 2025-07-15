@@ -5,7 +5,7 @@ import { useState, memo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Copy } from 'lucide-react';
+import { Loader2, Copy, Calendar as CalendarIcon } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
@@ -107,6 +107,15 @@ export default function AvailabilityPage() {
     });
   };
 
+  const handleConnectGoogleCalendar = () => {
+      // This is where you would initiate the OAuth 2.0 flow.
+      // For now, we'll just show a toast.
+      toast({
+          title: "Feature Coming Soon!",
+          description: "Google Calendar integration is under development."
+      });
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -117,9 +126,9 @@ export default function AvailabilityPage() {
        <Card>
         <CardHeader>
             <CardTitle>Schedule Settings</CardTitle>
-            <CardDescription>Configure your timezone and default weekly hours.</CardDescription>
+            <CardDescription>Configure your timezone and connect your calendar.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <div className="max-w-xs">
             <p className="text-sm font-medium mb-2">Time Zone</p>
             <Select value={selectedTimezone} onValueChange={setSelectedTimezone}>
@@ -133,13 +142,21 @@ export default function AvailabilityPage() {
                 </SelectContent>
             </Select>
           </div>
+          <div>
+              <p className="text-sm font-medium mb-2">Calendar Integration</p>
+              <p className="text-sm text-muted-foreground mb-3">Automatically sync your availability with your Google Calendar.</p>
+              <Button variant="outline" onClick={handleConnectGoogleCalendar}>
+                  <CalendarIcon className="mr-2" />
+                  Connect Google Calendar
+              </Button>
+          </div>
         </CardContent>
       </Card>
       
       <Card>
         <CardHeader>
             <CardTitle>Weekly Hours</CardTitle>
-            <CardDescription>Click on a time slot to mark it as available. Click again to remove it.</CardDescription>
+            <CardDescription>Click on a time slot to mark it as available. This schedule will be used if a calendar is not connected.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
