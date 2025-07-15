@@ -264,7 +264,7 @@ export default function AvailabilityPage() {
   if (!isClient) {
     return <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-headline">My Availability</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">My Availability</h1>
         <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
       </div>
       <Card><CardHeader><CardTitle>Loading Calendar...</CardTitle></CardHeader><CardContent><p>Please wait.</p></CardContent></Card>
@@ -275,7 +275,7 @@ export default function AvailabilityPage() {
     <div className="space-y-6">
        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-headline">My Availability</h1>
+            <h1 className="text-2xl md:text-3xl font-bold font-headline">My Availability</h1>
             <p className="text-muted-foreground mt-1">Your calendar automatically displays your saved weekly hours and date overrides.</p>
           </div>
       </div>

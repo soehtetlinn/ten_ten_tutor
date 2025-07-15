@@ -136,7 +136,7 @@ export default function SubmitCoursePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Add New Course</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
         <p className="text-muted-foreground mt-1">Fill out the details below to create a new course offering.</p>
       </div>
       <Form {...form}>
@@ -158,7 +158,7 @@ export default function SubmitCoursePage() {
                             <FormMessage />
                         </FormItem>
                     )} />
-                    <div className="grid md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="subject" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Subject</FormLabel>
@@ -181,7 +181,7 @@ export default function SubmitCoursePage() {
                             </FormItem>
                         )} />
                     </div>
-                     <div className="grid md:grid-cols-2 gap-6">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Price (USD)</FormLabel>

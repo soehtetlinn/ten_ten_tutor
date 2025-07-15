@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { Star, Award, BookOpen, Clock, MessageSquare } from 'lucide-react';
+import { Star, Award, BookOpen, Clock, MessageSquare, CheckCircle } from 'lucide-react';
 import { format, startOfDay, parseISO } from 'date-fns';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
@@ -76,12 +76,12 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <Avatar className="h-32 w-32 shadow-lg">
+                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg">
                     <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
                     <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <h1 className="text-4xl font-bold font-headline">{instructor.name}</h1>
+                    <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center gap-4 mt-2">
                         <div className="flex items-center gap-1 text-amber-400">
                             <Star className="w-5 h-5 fill-current" />
@@ -97,7 +97,7 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
                      <div className="flex flex-col sm:flex-row gap-4 mt-6">
                         <Dialog>
                             <DialogTrigger asChild>
-                                <Button size="lg">Book a Session</Button>
+                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
                             <DialogContent>
                                 <DialogHeader>
@@ -145,7 +145,7 @@ export default function TeacherProfilePage({ params }: { params: { id: string } 
                                 </div>
                             </DialogContent>
                         </Dialog>
-                        <Button size="lg" variant="outline">
+                        <Button size="lg" variant="outline" className="w-full sm:w-auto">
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
                     </div>

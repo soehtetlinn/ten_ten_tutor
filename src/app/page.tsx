@@ -62,7 +62,7 @@ export default function Home() {
     <div className="space-y-20 md:space-y-28">
       {/* Hero Section */}
       <section className="container max-w-screen-xl text-center py-20 md:py-32">
-        <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight mb-6">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight mb-6">
           Find your perfect class.
           <br />
           <span className="text-primary">Learn 1-on-1, on your time.</span>

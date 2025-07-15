@@ -163,14 +163,14 @@ export default function EnrolledCoursePage() {
 
   return (
     <div className="bg-secondary/20">
-      <div className="container max-w-screen-xl py-12">
+      <div className="container max-w-screen-xl py-8 md:py-12">
         <div className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight">{course.title}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">{course.title}</h1>
             <p className="mt-2 text-lg text-muted-foreground">Welcome to your classroom portal.</p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-          {/* Left Column */}
+          {/* Main Column */}
           <div className="lg:col-span-2 space-y-8">
             <Card>
                 <CardHeader><CardTitle className="font-headline flex items-center gap-2"><BookOpen/> Session Plan & Scheduling</CardTitle></CardHeader>

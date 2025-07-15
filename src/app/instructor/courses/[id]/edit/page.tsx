@@ -145,7 +145,7 @@ export default function EditCoursePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Edit Course</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Edit Course</h1>
         <p className="text-muted-foreground mt-1">Make changes to your course offering.</p>
       </div>
       <Form {...form}>
@@ -167,7 +167,7 @@ export default function EditCoursePage() {
                             <FormMessage />
                         </FormItem>
                     )} />
-                    <div className="grid md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField control={form.control} name="subject" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Subject</FormLabel>
@@ -190,7 +190,7 @@ export default function EditCoursePage() {
                             </FormItem>
                         )} />
                     </div>
-                     <div className="grid md:grid-cols-2 gap-6">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Price (USD)</FormLabel>
