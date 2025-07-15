@@ -7,6 +7,14 @@ export type CourseDocument = Omit<Course, 'instructor'> & {
   };
 };
 
+export type Student = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  learningGoals?: string;
+  timezone?: string;
+}
 
 export type Instructor = {
   id: string;

@@ -6,27 +6,48 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Upload } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import type { Student } from '@/lib/types';
+
+const timezones = [
+    { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
+    { value: 'Pacific/Honolulu', label: '(GMT-10:00) Hawaii' },
+    { value: 'America/Los_Angeles', label: '(GMT-08:00) Pacific Time (US & Canada)' },
+    { value: 'America/Denver', label: '(GMT-07:00) Mountain Time (US & Canada)' },
+    { value: 'America/Chicago', label: '(GMT-06:00) Central Time (US & Canada)' },
+    { value: 'America/New_York', label: '(GMT-05:00) Eastern Time (US & Canada)' },
+    { value: 'Europe/London', label: '(GMT+00:00) London, Dublin' },
+    { value: 'Europe/Paris', label: '(GMT+01:00) Paris, Berlin, Rome' },
+    { value: 'Asia/Yangon', label: '(GMT+06:30) Yangon' },
+    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong' },
+    { value: 'Asia/Tokyo', label: '(GMT+09:00) Tokyo, Seoul' },
+    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney' },
+];
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
-  // We'll just store the file name for mock purposes
-  avatarUrl: z.string().optional(), 
+  avatarUrl: z.string().optional(),
+  learningGoals: z.string().optional(),
+  timezone: z.string().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 // Mock student data
-const mockStudent = {
+const mockStudent: Student = {
   id: 'student_1',
   name: 'Aung Hein',
   email: 'aung.hein@example.com',
   avatarUrl: 'https://placehold.co/100x100.png',
+  learningGoals: 'I want to improve my SAT Math score by at least 100 points, focusing on advanced algebra and geometry problems. I also want to get more confident with time management during the test.',
+  timezone: 'Asia/Yangon',
 };
 
 export default function ProfilePage() {
@@ -39,6 +60,8 @@ export default function ProfilePage() {
     defaultValues: {
       name: mockStudent.name,
       avatarUrl: mockStudent.avatarUrl,
+      learningGoals: mockStudent.learningGoals || "",
+      timezone: mockStudent.timezone || "",
     },
   });
   
@@ -48,26 +71,22 @@ export default function ProfilePage() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setAvatarPreview(reader.result as string);
-        // In a real app, you would upload the file and get a URL.
-        // For now, we'll just pretend the data URL is the new avatarUrl.
         form.setValue("avatarUrl", reader.result as string); 
       };
       reader.readAsDataURL(file);
     }
   };
 
-
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
     setIsLoading(true);
-    // In a real app, you'd send this data to your backend.
     console.log("Updating student profile:", data);
     
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Update mock data for this session
     mockStudent.name = data.name;
     mockStudent.avatarUrl = avatarPreview;
+    mockStudent.learningGoals = data.learningGoals;
+    mockStudent.timezone = data.timezone;
     
     setIsLoading(false);
     toast({
@@ -81,13 +100,15 @@ export default function ProfilePage() {
       <div className="space-y-6 w-full max-w-2xl">
         <div>
           <h1 className="text-3xl font-bold font-headline">My Profile</h1>
-          <p className="text-muted-foreground mt-1">Update your personal information.</p>
+          <p className="text-muted-foreground mt-1">Update your personal information and preferences.</p>
         </div>
-        <Card>
-          <CardContent className="pt-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
                 <FormField
                   control={form.control}
                   name="avatarUrl"
@@ -98,7 +119,7 @@ export default function ProfilePage() {
                           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                               <Avatar className="h-20 w-20">
                                   <AvatarImage src={avatarPreview} data-ai-hint="person" />
-                                  <AvatarFallback>{mockStudent.name.charAt(0)}</AvatarFallback>
+                                  <AvatarFallback>{mockStudent.name?.charAt(0)}</AvatarFallback>
                               </Avatar>
                                <Button asChild variant="outline">
                                   <label htmlFor="avatar-upload" className="cursor-pointer">
@@ -113,7 +134,6 @@ export default function ProfilePage() {
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={form.control}
                   name="name"
@@ -125,21 +145,62 @@ export default function ProfilePage() {
                     </FormItem>
                   )}
                 />
-                
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Account Settings</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
                  <div>
                     <FormLabel>Email Address</FormLabel>
                     <Input type="email" value={mockStudent.email} disabled className="mt-2 bg-muted/50" />
                     <FormDescription className="mt-2">Your email address cannot be changed.</FormDescription>
                 </div>
+                
+                 <FormField
+                    control={form.control}
+                    name="learningGoals"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Learning Goals</FormLabel>
+                        <FormControl><Textarea placeholder="What do you want to achieve? e.g., 'Score 7.5 in IELTS' or 'Master calculus for my university course'." className="min-h-24" {...field} /></FormControl>
+                         <FormDescription>This helps your instructors tailor their teaching to your needs.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Changes
+                <FormField
+                    control={form.control}
+                    name="timezone"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Timezone</FormLabel>
+                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select your timezone" /></SelectTrigger></FormControl>
+                            <SelectContent>
+                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        <FormDescription>This ensures all class times are displayed correctly for you.</FormDescription>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+
+              </CardContent>
+            </Card>
+
+            <div className="flex justify-end">
+                <Button type="submit" disabled={isLoading} size="lg">
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save All Changes
                 </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+            </div>
+          </form>
+        </Form>
       </div>
     </div>
   );
