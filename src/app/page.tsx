@@ -60,7 +60,7 @@ export default function Home() {
   );
 
   return (
-    <div className="py-12 md:py-16 space-y-20 md:space-y-28">
+    <div className="py-12 md:py-16 space-y-20 md:space-y-32">
       {/* Hero Section */}
       <section className="container max-w-screen-xl text-center py-20 md:py-32">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight mb-6">
