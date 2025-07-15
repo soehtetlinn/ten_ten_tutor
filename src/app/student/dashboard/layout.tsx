@@ -42,7 +42,7 @@ export default function StudentDashboardLayout({
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Profile">
-                  <Link href="#"><User /><span>My Profile</span></Link>
+                  <Link href="/student/dashboard/profile"><User /><span>My Profile</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
