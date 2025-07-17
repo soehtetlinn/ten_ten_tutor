@@ -54,7 +54,7 @@ export default function AdminCoursesPage() {
           <p className="text-muted-foreground mt-1">Manage all course offerings on the platform.</p>
         </div>
         <Button asChild>
-          <Link href="/instructor/submit">
+          <Link href="/admin/dashboard/courses/new">
             <PlusCircle className="mr-2 h-4 w-4" />
             Add New Course
           </Link>

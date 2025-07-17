@@ -12,21 +12,24 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
-import { getAllInstructors } from "@/lib/instructorService";
+import { getInstructorById } from "@/lib/instructorService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
+import Link from "next/link";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
   description: z.string().min(1, "Session description is required."),
 });
 
+// We no longer need instructorId here as it will be derived from the logged-in user.
 const courseFormSchema = z.object({
-  instructorId: z.string().min(1, "Please select an instructor."),
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
   subject: z.string().min(2, "Subject is required."),
@@ -45,23 +48,42 @@ export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
-  const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    async function fetchInstructors() {
-        const fetchedInstructors = await getAllInstructors();
-        setInstructors(fetchedInstructors);
-    }
-    fetchInstructors();
-  }, []);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setIsLoading(true);
+      if (currentUser) {
+        setUser(currentUser);
+        const fetchedInstructor = await getInstructorById(currentUser.uid);
+        if (fetchedInstructor) {
+          setInstructor(fetchedInstructor);
+        } else {
+          // This case might happen if the Firestore profile isn't created yet.
+          toast({
+            title: "Profile Not Found",
+            description: "We couldn't find your instructor profile. Please complete it before creating a course.",
+            variant: "destructive"
+          });
+          router.push('/instructor/dashboard/settings');
+        }
+      } else {
+        setUser(null);
+        router.push('/instructor/login');
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router, toast]);
 
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
     defaultValues: {
-      instructorId: "",
       title: "",
       subtitle: "",
       subject: "",
@@ -122,10 +144,8 @@ export default function SubmitCoursePage() {
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
-    const selectedInstructor = instructors.find(i => i.id === data.instructorId);
-
-    if (!selectedInstructor) {
-        toast({ title: "Error", description: "Selected instructor not found. Cannot create course.", variant: "destructive" });
+    if (!instructor) {
+        toast({ title: "Error", description: "Instructor profile not loaded. Cannot create course.", variant: "destructive" });
         setIsSubmitting(false);
         return;
     }
@@ -134,14 +154,15 @@ export default function SubmitCoursePage() {
         const courseDataForApi = {
             ...data,
             tags: data.tags.split(','), // Convert string to array
+            instructorId: instructor.id, // Add the instructorId
         };
-        await createCourse(courseDataForApi, selectedInstructor);
+        await createCourse(courseDataForApi, instructor);
         
         toast({
           title: "Course Published!",
-          description: "The new course is now live and visible to students.",
+          description: "Your new course is now live and visible to students.",
         });
-        router.push("/admin/dashboard/courses");
+        router.push("/instructor/dashboard/courses");
     } catch (error) {
         console.error("Failed to create course", error);
         toast({ title: "Submission Failed", description: "Could not publish the course.", variant: "destructive" });
@@ -150,40 +171,38 @@ export default function SubmitCoursePage() {
     }
   };
 
-  if (instructors.length === 0) {
+  if (isLoading || !user) {
     return (
         <div className="flex justify-center items-center h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <span className="ml-4">Loading instructors...</span>
         </div>
     );
   }
+
+  if (!instructor) {
+     return (
+        <div className="text-center py-20">
+            <h2 className="text-2xl font-semibold">Profile Incomplete</h2>
+            <p className="mt-2 text-muted-foreground">Please complete your instructor profile before adding a course.</p>
+             <Button asChild className="mt-4">
+                <Link href="/instructor/dashboard/settings">Go to Profile Settings</Link>
+            </Button>
+        </div>
+    );
+  }
+
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
-        <p className="text-muted-foreground mt-1">Fill out the details below to create a new course offering.</p>
+        <p className="text-muted-foreground mt-1">Fill out the details below to create your new course offering.</p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <Card>
                 <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="instructorId" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Assign Instructor</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Select an instructor for this course" /></SelectTrigger></FormControl>
-                                <SelectContent>
-                                    {instructors.map(instructor => (
-                                        <SelectItem key={instructor.id} value={instructor.id}>{instructor.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
                     <FormField control={form.control} name="title" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Course Title</FormLabel>
@@ -323,7 +342,7 @@ export default function SubmitCoursePage() {
             </Card>
             
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting || instructors.length === 0} size="lg">
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Publish Course
               </Button>

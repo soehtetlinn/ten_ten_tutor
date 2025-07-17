@@ -17,6 +17,8 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams, notFound } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { Course } from "@/lib/types";
 
 const sessionPlanSchema = z.object({
@@ -44,6 +46,8 @@ export default function EditCoursePage() {
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const { toast } = useToast();
   const router = useRouter();
@@ -56,8 +60,20 @@ export default function EditCoursePage() {
   });
 
   useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (!currentUser) {
+        // If user is not logged in, redirect them or show an error
+        router.push('/instructor/login');
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
+  useEffect(() => {
     if (!courseId) return;
     async function fetchCourse() {
+      setIsLoading(true);
       const fetchedCourse = await getCourseById(courseId);
       if (fetchedCourse) {
         setCourse(fetchedCourse);
@@ -76,6 +92,7 @@ export default function EditCoursePage() {
       } else {
         notFound();
       }
+      setIsLoading(false);
     }
     fetchCourse();
   }, [courseId, form]);
@@ -84,6 +101,27 @@ export default function EditCoursePage() {
     control: form.control,
     name: "sessionPlan",
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+          <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  // Security check: Make sure the logged-in user owns this course
+  if (user && course && course.instructorId !== user.uid) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Access Denied</h2>
+        <p className="mt-2 text-muted-foreground">You do not have permission to edit this course.</p>
+        <Button onClick={() => router.push('/instructor/dashboard/courses')} className="mt-4">
+            Back to My Courses
+        </Button>
+      </div>
+    )
+  }
 
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
@@ -148,13 +186,6 @@ export default function EditCoursePage() {
     }
   };
 
-  if (!course) {
-    return (
-        <div className="flex justify-center items-center h-screen">
-            <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-    );
-  }
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">

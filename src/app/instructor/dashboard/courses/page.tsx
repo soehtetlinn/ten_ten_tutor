@@ -5,21 +5,31 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PlusCircle, Edit, Trash2 } from "lucide-react";
+import { PlusCircle, Edit, Trash2, Loader2 } from "lucide-react";
 import { Course } from "@/lib/types";
 import { getCoursesByInstructor } from "@/lib/courseService";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-
-// For demonstration, we'll only show courses for the first instructor.
-const instructorId = '1';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export default function CoursesPage() {
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    async function fetchCourses() {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        fetchCourses(currentUser.uid);
+      } else {
+        setIsLoading(false);
+        setInstructorCourses([]);
+      }
+    });
+
+    async function fetchCourses(instructorId: string) {
       setIsLoading(true);
       try {
         const courses = await getCoursesByInstructor(instructorId);
@@ -31,7 +41,8 @@ export default function CoursesPage() {
         setIsLoading(false);
       }
     }
-    fetchCourses();
+    
+    return () => unsubscribe();
   }, []);
 
   const CourseSkeleton = () => (
@@ -48,6 +59,26 @@ export default function CoursesPage() {
       </div>
     </Card>
   );
+  
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-[calc(100vh-10rem)]">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your courses.</p>
+        <Button asChild className="mt-4">
+            <Link href="/instructor/login">Go to Login</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -64,11 +95,7 @@ export default function CoursesPage() {
         </Button>
       </div>
 
-      {isLoading ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(3)].map((_, i) => <CourseSkeleton key={i} />)}
-        </div>
-      ) : instructorCourses.length > 0 ? (
+      {instructorCourses.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {instructorCourses.map(course => (
             <Card key={course.id} className="flex flex-col">
