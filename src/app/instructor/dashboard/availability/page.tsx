@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, X, Pencil } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
@@ -411,9 +411,10 @@ export default function AvailabilityPage() {
                                       </div>
                                   </div>
                                   <p className="text-sm text-center font-medium py-1">{format(new Date(appt.date), 'eeee, MMM d')} at {appt.time}</p>
-                                  <div className="flex gap-2">
-                                      <Button size="sm" variant="outline" className="w-full"><Check size={16} className="text-green-500 mr-2"/> Approve</Button>
-                                      <Button size="sm" variant="destructive" className="w-full"><X size={16} className="mr-2"/> Decline</Button>
+                                   <div className="grid grid-cols-3 gap-2">
+                                      <Button size="sm" variant="outline" className="w-full"><Check size={16} className="text-green-500"/></Button>
+                                      <Button size="sm" variant="outline" className="w-full"><Pencil size={16} /></Button>
+                                      <Button size="sm" variant="destructive" className="w-full"><X size={16} /></Button>
                                   </div>
                               </div>
                           ))}
