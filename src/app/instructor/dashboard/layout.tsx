@@ -1,7 +1,6 @@
-
 // src/app/instructor/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, User, BookCopy, Calendar, DollarSign, Video, ArrowLeft } from "lucide-react";
+import { Home, User, BookCopy, Calendar, DollarSign, Video, ArrowLeft, Settings } from "lucide-react";
 import Link from "next/link";
 
 export default function InstructorDashboardLayout({
@@ -18,11 +17,6 @@ export default function InstructorDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Dashboard">
                   <Link href="/instructor/dashboard"><Home /><span>Dashboard</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="My Profile">
-                  <Link href="/instructor/dashboard/profile"><User /><span>My Profile</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -43,6 +37,11 @@ export default function InstructorDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Earnings">
                   <Link href="/instructor/dashboard/earnings"><DollarSign /><span>My Earnings</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Settings">
+                  <Link href="/instructor/dashboard/settings"><Settings /><span>Settings</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

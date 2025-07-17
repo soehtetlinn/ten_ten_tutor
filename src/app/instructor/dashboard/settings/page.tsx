@@ -1,4 +1,4 @@
-// src/app/instructor/dashboard/profile/page.tsx
+// src/app/instructor/dashboard/settings/page.tsx
 "use client";
 
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -27,7 +27,7 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-export default function ProfilePage() {
+export default function SettingsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
@@ -47,8 +47,8 @@ export default function ProfilePage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setIsFetchingProfile(true);
-      setUser(currentUser);
       if (currentUser) {
+        setUser(currentUser);
         try {
           const fetchedInstructor = await getInstructorById(currentUser.uid);
           if (fetchedInstructor) {
@@ -64,6 +64,9 @@ export default function ProfilePage() {
           console.error("Failed to fetch instructor", error);
           toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
         }
+      } else {
+        setUser(null);
+        setInstructor(null);
       }
       setIsFetchingProfile(false);
     });
@@ -116,12 +119,12 @@ export default function ProfilePage() {
       </div>
     );
   }
-
+  
   if (!instructor) {
-    return (
+     return (
         <div className="text-center py-20">
             <h2 className="text-2xl font-semibold">Profile Not Found</h2>
-            <p className="mt-2 text-muted-foreground">We couldn't load your profile data. Please try again later or contact support.</p>
+            <p className="mt-2 text-muted-foreground">We couldn't find your instructor profile. This may be because it's still being created. Please refresh in a moment.</p>
         </div>
     );
   }
@@ -129,7 +132,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto py-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">My Profile</h1>
+        <h1 className="text-3xl font-bold font-headline">Profile & Settings</h1>
         <p className="text-muted-foreground mt-1">This information will be displayed on your public instructor page.</p>
       </div>
       <Card>
@@ -182,10 +185,12 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save Changes
-              </Button>
+              <div className="flex justify-end">
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Save Changes
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>

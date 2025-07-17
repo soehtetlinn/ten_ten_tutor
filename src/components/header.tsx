@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings } from "lucide-react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -33,11 +33,11 @@ const studentDashboardLinks = [
 
 const instructorDashboardLinks = [
     { href: "/instructor/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/instructor/dashboard/profile", label: "My Profile", icon: User },
     { href: "/instructor/dashboard/courses", label: "My Courses", icon: BookCopy },
     { href: "/instructor/dashboard/training", label: "My Training", icon: Video },
     { href: "/instructor/dashboard/availability", label: "My Availability", icon: Calendar },
     { href: "/instructor/dashboard/earnings", label: "My Earnings", icon: DollarSign },
+    { href: "/instructor/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 export default function Header() {
@@ -194,7 +194,7 @@ export default function Header() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem asChild>
-                   <Link href={isInstructor ? "/instructor/dashboard/profile" : "/student/dashboard/profile"}>
+                   <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
                     <User className="mr-2 h-4 w-4" />
                     <span>My Profile</span>
                   </Link>
