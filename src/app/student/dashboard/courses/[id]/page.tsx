@@ -1,3 +1,4 @@
+
 // src/app/student/dashboard/courses/[id]/page.tsx
 'use client'; 
 
@@ -24,6 +25,18 @@ type SessionBooking = {
         status: 'pending' | 'confirmed';
     }
 }
+
+type Appointment = {
+    id: number;
+    courseId: string;
+    courseTitle: string;
+    studentName: string;
+    studentAvatar: string;
+    date: string;
+    time: string;
+    status: 'pending' | 'confirmed' | 'declined';
+}
+
 
 const timezones = [
     { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
@@ -112,9 +125,7 @@ export default function EnrolledCoursePage() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
   // State for session bookings
-  const [bookedSessions, setBookedSessions] = useState<SessionBooking>({
-      // 0: { date: new Date(), time: "14:00", status: 'confirmed' } // Pre-book the first session for demo
-  });
+  const [bookedSessions, setBookedSessions] = useState<SessionBooking>({});
   
   // State for weekly calendar view
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -122,6 +133,21 @@ export default function EnrolledCoursePage() {
 
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
+
+  // Load booked sessions from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && id) {
+        const storedBookings = localStorage.getItem(`bookings_${id}`);
+        if (storedBookings) {
+            const parsedBookings = JSON.parse(storedBookings);
+            // Dates need to be parsed from string
+            for (const key in parsedBookings) {
+                parsedBookings[key].date = parseISO(parsedBookings[key].date);
+            }
+            setBookedSessions(parsedBookings);
+        }
+    }
+  }, [id]);
 
   useEffect(() => {
     setIsClient(true);
@@ -143,15 +169,17 @@ export default function EnrolledCoursePage() {
     const days = new Set<string>();
 
     // Add days from weekly availability
-    for (const day in course.instructor.weeklyAvailability) {
-        const dayIndex = daysOfWeek.indexOf(day);
-        if (dayIndex !== -1) {
-            // Add a few upcoming weeks for this day
-            for (let i=0; i<4; i++) {
-                let d = startOfWeek(addDays(today, i * 7));
-                d = addDays(d, dayIndex);
-                if (d >= today) {
-                    days.add(format(d, 'yyyy-MM-dd'));
+    if (course.instructor.weeklyAvailability) {
+        for (const day in course.instructor.weeklyAvailability) {
+            const dayIndex = daysOfWeek.indexOf(day);
+            if (dayIndex !== -1) {
+                // Add a few upcoming weeks for this day
+                for (let i=0; i<4; i++) {
+                    let d = startOfWeek(addDays(today, i * 7));
+                    d = addDays(d, dayIndex);
+                    if (d >= today) {
+                        days.add(format(d, 'yyyy-MM-dd'));
+                    }
                 }
             }
         }
@@ -160,10 +188,13 @@ export default function EnrolledCoursePage() {
     // Process overrides
     if (course.instructor.dateOverrides) {
         for (const dateKey in course.instructor.dateOverrides) {
-            if (course.instructor.dateOverrides[dateKey].isUnavailable) {
-                days.delete(dateKey); // Remove if marked unavailable
-            } else {
-                days.add(dateKey); // Add if has specific availability
+            const overrideDate = parseISO(dateKey);
+            if (overrideDate >= today) {
+                if (course.instructor.dateOverrides[dateKey].isUnavailable) {
+                    days.delete(dateKey); // Remove if marked unavailable
+                } else {
+                    days.add(dateKey); // Add if has specific availability
+                }
             }
         }
     }
@@ -186,11 +217,28 @@ export default function EnrolledCoursePage() {
   };
 
   const handleBookSession = (sessionId: number) => {
-      if (date && selectedTime) {
-          setBookedSessions(prev => ({
-              ...prev,
-              [sessionId]: { date, time: selectedTime, status: 'pending' } // Create a pending request
-          }));
+      if (date && selectedTime && course) {
+          // Update this component's state
+          const newBooking = { date, time: selectedTime, status: 'pending' as const };
+          const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
+          setBookedSessions(newBookedSessions);
+          localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookedSessions));
+
+          // Add to the global appointments list for the instructor
+          const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
+          const newAppointment: Appointment = {
+            id: Date.now(), // Use timestamp for a unique ID
+            courseId: course.id,
+            courseTitle: course.title,
+            studentName: 'Aye Chan', // Mock student name for now
+            studentAvatar: 'https://placehold.co/100x100.png',
+            date: format(date, 'yyyy-MM-dd'),
+            time: selectedTime,
+            status: 'pending'
+          };
+          allAppointments.push(newAppointment);
+          localStorage.setItem('appointments', JSON.stringify(allAppointments));
+          
           toast({ 
               title: "Request Sent!", 
               description: `Your request for Session ${sessionId + 1} has been sent to the instructor for approval.`
@@ -202,11 +250,15 @@ export default function EnrolledCoursePage() {
   }
 
   const handleCancelRequest = (sessionId: number) => {
-      setBookedSessions(prev => {
-          const newBookings = {...prev};
-          delete newBookings[sessionId];
-          return newBookings;
-      });
+      const newBookings = {...bookedSessions};
+      delete newBookings[sessionId];
+      setBookedSessions(newBookings);
+      localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookings));
+
+      // Also remove from global appointments list if needed
+      // This part is complex without a proper backend, so we'll omit for now
+      // to avoid accidentally deleting other students' requests.
+
       toast({
           title: "Booking Request Cancelled",
           description: "Your request has been successfully cancelled."
@@ -239,8 +291,16 @@ export default function EnrolledCoursePage() {
     return available.includes(timeToCheck);
   };
   
-  if (!isClient || !course) {
+  if (!isClient) {
     return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+  
+  if (!course) {
+     return (
         <div className="flex justify-center items-center h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
         </div>
@@ -248,8 +308,6 @@ export default function EnrolledCoursePage() {
   }
 
   const { instructor } = course;
-  
-  if (!isClient) return null;
 
 
   return (

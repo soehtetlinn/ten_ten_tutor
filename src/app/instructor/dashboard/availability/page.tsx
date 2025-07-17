@@ -1,3 +1,4 @@
+
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -52,16 +53,18 @@ const timezones = [
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
-const mockAppointments = [
+const initialMockAppointments = [
     { id: 1, studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
     { id: 2, studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
     { id: 3, studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
     { id: 4, studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Reading", date: format(addDays(new Date(), 3), 'yyyy-MM-dd'), time: '16:00', status: 'confirmed' },
 ];
 
+
 export default function AvailabilityPage() {
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [appointments, setAppointments] = useState<any[]>([]);
   const [availability, setAvailability] = useState<WeeklyAvailability>({});
   const [overrides, setOverrides] = useState<DateOverrides>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -73,6 +76,20 @@ export default function AvailabilityPage() {
   const [isClient, setIsClient] = useState(false);
   
   const { toast } = useToast();
+  
+  // Load appointments from localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+        const storedAppointments = localStorage.getItem('appointments');
+        if (storedAppointments) {
+            setAppointments(JSON.parse(storedAppointments));
+        } else {
+            // Set initial mock data if nothing is in localStorage
+            localStorage.setItem('appointments', JSON.stringify(initialMockAppointments));
+            setAppointments(initialMockAppointments);
+        }
+    }
+  }, []);
 
   useEffect(() => {
     setIsClient(true);
@@ -96,6 +113,26 @@ export default function AvailabilityPage() {
     });
     return () => unsubscribe();
   }, []);
+
+  const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined' | 'rescheduled') => {
+    const updatedAppointments = appointments.map(appt => {
+        if (appt.id === appointmentId) {
+            if (newStatus === 'declined') {
+                return null; // To be filtered out
+            }
+            return { ...appt, status: newStatus };
+        }
+        return appt;
+    }).filter(Boolean) as any[];
+
+    setAppointments(updatedAppointments);
+    localStorage.setItem('appointments', JSON.stringify(updatedAppointments));
+
+    toast({
+      title: `Request ${newStatus}!`,
+      description: `The appointment has been ${newStatus}.`,
+    });
+  }
 
   const displayTimeSlots = useMemo(() => {
     if (!isClient) return [];
@@ -241,15 +278,9 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
-    return mockAppointments.filter(appt => {
-      // Create a Date object from the mock appointment's date and time.
-      // This assumes the mock data times are in the UTC or a consistent timezone.
-      // For a real app, these would be stored as Timestamps.
+    return appointments.filter(appt => {
       const apptDateTimeUTC = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
-
-      // Convert the appointment time to the currently selected display timezone for comparison.
       const apptDateTimeInDisplayTz = toZonedTime(apptDateTimeUTC, displayTimezone);
-      
       return isEqual(apptDateTimeInDisplayTz, slotDateTime);
     });
   }
@@ -270,9 +301,9 @@ export default function AvailabilityPage() {
 
     if (override) {
       if (override.isUnavailable) return false;
-      // If an override for the date exists, it takes precedence.
-      // An empty timeRanges array in an override means no availability for that day.
-      return checkRanges(override.timeRanges!);
+      if (override.timeRanges && override.timeRanges.length > 0) {
+        return checkRanges(override.timeRanges);
+      }
     }
 
     const weeklyDayAvailability = availability[dayOfWeek as keyof WeeklyAvailability];
@@ -283,16 +314,16 @@ export default function AvailabilityPage() {
     return false;
   };
   
-  const pendingAppointments = useMemo(() => mockAppointments
+  const pendingAppointments = useMemo(() => appointments
     .filter(a => a.status === 'pending')
     .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
-    []
+    [appointments]
   );
 
-  const upcomingAppointments = useMemo(() => mockAppointments
+  const upcomingAppointments = useMemo(() => appointments
     .filter(a => a.status === 'confirmed')
     .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
-    []
+    [appointments]
   );
 
   if (!isClient || isLoading) {
@@ -456,9 +487,9 @@ export default function AvailabilityPage() {
                                   </div>
                                   <p className="text-sm text-center font-medium py-1">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
                                    <div className="grid grid-cols-3 gap-2">
-                                      <Button size="sm" variant="outline" className="w-full"><Check size={16} className="text-green-500"/></Button>
+                                      <Button size="sm" variant="outline" className="w-full" onClick={() => handleAppointmentAction(appt.id, 'confirmed')}><Check size={16} className="text-green-500"/></Button>
                                       <Button size="sm" variant="outline" className="w-full"><Pencil size={16} /></Button>
-                                      <Button size="sm" variant="destructive" className="w-full"><X size={16} /></Button>
+                                      <Button size="sm" variant="destructive" className="w-full" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} /></Button>
                                   </div>
                               </div>
                           ))}
