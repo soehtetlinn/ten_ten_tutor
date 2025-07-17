@@ -219,6 +219,10 @@ export default function Header() {
                   <DropdownMenuItem asChild>
                      <Link href="/instructor/login">Log in as Instructor</Link>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/dashboard">Admin Dashboard</Link>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
