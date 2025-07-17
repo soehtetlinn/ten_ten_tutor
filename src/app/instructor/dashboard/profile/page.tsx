@@ -46,25 +46,26 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-        setUser(currentUser); // Set user state immediately
-        if (currentUser) {
-            try {
-                const fetchedInstructor = await getInstructorById(currentUser.uid);
-                if (fetchedInstructor) {
-                    setInstructor(fetchedInstructor);
-                    form.reset({
-                        name: fetchedInstructor.name,
-                        bio: fetchedInstructor.bio,
-                        subjects: fetchedInstructor.subjects.join(", "),
-                        qualifications: fetchedInstructor.qualifications.join(", "),
-                    });
-                }
-            } catch (error) {
-                console.error("Failed to fetch instructor", error);
-                toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
-            }
+      setIsFetchingProfile(true);
+      setUser(currentUser);
+      if (currentUser) {
+        try {
+          const fetchedInstructor = await getInstructorById(currentUser.uid);
+          if (fetchedInstructor) {
+            setInstructor(fetchedInstructor);
+            form.reset({
+              name: fetchedInstructor.name,
+              bio: fetchedInstructor.bio,
+              subjects: fetchedInstructor.subjects.join(", "),
+              qualifications: fetchedInstructor.qualifications.join(", "),
+            });
+          }
+        } catch (error) {
+          console.error("Failed to fetch instructor", error);
+          toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
         }
-        setIsFetchingProfile(false); // Stop loading once auth state is determined
+      }
+      setIsFetchingProfile(false);
     });
     return () => unsubscribe();
   }, [form, toast]);
