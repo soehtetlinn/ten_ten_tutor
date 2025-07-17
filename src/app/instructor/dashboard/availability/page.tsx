@@ -1,4 +1,3 @@
-
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -118,23 +117,25 @@ export default function AvailabilityPage() {
   }, []);
 
   const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined') => {
-    let updatedAppointments;
+      let updatedAppointments = [...appointments];
 
-    if (newStatus === 'declined') {
-        updatedAppointments = appointments.filter(appt => appt.id !== appointmentId);
-    } else {
-        updatedAppointments = appointments.map(appt => 
-            appt.id === appointmentId ? { ...appt, status: newStatus } : appt
-        );
-    }
-    
-    setAppointments(updatedAppointments);
-    localStorage.setItem('appointments', JSON.stringify(updatedAppointments));
+      if (newStatus === 'declined') {
+          // A declined request is removed entirely.
+          updatedAppointments = appointments.filter(appt => appt.id !== appointmentId);
+      } else {
+          // A confirmed request has its status updated.
+          updatedAppointments = appointments.map(appt => 
+              appt.id === appointmentId ? { ...appt, status: newStatus } : appt
+          );
+      }
+      
+      setAppointments(updatedAppointments);
+      localStorage.setItem('appointments', JSON.stringify(updatedAppointments));
 
-    toast({
-      title: `Request ${newStatus}!`,
-      description: `The appointment has been ${newStatus}.`,
-    });
+      toast({
+        title: `Request ${newStatus}!`,
+        description: `The appointment has been ${newStatus}.`,
+      });
   }
 
   const displayTimeSlots = useMemo(() => {
@@ -282,47 +283,45 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return appointments.filter(appt => {
-      // Create a date object from the appointment's date and time string in the instructor's settings timezone.
-      // This is the original, authoritative time of the appointment.
+      // Create a date object from the appointment's date and time string.
+      // Assume this time is in the instructor's settings timezone.
       const apptDateTimeInSettingsTz = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
       
-      // The slotDateTime is a date object representing a point in time, but its "local" time is in the display timezone.
-      // We want to check if these two date objects represent the exact same moment in time (UTC).
+      // The slotDateTime is a date object whose local time represents a slot in the displayTimezone.
+      // We need to check if these two date objects represent the exact same moment in time (UTC).
       return isEqual(apptDateTimeInSettingsTz, slotDateTime);
     });
   }
   
   const isSlotAvailable = (slotDateTime: Date) => {
     if (!instructor) return false;
-    
-    // `slotDateTime` is a Date object whose local time is in the `displayTimezone`.
-    // We need to find out what time that corresponds to in the `settingsTimezone`.
+  
+    // Convert the calendar slot's time (which is in `displayTimezone`) to the instructor's `settingsTimezone`
     const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
-
+  
     const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
     const dayOfWeek = daysOfWeek[getDay(slotInSettingsTz)];
     const timeToCheck = format(slotInSettingsTz, 'HH:mm');
-
+  
     const override = overrides[dateKey];
-    
-    const checkRanges = (ranges: {from: string; to: string}[]) => {
+  
+    const checkRanges = (ranges: { from: string; to: string }[]) => {
       if (!ranges) return false;
       return ranges.some(range => timeToCheck >= range.from && timeToCheck < range.to);
     };
-
+  
     if (override) {
       if (override.isUnavailable) return false;
       if (override.timeRanges && override.timeRanges.length > 0) {
         return checkRanges(override.timeRanges);
       }
-      // If override exists but has no ranges, it means fall back to weekly.
     }
-
+  
     const weeklyDayAvailability = availability[dayOfWeek as keyof WeeklyAvailability];
     if (weeklyDayAvailability) {
       return checkRanges(weeklyDayAvailability);
     }
-
+  
     return false;
   };
   
