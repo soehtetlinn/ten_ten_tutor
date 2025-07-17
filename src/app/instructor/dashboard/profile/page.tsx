@@ -28,7 +28,8 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>;
 const LOGGED_IN_INSTRUCTOR_ID = '1';
 
 export default function ProfilePage() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const { toast } = useToast();
   
@@ -44,6 +45,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     async function fetchInstructor() {
+        setIsFetchingProfile(true);
         try {
             const fetchedInstructor = await getInstructorById(LOGGED_IN_INSTRUCTOR_ID);
             if (fetchedInstructor) {
@@ -58,13 +60,15 @@ export default function ProfilePage() {
         } catch (error) {
             console.error("Failed to fetch instructor", error);
             toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
+        } finally {
+            setIsFetchingProfile(false);
         }
     }
     fetchInstructor();
   }, [form, toast]);
 
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
-    setIsLoading(true);
+    setIsSubmitting(true);
     
     try {
         const updatedData = {
@@ -81,14 +85,23 @@ export default function ProfilePage() {
         console.error("Failed to update profile", error);
         toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
     } finally {
-        setIsLoading(false);
+        setIsSubmitting(false);
     }
   };
 
-  if (!instructor) {
+  if (isFetchingProfile) {
     return (
         <div className="flex justify-center items-center h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
+  if (!instructor) {
+    return (
+        <div className="text-center py-20">
+            <h2 className="text-2xl font-semibold">Profile Not Found</h2>
+            <p className="mt-2 text-muted-foreground">We couldn't load your profile data. Please try again later.</p>
         </div>
     );
   }
@@ -149,8 +162,8 @@ export default function ProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
               </Button>
             </form>
