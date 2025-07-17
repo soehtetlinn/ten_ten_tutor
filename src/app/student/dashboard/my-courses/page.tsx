@@ -1,20 +1,59 @@
 // src/app/student/dashboard/my-courses/page.tsx
 'use client';
 
-import { courses } from '@/lib/mock-data';
+import { useState, useEffect } from 'react';
 import EnrolledCourseCard from '@/components/enrolled-course-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { getCourseById } from '@/lib/courseService'; // Assuming you have a way to get student's enrolled course IDs
+import type { Course } from '@/lib/types';
 
 // In a real app, this data would come from the user's profile in the database.
-// For now, we'll pretend the student is enrolled in the first two courses.
-const enrolledCourses = [
-  { course: courses[0], progress: 66, status: 'in-progress' },
-  { course: courses[1], progress: 100, status: 'completed' },
+// For now, we'll pretend the student is enrolled in courses with these IDs.
+const enrolledCourseData = [
+  { courseId: '1', progress: 66, status: 'in-progress' },
+  { courseId: '2', progress: 100, status: 'completed' },
 ];
 
 export default function MyCoursesPage() {
+  const [enrolledCourses, setEnrolledCourses] = useState<{ course: Course; progress: number; status: string }[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    async function fetchEnrolledCourses() {
+        setIsLoading(true);
+        const courses = await Promise.all(
+            enrolledCourseData.map(async (enrolled) => {
+                const courseDetails = await getCourseById(enrolled.courseId);
+                return {
+                    course: courseDetails!,
+                    progress: enrolled.progress,
+                    status: enrolled.status,
+                }
+            })
+        );
+        // Filter out any nulls in case a course wasn't found
+        setEnrolledCourses(courses.filter(c => c.course));
+        setIsLoading(false);
+    }
+    fetchEnrolledCourses();
+  }, []);
+
   const inProgressCourses = enrolledCourses.filter(c => c.status === 'in-progress');
   const completedCourses = enrolledCourses.filter(c => c.status === 'completed');
+  
+  const CourseSkeleton = () => (
+    <Card className="flex flex-col h-full overflow-hidden">
+        <Skeleton className="h-40 w-full" />
+        <CardContent className="p-6 pb-2">
+            <Skeleton className="h-5 w-3/4 mb-2" />
+            <Skeleton className="h-4 w-1/2" />
+        </CardContent>
+        <CardFooter className="p-6 pt-2">
+            <Skeleton className="h-10 w-full" />
+        </CardFooter>
+    </Card>
+  );
 
   return (
     <div className="space-y-6">
@@ -31,7 +70,11 @@ export default function MyCoursesPage() {
           <TabsTrigger value="completed">Completed</TabsTrigger>
         </TabsList>
         <TabsContent value="in-progress">
-          {inProgressCourses.length > 0 ? (
+          {isLoading ? (
+             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                {[...Array(2)].map((_, i) => <CourseSkeleton key={i} />)}
+            </div>
+          ) : inProgressCourses.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {inProgressCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />
@@ -45,7 +88,11 @@ export default function MyCoursesPage() {
           )}
         </TabsContent>
         <TabsContent value="completed">
-           {completedCourses.length > 0 ? (
+           {isLoading ? (
+             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                <CourseSkeleton />
+            </div>
+          ) : completedCourses.length > 0 ? (
              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {completedCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />

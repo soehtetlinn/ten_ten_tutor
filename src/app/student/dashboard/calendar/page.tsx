@@ -11,16 +11,26 @@ import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Clock, BookOpen, ChevronLeft, ChevronRight, Video } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { courses } from '@/lib/mock-data';
+import { getCourseById } from '@/lib/courseService';
+import type { Course } from '@/lib/types';
 
 // Mock data for student's booked sessions
 // In a real app, this would be fetched from the database for the logged-in student
 const mockAppointments = [
-    { id: 1, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", instructorAvatar: courses[0].instructor.avatarUrl, date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 2, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", instructorAvatar: courses[1].instructor.avatarUrl, date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '09:00', status: 'confirmed' },
-    { id: 3, courseId: '2', courseTitle: "IELTS Writing Boost", instructorName: "Ma Thida", instructorAvatar: courses[1].instructor.avatarUrl, date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'confirmed' },
-    { id: 4, courseId: '1', courseTitle: "SAT Math Masterclass", instructorName: "Dr. Aung Kyaw", instructorAvatar: courses[0].instructor.avatarUrl, date: format(addDays(new Date(), 5), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
+    { id: 1, courseId: '1', date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
+    { id: 2, courseId: '2', date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '09:00', status: 'confirmed' },
+    { id: 3, courseId: '2', date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'confirmed' },
+    { id: 4, courseId: '1', date: format(addDays(new Date(), 5), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
 ];
+
+type Appointment = {
+    id: number;
+    course: Course;
+    date: string;
+    time: string;
+    status: string;
+    dateTime: Date;
+}
 
 const timezones = [
     { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
@@ -56,9 +66,27 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [isClient, setIsClient] = useState(false);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setIsClient(true);
+    async function fetchAppointments() {
+        setIsLoading(true);
+        const detailedAppointments = await Promise.all(
+            mockAppointments.map(async (appt) => {
+                const course = await getCourseById(appt.courseId);
+                return {
+                    ...appt,
+                    course: course!,
+                    dateTime: parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date()),
+                }
+            })
+        );
+        setAppointments(detailedAppointments.filter(a => a.course));
+        setIsLoading(false);
+    }
+    fetchAppointments();
   }, []);
 
   const weekStart = startOfWeek(currentDate);
@@ -74,27 +102,20 @@ export default function CalendarPage() {
 
   const upcomingAppointments = useMemo(() => {
     const now = new Date();
-    return mockAppointments
-      .map(appt => ({
-        ...appt,
-        dateTime: parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date()),
-      }))
+    return appointments
       .filter(appt => compareAsc(appt.dateTime, now) >= 0)
       .sort((a, b) => compareAsc(a.dateTime, b.dateTime));
-  }, []);
+  }, [appointments]);
 
   const getAppointmentForSlot = (slotDateTime: Date) => {
-    return mockAppointments.find(appt => {
-      // The appointment date/time is assumed to be in the 'Asia/Yangon' timezone (where instructors set it)
-      // We need to compare it to the slot's time in the currently selected display timezone.
+    return appointments.find(appt => {
       const apptDateTimeInSystemTz = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date())
       const apptDateTimeInTargetTz = toZonedTime(apptDateTimeInSystemTz, 'Asia/Yangon');
-
       return isEqual(apptDateTimeInTargetTz, slotDateTime);
     });
   }
 
-  if (!isClient) {
+  if (!isClient || isLoading) {
     return (
       <div className="space-y-6">
         <div>
@@ -126,12 +147,12 @@ export default function CalendarPage() {
               {upcomingAppointments.slice(0, 3).map(appt => (
                 <div key={appt.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3 rounded-lg bg-secondary/50">
                   <Avatar className="h-12 w-12">
-                     <AvatarImage src={appt.instructorAvatar} data-ai-hint="person" />
-                    <AvatarFallback>{appt.instructorName.charAt(0)}</AvatarFallback>
+                     <AvatarImage src={appt.course.instructor.avatarUrl} data-ai-hint="person" />
+                    <AvatarFallback>{appt.course.instructor.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <Link href={`/student/dashboard/courses/${appt.courseId}`} className="font-semibold hover:underline">{appt.courseTitle}</Link>
-                    <p className="text-sm text-muted-foreground">with {appt.instructorName}</p>
+                    <Link href={`/student/dashboard/courses/${appt.course.id}`} className="font-semibold hover:underline">{appt.course.title}</Link>
+                    <p className="text-sm text-muted-foreground">with {appt.course.instructor.name}</p>
                   </div>
                   <div className="flex-1 text-left sm:text-center">
                     <p className="font-medium">{format(appt.dateTime, 'eeee, MMM d')}</p>
@@ -204,8 +225,8 @@ export default function CalendarPage() {
                         return (
                           <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
                             <div className={`${timeSlotClasses} p-1 text-xs bg-primary/20 text-primary-foreground overflow-hidden`}>
-                              <Link href={`/student/dashboard/courses/${appointmentInSlot.courseId}`} className="font-semibold hover:underline">{appointmentInSlot.courseTitle}</Link>
-                              <p className="text-primary-foreground/80">w/ {appointmentInSlot.instructorName}</p>
+                              <Link href={`/student/dashboard/courses/${appointmentInSlot.course.id}`} className="font-semibold hover:underline">{appointmentInSlot.course.title}</Link>
+                              <p className="text-primary-foreground/80">w/ {appointmentInSlot.course.instructor.name}</p>
                             </div>
                           </div>
                         )

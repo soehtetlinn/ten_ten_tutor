@@ -10,9 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { instructors } from "@/lib/mock-data";
+import { getInstructorById, updateInstructorProfile } from "@/lib/instructorService";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import type { Instructor } from "@/lib/types";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -23,11 +24,12 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-// For demonstration, we'll manage the profile of the first instructor.
-const instructorToEdit = instructors[0];
+// For demonstration, we'll manage the profile of instructor '1'
+const LOGGED_IN_INSTRUCTOR_ID = '1';
 
 export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
   const { toast } = useToast();
   
   const form = useForm<ProfileFormValues>({
@@ -40,29 +42,59 @@ export default function ProfilePage() {
     },
   });
 
+  useEffect(() => {
+    async function fetchInstructor() {
+        try {
+            const fetchedInstructor = await getInstructorById(LOGGED_IN_INSTRUCTOR_ID);
+            if (fetchedInstructor) {
+                setInstructor(fetchedInstructor);
+                form.reset({
+                    name: fetchedInstructor.name,
+                    bio: fetchedInstructor.bio,
+                    subjects: fetchedInstructor.subjects.join(", "),
+                    qualifications: fetchedInstructor.qualifications.join(", "),
+                });
+            }
+        } catch (error) {
+            console.error("Failed to fetch instructor", error);
+            toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
+        }
+    }
+    fetchInstructor();
+  }, [form, toast]);
+
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
     setIsLoading(true);
-    // In a real app, you'd send this data to your backend.
-    console.log("Updating profile:", data);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    // Update mock data for this session
-    instructorToEdit.name = data.name;
-    instructorToEdit.bio = data.bio;
-    instructorToEdit.subjects = data.subjects.split(",").map(s => s.trim());
-    instructorToEdit.qualifications = data.qualifications.split(",").map(q => q.trim());
-    
-    setIsLoading(false);
-    toast({
-      title: "Profile Updated!",
-      description: "Your changes have been saved successfully.",
-    });
+    try {
+        const updatedData = {
+            ...data,
+            subjects: data.subjects.split(",").map(s => s.trim()),
+            qualifications: data.qualifications.split(",").map(q => q.trim()),
+        };
+        await updateInstructorProfile(LOGGED_IN_INSTRUCTOR_ID, updatedData);
+        toast({
+          title: "Profile Updated!",
+          description: "Your changes have been saved successfully.",
+        });
+    } catch (error) {
+        console.error("Failed to update profile", error);
+        toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
+  if (!instructor) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
+    <div className="space-y-6 max-w-2xl mx-auto py-8">
       <div>
         <h1 className="text-3xl font-bold font-headline">My Profile</h1>
         <p className="text-muted-foreground mt-1">This information will be displayed on your public instructor page.</p>

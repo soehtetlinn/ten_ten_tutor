@@ -11,12 +11,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { courses, instructors } from "@/lib/mock-data";
+import { getCourseById, updateCourse } from "@/lib/courseService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams, notFound } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
+import type { Course } from "@/lib/types";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -42,33 +43,42 @@ export default function EditCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+  const [course, setCourse] = useState<Course | null>(null);
 
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
   const courseId = params.id as string;
   
-  const courseToEdit = courses.find(c => c.id === courseId);
-
-  if (!courseToEdit) {
-      notFound();
-  }
-
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
-    defaultValues: {
-      title: courseToEdit.title,
-      subtitle: courseToEdit.subtitle,
-      subject: courseToEdit.subject,
-      format: courseToEdit.format,
-      priceUSD: courseToEdit.priceUSD,
-      priceMMK: courseToEdit.priceMMK,
-      description: courseToEdit.description,
-      tags: courseToEdit.tags.join(", "),
-      sessionPlan: courseToEdit.sessionPlan,
-      learningObjectives: "",
-    },
+    defaultValues: {},
   });
+
+  useEffect(() => {
+    if (!courseId) return;
+    async function fetchCourse() {
+      const fetchedCourse = await getCourseById(courseId);
+      if (fetchedCourse) {
+        setCourse(fetchedCourse);
+        form.reset({
+          title: fetchedCourse.title,
+          subtitle: fetchedCourse.subtitle,
+          subject: fetchedCourse.subject,
+          format: fetchedCourse.format,
+          priceUSD: fetchedCourse.priceUSD,
+          priceMMK: fetchedCourse.priceMMK,
+          description: fetchedCourse.description,
+          tags: fetchedCourse.tags.join(", "),
+          sessionPlan: fetchedCourse.sessionPlan,
+          learningObjectives: "",
+        });
+      } else {
+        notFound();
+      }
+    }
+    fetchCourse();
+  }, [courseId, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -119,28 +129,32 @@ export default function EditCoursePage() {
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
-    console.log("Updating course:", data);
-
-    // Find the course and update it in the mock data
-    const courseIndex = courses.findIndex(c => c.id === courseId);
-    if (courseIndex !== -1) {
-        courses[courseIndex] = {
-            ...courses[courseIndex],
-            ...data,
-            tags: data.tags.split(",").map(tag => tag.trim()),
-        };
+    
+    try {
+      await updateCourse(courseId, {
+          ...data,
+          tags: data.tags.split(','),
+      });
+      toast({
+        title: "Course Updated!",
+        description: "Your changes have been saved successfully.",
+      });
+      router.push("/instructor/dashboard/courses");
+    } catch (error) {
+        console.error("Failed to update course", error);
+        toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
     }
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmitting(false);
-    toast({
-      title: "Course Updated!",
-      description: "Your changes have been saved successfully.",
-    });
-    router.push("/instructor/dashboard/courses");
   };
+
+  if (!course) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">

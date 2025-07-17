@@ -11,12 +11,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { courses, instructors } from "@/lib/mock-data";
+import { createCourse } from "@/lib/courseService";
+import { getInstructorById } from "@/lib/instructorService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
+import type { Instructor } from "@/lib/types";
+
+// For demonstration, we'll assume instructor '1' is logged in
+const LOGGED_IN_INSTRUCTOR_ID = '1';
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -42,9 +47,18 @@ export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
 
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    async function fetchInstructor() {
+        const fetchedInstructor = await getInstructorById(LOGGED_IN_INSTRUCTOR_ID);
+        setInstructor(fetchedInstructor);
+    }
+    fetchInstructor();
+  }, []);
 
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
@@ -109,32 +123,43 @@ export default function SubmitCoursePage() {
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
-    console.log("Submitting new course:", data);
+    if (!instructor) {
+        toast({ title: "Error", description: "Instructor not found. Cannot create course.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+    }
 
-    const newCourse = {
-        id: (courses.length + 1).toString(),
-        instructor: instructors[0], // Use first instructor for demo
-        imageUrl: `https://placehold.co/600x400.png`,
-        tags: data.tags.split(",").map(tag => tag.trim()),
-        testimonials: [],
-        ...data,
-    };
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    courses.push(newCourse);
-
-    setIsSubmitting(false);
-    toast({
-      title: "Course Published!",
-      description: "Your new course is now live and visible to students.",
-    });
-    router.push("/instructor/dashboard/courses");
+    try {
+        const courseDataForApi = {
+            ...data,
+            tags: data.tags.split(','), // Convert string to array
+            instructorId: instructor.id,
+        };
+        await createCourse(courseDataForApi, instructor);
+        
+        toast({
+          title: "Course Published!",
+          description: "Your new course is now live and visible to students.",
+        });
+        router.push("/instructor/dashboard/courses");
+    } catch (error) {
+        console.error("Failed to create course", error);
+        toast({ title: "Submission Failed", description: "Could not publish your course.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
+  if (!instructor) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
         <p className="text-muted-foreground mt-1">Fill out the details below to create a new course offering.</p>
@@ -283,7 +308,7 @@ export default function SubmitCoursePage() {
             </Card>
             
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting} size="lg">
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Publish Course
               </Button>

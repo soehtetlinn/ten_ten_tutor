@@ -3,11 +3,11 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
-import { courses } from '@/lib/mock-data';
+import { getCourseById } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2 } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Progress } from '@/components/ui/progress';
@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
+import type { Course } from '@/lib/types';
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -60,11 +61,10 @@ const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fri
 export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
-  const course = courses.find((c) => c.id === id);
   const { toast } = useToast();
   
+  const [course, setCourse] = useState<Course | null>(null);
   const [isClient, setIsClient] = useState(false);
-  useEffect(() => setIsClient(true), []);
 
   // State for the calendar in the dialog
   const today = startOfDay(new Date());
@@ -83,8 +83,27 @@ export default function EnrolledCoursePage() {
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
 
+  useEffect(() => {
+    setIsClient(true);
+    async function fetchCourse() {
+        if (id) {
+            const fetchedCourse = await getCourseById(id);
+            if (fetchedCourse) {
+                setCourse(fetchedCourse);
+            } else {
+                notFound();
+            }
+        }
+    }
+    fetchCourse();
+  }, [id]);
+
   if (!course) {
-    notFound();
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
   }
 
   const { instructor } = course;
