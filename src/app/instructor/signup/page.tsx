@@ -70,6 +70,8 @@ export default function InstructorSignUpPage() {
         let errorMessage = "An unexpected error occurred during sign up.";
         if (error.code === 'auth/email-already-in-use') {
             errorMessage = "This email is already in use. Please use a different email or log in.";
+        } else if (error.code === 'auth/operation-not-allowed') {
+            errorMessage = "Email/Password sign-up is not enabled. Please enable it in your Firebase project's Authentication settings.";
         }
         toast({
             title: "Sign Up Failed",
@@ -119,7 +121,7 @@ export default function InstructorSignUpPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormControl><Input type="password" placeholder="••••••••" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -130,7 +132,7 @@ export default function InstructorSignUpPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Re-type Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormControl><Input type="password" placeholder="••••••••" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
