@@ -39,7 +39,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             {/* The course management pages are re-used from the instructor dashboard for now */}
             <Button asChild>
-              <Link href="/instructor/dashboard/courses">Go to Courses <ArrowRight className="ml-2" /></Link>
+              <Link href="/admin/dashboard/courses">Go to Courses <ArrowRight className="ml-2" /></Link>
             </Button>
           </CardContent>
         </Card>

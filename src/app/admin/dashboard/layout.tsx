@@ -26,7 +26,7 @@ export default function AdminDashboardLayout({
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Manage Courses">
-                  <Link href="/instructor/dashboard/courses"><BookCopy /><span>Courses</span></Link>
+                  <Link href="/admin/dashboard/courses"><BookCopy /><span>Courses</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

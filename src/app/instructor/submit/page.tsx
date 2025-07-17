@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
-import { getInstructorById } from "@/lib/instructorService";
+import { getInstructorById, getAllInstructors } from "@/lib/instructorService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -29,6 +29,7 @@ const sessionPlanSchema = z.object({
 });
 
 const courseFormSchema = z.object({
+  instructorId: z.string().min(1, "Please select an instructor."),
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
   subject: z.string().min(2, "Subject is required."),
@@ -47,22 +48,23 @@ export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [isGeneratingTags, setIsGeneratingTags] = useState(false);
-  const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
 
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    async function fetchInstructor() {
-        const fetchedInstructor = await getInstructorById(LOGGED_IN_INSTRUCTOR_ID);
-        setInstructor(fetchedInstructor);
+    async function fetchInstructors() {
+        const fetchedInstructors = await getAllInstructors();
+        setInstructors(fetchedInstructors);
     }
-    fetchInstructor();
+    fetchInstructors();
   }, []);
 
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
     defaultValues: {
+      instructorId: "",
       title: "",
       subtitle: "",
       subject: "",
@@ -123,8 +125,10 @@ export default function SubmitCoursePage() {
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
-    if (!instructor) {
-        toast({ title: "Error", description: "Instructor not found. Cannot create course.", variant: "destructive" });
+    const selectedInstructor = instructors.find(i => i.id === data.instructorId);
+
+    if (!selectedInstructor) {
+        toast({ title: "Error", description: "Selected instructor not found. Cannot create course.", variant: "destructive" });
         setIsSubmitting(false);
         return;
     }
@@ -133,27 +137,27 @@ export default function SubmitCoursePage() {
         const courseDataForApi = {
             ...data,
             tags: data.tags.split(','), // Convert string to array
-            instructorId: instructor.id,
         };
-        await createCourse(courseDataForApi, instructor);
+        await createCourse(courseDataForApi, selectedInstructor);
         
         toast({
           title: "Course Published!",
-          description: "Your new course is now live and visible to students.",
+          description: "The new course is now live and visible to students.",
         });
-        router.push("/instructor/dashboard/courses");
+        router.push("/admin/dashboard/courses");
     } catch (error) {
         console.error("Failed to create course", error);
-        toast({ title: "Submission Failed", description: "Could not publish your course.", variant: "destructive" });
+        toast({ title: "Submission Failed", description: "Could not publish the course.", variant: "destructive" });
     } finally {
         setIsSubmitting(false);
     }
   };
 
-  if (!instructor) {
+  if (instructors.length === 0) {
     return (
         <div className="flex justify-center items-center h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
+            <span className="ml-4">Loading instructors...</span>
         </div>
     );
   }
@@ -169,6 +173,20 @@ export default function SubmitCoursePage() {
             <Card>
                 <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
+                    <FormField control={form.control} name="instructorId" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Assign Instructor</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select an instructor for this course" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {instructors.map(instructor => (
+                                        <SelectItem key={instructor.id} value={instructor.id}>{instructor.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
                     <FormField control={form.control} name="title" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Course Title</FormLabel>
@@ -308,7 +326,7 @@ export default function SubmitCoursePage() {
             </Card>
             
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">
+              <Button type="submit" disabled={isSubmitting || instructors.length === 0} size="lg">
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Publish Course
               </Button>
