@@ -18,7 +18,9 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { createInstructor } from '@/lib/instructorService';
 
 const formSchema = z.object({
-  name: z.string().min(2, "Please enter your name."),
+  name: z.string().min(2, "Please enter your name.").refine(val => !val.includes('@'), {
+    message: "Name cannot be an email address.",
+  }),
   email: z.string().email("Please enter a valid email address."),
   password: z.string().min(8, "Password must be at least 8 characters long."),
   confirmPassword: z.string(),
@@ -66,12 +68,22 @@ export default function InstructorSignUpPage() {
       router.refresh();
 
     } catch (error: any) {
-        console.error("Error signing up:", error);
-        let errorMessage = "An unexpected error occurred during sign up.";
-        if (error.code === 'auth/email-already-in-use') {
-            errorMessage = "This email is already in use. Please use a different email or log in.";
-        } else if (error.code === 'auth/operation-not-allowed') {
-            errorMessage = "Email/Password sign-up is not enabled. Please enable it in your Firebase project's Authentication settings.";
+        console.error("Error signing up:", error.code, error.message);
+        let errorMessage = "An unexpected error occurred during sign up. Please check the console for details.";
+        if (error.code) {
+            switch (error.code) {
+                case 'auth/email-already-in-use':
+                    errorMessage = "This email is already in use. Please use a different email or log in.";
+                    break;
+                case 'auth/operation-not-allowed':
+                    errorMessage = "Email/Password sign-up is not enabled. Please enable it in your Firebase project's Authentication settings.";
+                    break;
+                case 'auth/weak-password':
+                    errorMessage = "The password is too weak. Please choose a stronger password.";
+                    break;
+                default:
+                    errorMessage = `An error occurred: ${error.message}`;
+            }
         }
         toast({
             title: "Sign Up Failed",
