@@ -52,14 +52,6 @@ const timezones = [
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
-const initialMockAppointments: AppointmentType[] = [
-    { id: 1, courseId: "1", studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
-    { id: 2, courseId: "2", studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 3, courseId: "3", studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
-    { id: 4, courseId: "1", studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Reading", date: format(addDays(new Date(), 3), 'yyyy-MM-dd'), time: '16:00', status: 'confirmed' },
-];
-
-
 export default function AvailabilityPage() {
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
@@ -83,9 +75,7 @@ export default function AvailabilityPage() {
         if (storedAppointments) {
             setAppointments(JSON.parse(storedAppointments));
         } else {
-            // Set initial mock data if nothing is in localStorage
-            localStorage.setItem('appointments', JSON.stringify(initialMockAppointments));
-            setAppointments(initialMockAppointments);
+            setAppointments([]); // Default to empty array
         }
     }
   }, []);
