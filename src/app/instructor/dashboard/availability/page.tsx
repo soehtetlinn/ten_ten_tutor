@@ -451,13 +451,16 @@ export default function AvailabilityPage() {
                     {upcomingAppointments.length > 0 ? (
                         <div className="space-y-4">
                             {upcomingAppointments.map(appt => (
-                                <div key={appt.id} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50">
-                                    <Avatar className="h-10 w-10">
+                                <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
+                                    <Avatar className="h-10 w-10 mt-1">
                                         <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
                                         <AvatarFallback>{appt.studentName.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
                                         <p className="font-semibold">{appt.studentName}</p>
+                                        <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
+                                          {appt.courseTitle}
+                                        </Link>
                                         <p className="text-sm text-muted-foreground">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
                                     </div>
                                 </div>
