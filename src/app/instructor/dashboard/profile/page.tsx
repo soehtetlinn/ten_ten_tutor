@@ -14,6 +14,9 @@ import { getInstructorById, updateInstructorProfile } from "@/lib/instructorServ
 import { Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { Instructor } from "@/lib/types";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import Link from 'next/link';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -24,13 +27,11 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-// For demonstration, we'll manage the profile of instructor '1'
-const LOGGED_IN_INSTRUCTOR_ID = '1';
-
 export default function ProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const { toast } = useToast();
   
   const form = useForm<ProfileFormValues>({
@@ -44,30 +45,40 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
-    async function fetchInstructor() {
-        setIsFetchingProfile(true);
-        try {
-            const fetchedInstructor = await getInstructorById(LOGGED_IN_INSTRUCTOR_ID);
-            if (fetchedInstructor) {
-                setInstructor(fetchedInstructor);
-                form.reset({
-                    name: fetchedInstructor.name,
-                    bio: fetchedInstructor.bio,
-                    subjects: fetchedInstructor.subjects.join(", "),
-                    qualifications: fetchedInstructor.qualifications.join(", "),
-                });
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        if (currentUser) {
+            setUser(currentUser);
+            try {
+                const fetchedInstructor = await getInstructorById(currentUser.uid);
+                if (fetchedInstructor) {
+                    setInstructor(fetchedInstructor);
+                    form.reset({
+                        name: fetchedInstructor.name,
+                        bio: fetchedInstructor.bio,
+                        subjects: fetchedInstructor.subjects.join(", "),
+                        qualifications: fetchedInstructor.qualifications.join(", "),
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to fetch instructor", error);
+                toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
+            } finally {
+                setIsFetchingProfile(false);
             }
-        } catch (error) {
-            console.error("Failed to fetch instructor", error);
-            toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
-        } finally {
+        } else {
+            setUser(null);
             setIsFetchingProfile(false);
         }
-    }
-    fetchInstructor();
+    });
+    return () => unsubscribe();
   }, [form, toast]);
 
+
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
+    if (!user) {
+        toast({ title: "Not Authenticated", description: "You must be logged in to update your profile.", variant: "destructive" });
+        return;
+    }
     setIsSubmitting(true);
     
     try {
@@ -76,7 +87,7 @@ export default function ProfilePage() {
             subjects: data.subjects.split(",").map(s => s.trim()),
             qualifications: data.qualifications.split(",").map(q => q.trim()),
         };
-        await updateInstructorProfile(LOGGED_IN_INSTRUCTOR_ID, updatedData);
+        await updateInstructorProfile(user.uid, updatedData);
         toast({
           title: "Profile Updated!",
           description: "Your changes have been saved successfully.",
@@ -91,9 +102,21 @@ export default function ProfilePage() {
 
   if (isFetchingProfile) {
     return (
-        <div className="flex justify-center items-center h-screen">
+        <div className="flex justify-center items-center h-[calc(100vh-10rem)]">
             <Loader2 className="h-8 w-8 animate-spin" />
         </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your profile.</p>
+        <Button asChild className="mt-4">
+            <Link href="/instructor/login">Go to Login</Link>
+        </Button>
+      </div>
     );
   }
 
@@ -101,7 +124,7 @@ export default function ProfilePage() {
     return (
         <div className="text-center py-20">
             <h2 className="text-2xl font-semibold">Profile Not Found</h2>
-            <p className="mt-2 text-muted-foreground">We couldn't load your profile data. Please try again later.</p>
+            <p className="mt-2 text-muted-foreground">We couldn't load your profile data. Please try again later or contact support.</p>
         </div>
     );
   }
