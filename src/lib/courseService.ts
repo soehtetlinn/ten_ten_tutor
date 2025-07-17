@@ -5,9 +5,20 @@ import type { Course, CourseDocument, Instructor } from './types';
 import { getInstructorById } from './instructorService';
 
 // Helper to convert Firestore doc to Course type
-async function docToCourse(doc: any): Promise<Course> {
+async function docToCourse(doc: any): Promise<Course | null> {
   const data = doc.data() as CourseDocument;
+  
+  if (!data.instructor || !data.instructor.id) {
+    console.warn(`Course with ID ${doc.id} is missing an instructor reference. Skipping.`);
+    return null;
+  }
+
   const instructor = await getInstructorById(data.instructor.id) as Instructor;
+
+  if (!instructor) {
+    console.warn(`Instructor with ID ${data.instructor.id} not found for course ${doc.id}. Skipping.`);
+    return null;
+  }
   
   return {
     id: doc.id,
@@ -21,7 +32,8 @@ async function docToCourse(doc: any): Promise<Course> {
 export async function getAllCourses(): Promise<Course[]> {
   const coursesCol = collection(db, 'courses');
   const courseSnapshot = await getDocs(coursesCol);
-  const courseList = await Promise.all(courseSnapshot.docs.map(docToCourse));
+  const coursePromises = courseSnapshot.docs.map(docToCourse);
+  const courseList = (await Promise.all(coursePromises)).filter(Boolean) as Course[];
   return courseList;
 }
 
@@ -39,7 +51,8 @@ export async function getCourseById(id: string): Promise<Course | null> {
 export async function getCoursesByInstructor(instructorId: string): Promise<Course[]> {
     const q = query(collection(db, "courses"), where("instructor.id", "==", instructorId));
     const querySnapshot = await getDocs(q);
-    const courseList = await Promise.all(querySnapshot.docs.map(docToCourse));
+    const coursePromises = querySnapshot.docs.map(docToCourse);
+    const courseList = (await Promise.all(coursePromises)).filter(Boolean) as Course[];
     return courseList;
 }
 
