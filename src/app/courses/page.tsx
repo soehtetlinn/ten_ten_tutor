@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import type { Course } from '@/lib/types';
@@ -20,11 +21,21 @@ export default function BrowseCoursesPage() {
   useEffect(() => {
     async function fetchCourses() {
       setIsLoading(true);
-      const fetchedCourses = await getAllCourses();
-      setCourses(fetchedCourses);
-      setAllSubjects([...new Set(fetchedCourses.map(c => c.subject))]);
-      setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
-      setIsLoading(false);
+      try {
+        const fetchedCourses = await getAllCourses();
+        if (fetchedCourses) {
+          setCourses(fetchedCourses);
+          setAllSubjects([...new Set(fetchedCourses.map(c => c.subject))]);
+          setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
+        } else {
+          setCourses([]); // Ensure courses is an empty array if fetch returns null/undefined
+        }
+      } catch (error) {
+          console.error("Failed to fetch courses:", error);
+          setCourses([]); // Set to empty array on error
+      } finally {
+        setIsLoading(false);
+      }
     }
     fetchCourses();
   }, []);
@@ -63,7 +74,7 @@ export default function BrowseCoursesPage() {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="md:col-span-1"
         />
-        <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
+        <Select value={subject} onValueChange={setSubject} disabled={isLoading || allSubjects.length === 0}>
           <SelectTrigger>
             <SelectValue placeholder="Filter by subject" />
           </SelectTrigger>
@@ -72,7 +83,7 @@ export default function BrowseCoursesPage() {
             {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={format} onValueChange={setFormat} disabled={isLoading}>
+        <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
           <SelectTrigger>
             <SelectValue placeholder="Filter by format" />
           </SelectTrigger>
@@ -96,7 +107,7 @@ export default function BrowseCoursesPage() {
       ) : (
         <div className="text-center py-20 bg-card rounded-lg">
             <h2 className="text-2xl font-semibold">No Courses Found</h2>
-            <p className="mt-2 text-muted-foreground">Try adjusting your filters to find what you're looking for. You may also need to add some courses to your Firestore database.</p>
+            <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
         </div>
       )}
     </div>
