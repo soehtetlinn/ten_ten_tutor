@@ -45,7 +45,7 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
     
     // Create a default instructor profile, using all data from the admin form
     // and setting default values for fields not on the form.
-    const newInstructorData = {
+    const newInstructorData: Omit<Instructor, 'id'> = {
         name: data.name,
         email: data.email,
         bio: data.bio,
