@@ -18,8 +18,8 @@ let app;
 if (!getApps().length) {
     // A simple check to see if the project ID is placeholder text.
     // Firebase itself will throw a more specific error if the config is invalid.
-    if (firebaseConfig.projectId === 'YOUR_PROJECT_ID_HERE' || !firebaseConfig.projectId) {
-       console.error("Firebase project ID is not set. Please update your .env file with the correct NEXT_PUBLIC_FIREBASE_PROJECT_ID.");
+    if (!firebaseConfig.projectId) {
+       console.error("Firebase project ID is not set. Please update your .env.local file with the correct Firebase configuration.");
     }
     app = initializeApp(firebaseConfig);
 } else {
