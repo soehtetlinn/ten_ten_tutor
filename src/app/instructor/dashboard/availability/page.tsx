@@ -1,3 +1,4 @@
+
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -95,7 +96,6 @@ export default function AvailabilityPage() {
   }, []);
 
   useEffect(() => {
-    // setIsClient(true); // Moved to the above useEffect
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setIsLoading(true);
       if (currentUser) {
@@ -121,16 +121,13 @@ export default function AvailabilityPage() {
     let updatedAppointments;
 
     if (newStatus === 'declined') {
-        // Filter out the declined appointment
         updatedAppointments = appointments.filter(appt => appt.id !== appointmentId);
     } else {
-        // Update the status of the approved appointment
         updatedAppointments = appointments.map(appt => 
             appt.id === appointmentId ? { ...appt, status: newStatus } : appt
         );
     }
     
-    // Update state and localStorage
     setAppointments(updatedAppointments);
     localStorage.setItem('appointments', JSON.stringify(updatedAppointments));
 
@@ -284,23 +281,22 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
-    // This function compares UTC times to avoid timezone issues.
-    // The student booking creates a UTC-equivalent time string. We parse it as such.
     return appointments.filter(appt => {
-      // Create a Date object from 'YYYY-MM-DD HH:mm' string, assuming it's in the settings timezone
+      // Create a date object from the appointment's date and time string in the instructor's settings timezone.
+      // This is the original, authoritative time of the appointment.
       const apptDateTimeInSettingsTz = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
       
-      // Convert the calendar slot (which is in display TZ) to a plain Date object (UTC milliseconds)
-      const slotDateTimeInUtc = fromZonedTime(slotDateTime, displayTimezone);
-
-      return isEqual(apptDateTimeInSettingsTz, slotDateTimeInUtc);
+      // The slotDateTime is a date object representing a point in time, but its "local" time is in the display timezone.
+      // We want to check if these two date objects represent the exact same moment in time (UTC).
+      return isEqual(apptDateTimeInSettingsTz, slotDateTime);
     });
   }
-
+  
   const isSlotAvailable = (slotDateTime: Date) => {
     if (!instructor) return false;
     
-    // Convert the slot from the display timezone to the settings timezone to check against availability rules
+    // `slotDateTime` is a Date object whose local time is in the `displayTimezone`.
+    // We need to find out what time that corresponds to in the `settingsTimezone`.
     const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
 
     const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
@@ -319,6 +315,7 @@ export default function AvailabilityPage() {
       if (override.timeRanges && override.timeRanges.length > 0) {
         return checkRanges(override.timeRanges);
       }
+      // If override exists but has no ranges, it means fall back to weekly.
     }
 
     const weeklyDayAvailability = availability[dayOfWeek as keyof WeeklyAvailability];
