@@ -1,4 +1,3 @@
-
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -16,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getInstructorById, updateInstructorProfile } from '@/lib/instructorService';
-import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides } from '@/lib/types';
+import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides, Appointment as AppointmentType } from '@/lib/types';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -53,18 +52,18 @@ const timezones = [
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
-const initialMockAppointments = [
-    { id: 1, studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
-    { id: 2, studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 3, studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
-    { id: 4, studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Reading", date: format(addDays(new Date(), 3), 'yyyy-MM-dd'), time: '16:00', status: 'confirmed' },
+const initialMockAppointments: AppointmentType[] = [
+    { id: 1, courseId: "1", studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
+    { id: 2, courseId: "2", studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
+    { id: 3, courseId: "3", studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
+    { id: 4, courseId: "1", studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Reading", date: format(addDays(new Date(), 3), 'yyyy-MM-dd'), time: '16:00', status: 'confirmed' },
 ];
 
 
 export default function AvailabilityPage() {
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
-  const [appointments, setAppointments] = useState<any[]>([]);
+  const [appointments, setAppointments] = useState<AppointmentType[]>([]);
   const [availability, setAvailability] = useState<WeeklyAvailability>({});
   const [overrides, setOverrides] = useState<DateOverrides>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -114,17 +113,20 @@ export default function AvailabilityPage() {
     return () => unsubscribe();
   }, []);
 
-  const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined' | 'rescheduled') => {
-    const updatedAppointments = appointments.map(appt => {
-        if (appt.id === appointmentId) {
-            if (newStatus === 'declined') {
-                return null; // To be filtered out
-            }
-            return { ...appt, status: newStatus };
-        }
-        return appt;
-    }).filter(Boolean) as any[];
+  const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined') => {
+    let updatedAppointments;
 
+    if (newStatus === 'declined') {
+        // Filter out the declined appointment
+        updatedAppointments = appointments.filter(appt => appt.id !== appointmentId);
+    } else {
+        // Update the status of the approved appointment
+        updatedAppointments = appointments.map(appt => 
+            appt.id === appointmentId ? { ...appt, status: newStatus } : appt
+        );
+    }
+    
+    // Update state and localStorage
     setAppointments(updatedAppointments);
     localStorage.setItem('appointments', JSON.stringify(updatedAppointments));
 
@@ -286,6 +288,7 @@ export default function AvailabilityPage() {
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
+    if (!instructor) return false;
     // Convert the slot from the display timezone to the settings timezone to check against availability rules
     const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
     const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
