@@ -5,16 +5,15 @@ import { useState, useEffect } from 'react';
 import EnrolledCourseCard from '@/components/enrolled-course-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getCourseById } from '@/lib/courseService'; // Assuming you have a way to get student's enrolled course IDs
+import { getCourseById } from '@/lib/courseService'; 
 import type { Course } from '@/lib/types';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 
-// In a real app, this data would come from the user's profile in the database.
-// For now, we'll pretend the student is enrolled in courses with these IDs.
-const enrolledCourseData = [
-  { courseId: '1', progress: 66, status: 'in-progress' },
-  { courseId: '2', progress: 100, status: 'completed' },
-];
+type EnrolledCourseData = {
+  courseId: string;
+  progress: number;
+  status: 'in-progress' | 'completed';
+};
 
 export default function MyCoursesPage() {
   const [enrolledCourses, setEnrolledCourses] = useState<{ course: Course; progress: number; status: string }[]>([]);
@@ -23,6 +22,10 @@ export default function MyCoursesPage() {
   useEffect(() => {
     async function fetchEnrolledCourses() {
         setIsLoading(true);
+        // Read enrolled course data from localStorage
+        const enrolledCoursesJSON = localStorage.getItem('enrolledCourses');
+        const enrolledCourseData: EnrolledCourseData[] = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
+
         const courses = await Promise.all(
             enrolledCourseData.map(async (enrolled) => {
                 const courseDetails = await getCourseById(enrolled.courseId);
@@ -83,8 +86,12 @@ export default function MyCoursesPage() {
             </div>
           ) : (
              <div className="text-center py-20 bg-card rounded-lg mt-6">
-                <h2 className="text-2xl font-semibold">No Courses In Progress</h2>
-                <p className="mt-2 text-muted-foreground">Enroll in a course to get started!</p>
+                <CardHeader>
+                    <CardTitle>No Courses In Progress</CardTitle>
+                    <CardContent>
+                        <p className="mt-2 text-muted-foreground">Enroll in a course to get started!</p>
+                    </CardContent>
+                </CardHeader>
             </div>
           )}
         </TabsContent>
@@ -101,8 +108,12 @@ export default function MyCoursesPage() {
             </div>
           ) : (
              <div className="text-center py-20 bg-card rounded-lg mt-6">
-                <h2 className="text-2xl font-semibold">No Completed Courses</h2>
-                <p className="mt-2 text-muted-foreground">Finish a course to see it here.</p>
+                <CardHeader>
+                    <CardTitle>No Completed Courses</CardTitle>
+                    <CardContent>
+                      <p className="mt-2 text-muted-foreground">Finish a course to see it here.</p>
+                    </CardContent>
+                </CardHeader>
             </div>
           )}
         </TabsContent>

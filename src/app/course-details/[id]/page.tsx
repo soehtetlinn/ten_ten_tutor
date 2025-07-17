@@ -2,24 +2,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
 import { Course } from '@/lib/types';
-import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, BookOpen, Users, Star, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
   const id = params.id as string;
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isEnrolling, setIsEnrolling] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -44,6 +47,46 @@ export default function PublicCourseDetailPage() {
     }
     fetchData();
   }, [id]);
+
+  const handleEnroll = () => {
+    if (!course) return;
+    setIsEnrolling(true);
+
+    try {
+      // In a real app, this would be an API call.
+      // For now, we simulate by storing enrollment in localStorage.
+      const enrolledCoursesJSON = localStorage.getItem('enrolledCourses');
+      let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
+      
+      // Check if already enrolled
+      if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
+        enrolledCourses.push({
+            courseId: course.id,
+            progress: 0,
+            status: 'in-progress'
+        });
+        localStorage.setItem('enrolledCourses', JSON.stringify(enrolledCourses));
+      }
+
+      toast({
+          title: "Successfully Enrolled!",
+          description: `You can now access "${course.title}" from your dashboard.`
+      });
+
+      // Redirect to the student's dashboard
+      router.push('/student/dashboard/my-courses');
+    
+    } catch (error) {
+        console.error("Enrollment failed", error);
+        toast({
+            title: "Enrollment Failed",
+            description: "Something went wrong. Please try again.",
+            variant: "destructive"
+        })
+    } finally {
+        setIsEnrolling(false);
+    }
+  }
 
   if (isLoading) {
     return <CourseDetailSkeleton />;
@@ -154,7 +197,9 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK} MMK</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full">Enroll Now</Button>
+                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
+                        {isEnrolling ? "Enrolling..." : "Enroll Now"}
+                    </Button>
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
