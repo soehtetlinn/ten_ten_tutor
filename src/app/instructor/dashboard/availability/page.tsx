@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, X, Pencil } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour, compareAsc } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -56,6 +56,7 @@ const mockAppointments = [
     { id: 1, studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
     { id: 2, studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
     { id: 3, studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
+    { id: 4, studentName: "Thiri Aung", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Reading", date: format(addDays(new Date(), 3), 'yyyy-MM-dd'), time: '16:00', status: 'confirmed' },
 ];
 
 export default function AvailabilityPage() {
@@ -241,10 +242,14 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      // Assuming mock appointment times are in the instructor's settings timezone.
-      // We convert this time to the display timezone for visual comparison.
-      const apptDateTimeInSettingsTz = toZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
-      const apptDateTimeInDisplayTz = toZonedTime(apptDateTimeInSettingsTz, displayTimezone);
+      // Create a Date object from the mock appointment's date and time.
+      // This assumes the mock data times are in the UTC or a consistent timezone.
+      // For a real app, these would be stored as Timestamps.
+      const apptDateTimeUTC = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+
+      // Convert the appointment time to the currently selected display timezone for comparison.
+      const apptDateTimeInDisplayTz = toZonedTime(apptDateTimeUTC, displayTimezone);
+      
       return isEqual(apptDateTimeInDisplayTz, slotDateTime);
     });
   }
@@ -259,12 +264,15 @@ export default function AvailabilityPage() {
     const override = overrides[dateKey];
     
     const checkRanges = (ranges: {from: string; to: string}[]) => {
+      if (!ranges) return false;
       return ranges.some(range => timeToCheck >= range.from && timeToCheck < range.to);
     };
 
     if (override) {
       if (override.isUnavailable) return false;
-      if (override.timeRanges && override.timeRanges.length > 0) return checkRanges(override.timeRanges);
+      // If an override for the date exists, it takes precedence.
+      // An empty timeRanges array in an override means no availability for that day.
+      return checkRanges(override.timeRanges!);
     }
 
     const weeklyDayAvailability = availability[dayOfWeek as keyof WeeklyAvailability];
@@ -275,7 +283,17 @@ export default function AvailabilityPage() {
     return false;
   };
   
-  const pendingAppointments = useMemo(() => mockAppointments.filter(a => a.status === 'pending'), []);
+  const pendingAppointments = useMemo(() => mockAppointments
+    .filter(a => a.status === 'pending')
+    .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
+    []
+  );
+
+  const upcomingAppointments = useMemo(() => mockAppointments
+    .filter(a => a.status === 'confirmed')
+    .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
+    []
+  );
 
   if (!isClient || isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -390,6 +408,32 @@ export default function AvailabilityPage() {
           </Card>
         </div>
         <div className="lg:col-span-1 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Appointments</CardTitle>
+                    <CardDescription>Your confirmed classes.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {upcomingAppointments.length > 0 ? (
+                        <div className="space-y-4">
+                            {upcomingAppointments.map(appt => (
+                                <div key={appt.id} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50">
+                                    <Avatar className="h-10 w-10">
+                                        <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
+                                        <AvatarFallback>{appt.studentName.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <p className="font-semibold">{appt.studentName}</p>
+                                        <p className="text-sm text-muted-foreground">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">No upcoming appointments.</p>
+                    )}
+                </CardContent>
+            </Card>
           <Card>
               <CardHeader>
                   <CardTitle>Pending Appointments</CardTitle>
@@ -410,7 +454,7 @@ export default function AvailabilityPage() {
                                           <p className="text-sm text-muted-foreground">{appt.courseTitle}</p>
                                       </div>
                                   </div>
-                                  <p className="text-sm text-center font-medium py-1">{format(new Date(appt.date), 'eeee, MMM d')} at {appt.time}</p>
+                                  <p className="text-sm text-center font-medium py-1">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
                                    <div className="grid grid-cols-3 gap-2">
                                       <Button size="sm" variant="outline" className="w-full"><Check size={16} className="text-green-500"/></Button>
                                       <Button size="sm" variant="outline" className="w-full"><Pencil size={16} /></Button>
