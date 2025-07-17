@@ -74,6 +74,7 @@ export default function AvailabilityPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [settingsTimezone, setSettingsTimezone] = useState<string>('Asia/Yangon');
+  const [appointmentsTimezone, setAppointmentsTimezone] = useState<string>('Asia/Yangon');
   const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -104,7 +105,10 @@ export default function AvailabilityPage() {
           setInstructor(fetchedInstructor);
           setAvailability(fetchedInstructor.weeklyAvailability || {});
           setOverrides(fetchedInstructor.dateOverrides || {});
-          setSettingsTimezone(fetchedInstructor.timezone || 'Asia/Yangon');
+          const instructorTimezone = fetchedInstructor.timezone || 'Asia/Yangon';
+          setSettingsTimezone(instructorTimezone);
+          setAppointmentsTimezone(instructorTimezone);
+          setDisplayTimezone(instructorTimezone);
           setSelectedDate(new Date());
         }
       } else {
@@ -283,22 +287,16 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return appointments.filter(appt => {
-      // Create a date object from the appointment's date and time string.
-      // Assume this time is in the instructor's settings timezone.
-      const apptDateTimeInSettingsTz = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
-      
-      // The slotDateTime is a date object whose local time represents a slot in the displayTimezone.
-      // We need to check if these two date objects represent the exact same moment in time (UTC).
-      return isEqual(apptDateTimeInSettingsTz, slotDateTime);
+        const apptDateTimeAsDate = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+        const apptDateTimeInSettingsTz = fromZonedTime(apptDateTimeAsDate, settingsTimezone);
+        return isEqual(apptDateTimeInSettingsTz, slotDateTime);
     });
   }
   
   const isSlotAvailable = (slotDateTime: Date) => {
     if (!instructor) return false;
   
-    // Convert the calendar slot's time (which is in `displayTimezone`) to the instructor's `settingsTimezone`
     const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
-  
     const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
     const dayOfWeek = daysOfWeek[getDay(slotInSettingsTz)];
     const timeToCheck = format(slotInSettingsTz, 'HH:mm');
@@ -452,13 +450,27 @@ export default function AvailabilityPage() {
         <div className="lg:col-span-1 space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Upcoming Appointments</CardTitle>
-                    <CardDescription>Your confirmed classes.</CardDescription>
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div>
+                            <CardTitle>Upcoming Appointments</CardTitle>
+                            <CardDescription>Your confirmed classes.</CardDescription>
+                        </div>
+                        <div className="w-full sm:w-48">
+                            <Select value={appointmentsTimezone} onValueChange={setAppointmentsTimezone}>
+                                <SelectTrigger className="h-8 text-xs"><SelectValue/></SelectTrigger>
+                                <SelectContent>
+                                    {timezones.map(tz => <SelectItem key={tz.value} value={tz.value} className="text-xs">{tz.label}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     {upcomingAppointments.length > 0 ? (
                         <div className="space-y-4">
-                            {upcomingAppointments.map(appt => (
+                            {upcomingAppointments.map(appt => {
+                                const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+                                return (
                                 <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                     <Avatar className="h-10 w-10 mt-1">
                                         <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
@@ -469,10 +481,10 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
+                                        <p className="text-sm text-muted-foreground">{formatTz(apptDateTime, 'eeee, MMM d')} at {formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
                                     </div>
                                 </div>
-                            ))}
+                            )})}
                         </div>
                     ) : (
                         <p className="text-sm text-muted-foreground text-center py-4">No upcoming appointments.</p>
