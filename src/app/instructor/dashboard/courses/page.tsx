@@ -21,26 +21,32 @@ export default function CoursesPage() {
   useEffect(() => {
     async function fetchCourses() {
       setIsLoading(true);
-      const courses = await getCoursesByInstructor(instructorId);
-      setInstructorCourses(courses);
-      setIsLoading(false);
+      try {
+        const courses = await getCoursesByInstructor(instructorId);
+        setInstructorCourses(courses);
+      } catch (error) {
+        console.error("Failed to fetch instructor courses:", error);
+        setInstructorCourses([]);
+      } finally {
+        setIsLoading(false);
+      }
     }
     fetchCourses();
   }, []);
 
   const CourseSkeleton = () => (
-    <div className="flex flex-col space-y-3">
+    <Card className="flex flex-col">
       <Skeleton className="h-40 w-full rounded-t-lg" />
       <div className="p-4 space-y-2">
-        <Skeleton className="h-4 w-1/4" />
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-4 w-1/4" />
       </div>
        <div className="p-4 flex gap-2">
           <Skeleton className="h-9 w-full" />
           <Skeleton className="h-9 w-full" />
       </div>
-    </div>
+    </Card>
   );
 
   return (
