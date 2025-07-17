@@ -35,9 +35,9 @@ export async function updateInstructorProfile(id: string, data: Partial<Instruct
 type InstructorProfileData = {
     name: string;
     email: string;
-    bio?: string;
-    subjects?: string[];
-    qualifications?: string[];
+    bio: string;
+    subjects: string[];
+    qualifications: string[];
 }
 
 export async function createInstructor(uid: string, data: InstructorProfileData) {
@@ -47,12 +47,12 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
     const newInstructorData = {
         name: data.name,
         email: data.email, // Storing email for reference
+        bio: data.bio,
+        subjects: data.subjects,
+        qualifications: data.qualifications,
         avatarUrl: 'https://placehold.co/100x100.png',
-        bio: data.bio || 'This instructor has not yet provided a biography.',
         rating: 0,
         reviews: 0,
-        subjects: data.subjects || [],
-        qualifications: data.qualifications || [],
         availability: {}, // Default empty availability
     };
 
