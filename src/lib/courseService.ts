@@ -14,9 +14,9 @@ async function docToCourse(doc: any): Promise<Course> {
     id: doc.id,
     ...data,
     instructor: {
-      id: data.instructor.id,
-      name: data.instructor.name,
-      avatarUrl: data.instructor.avatarUrl,
+      id: data.instructor?.id || '',
+      name: data.instructor?.name || 'Unknown Instructor',
+      avatarUrl: data.instructor?.avatarUrl || 'https://placehold.co/100x100.png',
       // Add default values for properties not stored in the course document
       bio: '',
       rating: 0,
@@ -24,7 +24,7 @@ async function docToCourse(doc: any): Promise<Course> {
       subjects: [],
       qualifications: [],
     },
-    instructorId: data.instructor.id,
+    instructorId: data.instructor?.id,
   };
 }
 
@@ -44,11 +44,19 @@ export async function getCourseById(id: string): Promise<Course | null> {
 
   if (courseSnap.exists()) {
     const courseData = await docToCourse(courseSnap);
-    // For the detail page, we want the full instructor profile.
-    const fullInstructor = await getInstructorById(courseData.instructorId);
-    if(fullInstructor) {
-        courseData.instructor = fullInstructor;
+    
+    // For the detail page, we want the full instructor profile, but only if the ID exists.
+    if (courseData.instructorId) {
+        const fullInstructor = await getInstructorById(courseData.instructorId);
+        if(fullInstructor) {
+            courseData.instructor = fullInstructor;
+        } else {
+            console.warn(`Instructor with ID ${courseData.instructorId} not found for course ${id}. Using fallback data.`);
+        }
+    } else {
+        console.warn(`Course ${id} is missing an instructor ID. Using fallback data.`);
     }
+
     return courseData;
   } else {
     return null;
