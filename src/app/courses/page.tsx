@@ -1,23 +1,37 @@
 
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { getAllCourses } from '@/lib/courseService';
+import { Card, CardContent } from '@/components/ui/card';
+import { Search, X } from 'lucide-react';
 
 export default function BrowseCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
   const [subject, setSubject] = useState('all');
   const [format, setFormat] = useState('all');
-  
+  const [sortBy, setSortBy] = useState('newest');
+
+  // State for applied filters
+  const [appliedFilters, setAppliedFilters] = useState({
+    searchTerm: '',
+    subject: 'all',
+    format: 'all',
+    sortBy: 'newest',
+  });
+
   const [allSubjects, setAllSubjects] = useState<string[]>([]);
   const [allFormats, setAllFormats] = useState<string[]>([]);
-  
+
   useEffect(() => {
     async function fetchCourses() {
       setIsLoading(true);
@@ -28,27 +42,63 @@ export default function BrowseCoursesPage() {
           setAllSubjects([...new Set(fetchedCourses.map(c => c.subject))]);
           setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
         } else {
-          setCourses([]); // Ensure courses is an empty array if fetch returns null/undefined
+          setCourses([]);
         }
       } catch (error) {
           console.error("Failed to fetch courses:", error);
-          setCourses([]); // Set to empty array on error
+          setCourses([]);
       } finally {
         setIsLoading(false);
       }
     }
     fetchCourses();
   }, []);
-  
-  const filteredCourses = courses.filter(course => {
-    return (
-      (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-       course.description.toLowerCase().includes(searchTerm.toLowerCase())) &&
-      (subject === 'all' || course.subject === subject) &&
-      (format === 'all' || course.format === format)
-    );
-  });
-  
+
+  const handleApplyFilters = () => {
+    setAppliedFilters({ searchTerm, subject, format, sortBy });
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setSubject('all');
+    setFormat('all');
+    setSortBy('newest');
+    setAppliedFilters({
+        searchTerm: '',
+        subject: 'all',
+        format: 'all',
+        sortBy: 'newest',
+    });
+  }
+
+  const filteredAndSortedCourses = useMemo(() => {
+    let filtered = courses.filter(course => {
+      return (
+        (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
+         course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
+        (appliedFilters.subject === 'all' || course.subject === appliedFilters.subject) &&
+        (appliedFilters.format === 'all' || course.format === appliedFilters.format)
+      );
+    });
+
+    switch (appliedFilters.sortBy) {
+        case 'price-asc':
+            filtered.sort((a, b) => a.priceUSD - b.priceUSD);
+            break;
+        case 'price-desc':
+            filtered.sort((a, b) => b.priceUSD - a.priceUSD);
+            break;
+        case 'newest':
+        default:
+            // Assuming newer courses have higher IDs for now.
+            // In a real app, you'd sort by a createdAt timestamp.
+            filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
+            break;
+    }
+
+    return filtered;
+  }, [courses, appliedFilters]);
+
   const CourseSkeleton = () => (
     <div className="flex flex-col space-y-3">
       <Skeleton className="h-[200px] w-full rounded-xl" />
@@ -67,40 +117,62 @@ export default function BrowseCoursesPage() {
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect learning path to achieve your goals.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-4 rounded-lg bg-card border">
-        <Input
-          placeholder="Search for courses..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="md:col-span-1"
-        />
-        <Select value={subject} onValueChange={setSubject} disabled={isLoading || allSubjects.length === 0}>
-          <SelectTrigger>
-            <SelectValue placeholder="Filter by subject" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Subjects</SelectItem>
-            {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
-          <SelectTrigger>
-            <SelectValue placeholder="Filter by format" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Formats</SelectItem>
-            {allFormats.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      
+      <Card className="mb-8">
+        <CardContent className="p-4 md:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Input
+                placeholder="Search by keyword..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="lg:col-span-2"
+                />
+                <Select value={subject} onValueChange={setSubject} disabled={isLoading || allSubjects.length === 0}>
+                <SelectTrigger>
+                    <SelectValue placeholder="All Subjects" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Subjects</SelectItem>
+                    {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+                </Select>
+                <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
+                <SelectTrigger>
+                    <SelectValue placeholder="All Formats" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Formats</SelectItem>
+                    {allFormats.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                </SelectContent>
+                </Select>
+                 <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="lg:col-start-3">
+                        <SelectValue placeholder="Sort by" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="newest">Sort by: Newest</SelectItem>
+                        <SelectItem value="price-asc">Sort by: Price (Low to High)</SelectItem>
+                        <SelectItem value="price-desc">Sort by: Price (High to Low)</SelectItem>
+                    </SelectContent>
+                </Select>
+                <div className="flex flex-col sm:flex-row gap-2 lg:col-start-4">
+                    <Button onClick={handleApplyFilters} className="w-full">
+                        <Search className="mr-2 h-4 w-4" /> Apply
+                    </Button>
+                    <Button onClick={handleClearFilters} variant="ghost" className="w-full">
+                        <X className="mr-2 h-4 w-4" /> Clear
+                    </Button>
+                </div>
+            </div>
+        </CardContent>
+      </Card>
+
       {isLoading ? (
          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
          </div>
-      ) : filteredCourses.length > 0 ? (
+      ) : filteredAndSortedCourses.length > 0 ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredCourses.map((course) => (
+            {filteredAndSortedCourses.map((course) => (
                 <CourseCard key={course.id} course={course} />
             ))}
         </div>
