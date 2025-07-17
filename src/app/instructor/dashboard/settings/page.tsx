@@ -59,6 +59,8 @@ export default function SettingsPage() {
               subjects: fetchedInstructor.subjects.join(", "),
               qualifications: fetchedInstructor.qualifications.join(", "),
             });
+          } else {
+             setInstructor(null); // Explicitly set to null if not found
           }
         } catch (error) {
           console.error("Failed to fetch instructor", error);

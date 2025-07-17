@@ -64,7 +64,7 @@ export default function InstructorSignUpPage() {
       // Sign in locally and redirect
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('userType', 'instructor');
-      router.push('/instructor/dashboard/profile');
+      router.push('/instructor/dashboard/settings');
       router.refresh();
 
     } catch (error: any) {
