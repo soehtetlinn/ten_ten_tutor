@@ -8,16 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2 } from 'lucide-react';
-import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
+import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course } from '@/lib/types';
+import type { Course, TimeRange } from '@/lib/types';
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -57,6 +55,47 @@ const timezones = [
 ];
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function calculateAvailableSlots(date: Date, instructor: Course['instructor']): string[] {
+    if (!instructor?.weeklyAvailability) return [];
+    
+    const settingsTimezone = instructor.timezone || 'Asia/Yangon';
+    const dateKey = format(date, 'yyyy-MM-dd');
+    const dayOfWeek = daysOfWeek[getDay(date)];
+    
+    const override = instructor.dateOverrides?.[dateKey];
+
+    let effectiveRanges: TimeRange[] = [];
+
+    if (override) {
+        if (override.isUnavailable) {
+            return []; // Completely unavailable
+        }
+        if (override.timeRanges && override.timeRanges.length > 0) {
+            effectiveRanges = override.timeRanges;
+        } else {
+            effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
+        }
+    } else {
+        effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
+    }
+    
+    if (effectiveRanges.length === 0) return [];
+    
+    const allSlots: string[] = [];
+    effectiveRanges.forEach(range => {
+        let currentTime = parse(range.from, 'HH:mm', date);
+        const endTime = parse(range.to, 'HH:mm', date);
+
+        while (currentTime < endTime) {
+            allSlots.push(format(currentTime, 'HH:mm'));
+            currentTime = addMinutes(currentTime, 30);
+        }
+    });
+    
+    return allSlots.sort();
+}
+
 
 export default function EnrolledCoursePage() {
   const params = useParams();
@@ -107,8 +146,39 @@ export default function EnrolledCoursePage() {
   }
 
   const { instructor } = course;
-  const availableSlots = date && instructor.availability ? instructor.availability[format(date, 'yyyy-MM-dd')] || [] : [];
-  const availableDays = instructor.availability ? Object.keys(instructor.availability).map(d => new Date(d)) : [];
+  const availableSlots = date ? calculateAvailableSlots(date, instructor) : [];
+  
+  const availableDays = useMemo(() => {
+    if (!instructor) return [];
+    const days = new Set<string>();
+
+    // Add days from weekly availability
+    for (const day in instructor.weeklyAvailability) {
+        const dayIndex = daysOfWeek.indexOf(day);
+        if (dayIndex !== -1) {
+            // Add a few upcoming weeks for this day
+            for (let i=0; i<4; i++) {
+                let d = startOfWeek(addDays(today, i * 7));
+                d = addDays(d, dayIndex);
+                if (d >= today) {
+                    days.add(format(d, 'yyyy-MM-dd'));
+                }
+            }
+        }
+    }
+    
+    // Process overrides
+    if (instructor.dateOverrides) {
+        for (const dateKey in instructor.dateOverrides) {
+            if (instructor.dateOverrides[dateKey].isUnavailable) {
+                days.delete(dateKey); // Remove if marked unavailable
+            } else {
+                days.add(dateKey); // Add if has specific availability
+            }
+        }
+    }
+    return Array.from(days).map(d => parseISO(d));
+  }, [instructor, today]);
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
@@ -135,12 +205,6 @@ export default function EnrolledCoursePage() {
           return newBookings;
       });
   }
-  
-  const progress = useMemo(() => {
-    const totalSessions = course.sessionPlan.length;
-    const completedSessions = Object.keys(bookedSessions).length;
-    return Math.round((completedSessions / totalSessions) * 100);
-  }, [bookedSessions, course.sessionPlan.length]);
   
   const weekStart = startOfWeek(currentDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -170,11 +234,9 @@ export default function EnrolledCoursePage() {
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-    if (!instructor.availability) return false;
-    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
-    const timeToCheck = format(slotDateTime, 'HH:mm');
-    const dayAvailability = instructor.availability[dateKey] || [];
-    return dayAvailability.includes(timeToCheck);
+    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: instructor.timezone || 'Asia/Yangon'});
+    const available = calculateAvailableSlots(slotDateTime, instructor);
+    return available.includes(timeToCheck);
   };
   
   if (!isClient) return null;

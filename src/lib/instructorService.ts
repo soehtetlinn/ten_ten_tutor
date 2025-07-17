@@ -26,7 +26,7 @@ export async function getInstructorById(id: string): Promise<Instructor | null> 
   }
 }
 
-export async function updateInstructorProfile(id: string, data: Partial<Instructor>) {
+export async function updateInstructorProfile(id: string, data: Partial<Omit<Instructor, 'id' | 'email'>>) {
     const instructorDocRef = doc(db, 'instructors', id);
     await updateDoc(instructorDocRef, data);
 }
@@ -54,7 +54,9 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
         avatarUrl: 'https://placehold.co/100x100.png',
         rating: 0,
         reviews: 0,
-        availability: {},
+        weeklyAvailability: {},
+        dateOverrides: {},
+        timezone: 'Asia/Yangon',
     };
 
     // Use setDoc with the provided uid to ensure the document ID matches the auth ID

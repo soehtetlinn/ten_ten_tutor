@@ -16,18 +16,34 @@ export type Student = {
   timezone?: string;
 }
 
+export type TimeRange = { from: string; to: string };
+
+export type WeeklyAvailability = {
+  [day: string]: TimeRange[];
+};
+
+export type DateOverride = {
+  isUnavailable?: boolean;
+  timeRanges?: TimeRange[];
+}
+
+export type DateOverrides = {
+  [date: string]: DateOverride; // Key is 'YYYY-MM-DD'
+}
+
 export type Instructor = {
   id: string;
   name: string;
+  email: string;
   avatarUrl: string;
   bio: string;
   rating: number;
   reviews: number;
   subjects: string[];
   qualifications: string[];
-  availability?: {
-    [key: string]: string[]; // e.g. { "2024-08-15": ["09:00", "11:00", "14:00"] }
-  };
+  weeklyAvailability?: WeeklyAvailability;
+  dateOverrides?: DateOverrides;
+  timezone?: string;
 };
 
 export type Course = {

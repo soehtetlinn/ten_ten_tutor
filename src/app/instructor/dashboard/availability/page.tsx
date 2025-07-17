@@ -1,4 +1,3 @@
-
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -13,6 +12,11 @@ import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setM
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getInstructorById, updateInstructorProfile } from '@/lib/instructorService';
+import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides } from '@/lib/types';
+import Link from 'next/link';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -46,34 +50,19 @@ const timezones = [
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
-type TimeRange = { from: string; to: string };
-type Availability = {
-  [day: string]: TimeRange[];
-};
-
-type DateOverride = {
-  isUnavailable?: boolean;
-  timeRanges: TimeRange[];
-}
-type Overrides = {
-  [date: string]: DateOverride;
-}
-
 const mockAppointments = [
     { id: 1, studentName: "Aye Chan", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
     { id: 2, studentName: "Min Htet", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
     { id: 3, studentName: "Kaung Myat", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
 ];
 
-
 export default function AvailabilityPage() {
-  const [availability, setAvailability] = useState<Availability>({
-    Monday: [{ from: '09:00', to: '11:00' }],
-    Wednesday: [{ from: '10:00', to: '12:00' }, { from: '14:00', to: '16:00' }],
-    Friday: [{ from: '09:00', to: '13:00' }],
-  });
-  const [overrides, setOverrides] = useState<Overrides>({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [availability, setAvailability] = useState<WeeklyAvailability>({});
+  const [overrides, setOverrides] = useState<DateOverrides>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [settingsTimezone, setSettingsTimezone] = useState<string>('Asia/Yangon');
   const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -84,10 +73,25 @@ export default function AvailabilityPage() {
 
   useEffect(() => {
     setIsClient(true);
-    setSelectedDate(new Date());
-    setOverrides({
-        [format(addDays(new Date(), 4), 'yyyy-MM-dd')]: { timeRanges: [{from: '10:00', to: '12:00'}]}
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setIsLoading(true);
+      if (currentUser) {
+        setUser(currentUser);
+        const fetchedInstructor = await getInstructorById(currentUser.uid);
+        if (fetchedInstructor) {
+          setInstructor(fetchedInstructor);
+          setAvailability(fetchedInstructor.weeklyAvailability || {});
+          setOverrides(fetchedInstructor.dateOverrides || {});
+          setSettingsTimezone(fetchedInstructor.timezone || 'Asia/Yangon');
+          setSelectedDate(new Date());
+        }
+      } else {
+        setUser(null);
+        setInstructor(null);
+      }
+      setIsLoading(false);
     });
+    return () => unsubscribe();
   }, []);
 
   const displayTimeSlots = useMemo(() => {
@@ -103,14 +107,13 @@ export default function AvailabilityPage() {
     const baseDate = startOfHour(new Date()); 
     const start = toZonedTime(baseDate, settingsTimezone);
     start.setHours(0, 0, 0, 0);
-
     const slots = Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
     return slots.map(slot => formatTz(slot, 'HH:mm', { timeZone: settingsTimezone }));
   }, [settingsTimezone, isClient]);
 
   const handleWeeklyTimeChange = (day: string, index: number, type: 'from' | 'to', value: string) => {
       setAvailability(prev => {
-          const daySlots = [...(prev[day] || [])];
+          const daySlots = [...(prev[day as keyof WeeklyAvailability] || [])];
           daySlots[index][type] = value;
           return {...prev, [day]: daySlots};
       });
@@ -118,7 +121,7 @@ export default function AvailabilityPage() {
 
   const handleAddWeeklyTimeRange = (day: string) => {
     setAvailability(prev => {
-      const daySlots = prev[day] || [];
+      const daySlots = prev[day as keyof WeeklyAvailability] || [];
       const newDaySlots = [...daySlots, { from: '09:00', to: '10:00' }];
       return { ...prev, [day]: newDaySlots };
     });
@@ -126,11 +129,13 @@ export default function AvailabilityPage() {
 
   const handleRemoveWeeklyTimeRange = (day: string, index: number) => {
     setAvailability(prev => {
-      const daySlots = prev[day] || [];
+      const daySlots = prev[day as keyof WeeklyAvailability] || [];
       const newDaySlots = daySlots.filter((_, i) => i !== index);
-      const newAvailability = { ...prev, [day]: newDaySlots };
+      const newAvailability = { ...prev };
       if (newDaySlots.length === 0) {
-        delete newAvailability[day];
+        delete newAvailability[day as keyof WeeklyAvailability];
+      } else {
+        newAvailability[day as keyof WeeklyAvailability] = newDaySlots;
       }
       return newAvailability;
     });
@@ -142,7 +147,7 @@ export default function AvailabilityPage() {
   
   const currentOverrideKey = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : '';
   const dayOfWeekForSelectedDate = selectedDate ? daysOfWeek[getDay(selectedDate)] : '';
-  const weeklyAvailabilityForSelectedDate = availability[dayOfWeekForSelectedDate] || [];
+  const weeklyAvailabilityForSelectedDate = availability[dayOfWeekForSelectedDate as keyof WeeklyAvailability] || [];
 
   const handleOverrideTimeChange = (dateKey: string, index: number, type: 'from' | 'to', value: string) => {
     setOverrides(prev => {
@@ -151,14 +156,8 @@ export default function AvailabilityPage() {
             newOverrides[dateKey] = { timeRanges: [...weeklyAvailabilityForSelectedDate] };
         }
         const newTimeRanges = [...newOverrides[dateKey].timeRanges];
-        newTimeRanges[index] = {
-          ...newTimeRanges[index],
-          [type]: value
-        };
-        newOverrides[dateKey] = {
-          ...newOverrides[dateKey],
-          timeRanges: newTimeRanges
-        };
+        newTimeRanges[index] = { ...newTimeRanges[index], [type]: value };
+        newOverrides[dateKey] = { ...newOverrides[dateKey], timeRanges: newTimeRanges };
         return newOverrides;
     });
   }
@@ -166,7 +165,7 @@ export default function AvailabilityPage() {
   const handleAddOverrideTimeRange = (dateKey: string) => {
     setOverrides(prev => {
         const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
-        const currentRanges = dateOverrides.timeRanges.length > 0 || prev[dateKey] ? dateOverrides.timeRanges : weeklyAvailabilityForSelectedDate;
+        const currentRanges = (dateOverrides.timeRanges && dateOverrides.timeRanges.length > 0) || prev[dateKey] ? dateOverrides.timeRanges! : weeklyAvailabilityForSelectedDate;
         dateOverrides.timeRanges = [...currentRanges, { from: '09:00', to: '10:00' }];
         return {...prev, [dateKey]: dateOverrides};
     });
@@ -175,9 +174,9 @@ export default function AvailabilityPage() {
   const handleRemoveOverrideTimeRange = (dateKey: string, index: number) => {
     setOverrides(prev => {
         const dateOverrides = { ...(prev[dateKey] || { timeRanges: [] }) };
-        dateOverrides.timeRanges = dateOverrides.timeRanges.filter((_, i) => i !== index);
+        dateOverrides.timeRanges = dateOverrides.timeRanges!.filter((_, i) => i !== index);
         const newOverrides = { ...prev, [dateKey]: dateOverrides };
-        if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
+        if (dateOverrides.timeRanges!.length === 0 && !dateOverrides.isUnavailable) {
             delete newOverrides[dateKey];
         }
         return newOverrides;
@@ -186,13 +185,11 @@ export default function AvailabilityPage() {
 
   const handleUnavailableToggle = (dateKey: string, checked: boolean) => {
        setOverrides(prev => {
-            const dateOverrides = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
+            const dateOverrides: DateOverride = prev[dateKey] ? { ...prev[dateKey] } : { timeRanges: [] };
             dateOverrides.isUnavailable = checked;
-            if(checked) {
-                dateOverrides.timeRanges = [];
-            }
+            if(checked) { dateOverrides.timeRanges = []; }
             const newOverrides = { ...prev, [dateKey]: dateOverrides };
-            if (dateOverrides.timeRanges.length === 0 && !dateOverrides.isUnavailable) {
+            if (dateOverrides.timeRanges?.length === 0 && !dateOverrides.isUnavailable) {
                 delete newOverrides[dateKey];
             }
             return newOverrides;
@@ -200,14 +197,28 @@ export default function AvailabilityPage() {
   }
 
   const handleSaveChanges = async () => {
-    setIsLoading(true);
-    console.log("Saving availability:", { availability, overrides, timezone: settingsTimezone });
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    toast({
-      title: 'Availability Updated!',
-      description: 'Your schedule has been saved successfully.',
-    });
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      await updateInstructorProfile(user.uid, {
+        weeklyAvailability: availability,
+        dateOverrides: overrides,
+        timezone: settingsTimezone,
+      });
+      toast({
+        title: 'Availability Updated!',
+        description: 'Your schedule has been saved successfully.',
+      });
+    } catch (error) {
+      console.error("Failed to save availability", error);
+      toast({
+        title: 'Save Failed',
+        description: 'Could not save your schedule. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
   
   const modifiedDays = useMemo(() => Object.keys(overrides).map(d => parse(d, 'yyyy-MM-dd', new Date())), [overrides]);
@@ -215,7 +226,7 @@ export default function AvailabilityPage() {
 
   const timeRangesForSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
-    if (overrideForSelectedDate) {
+    if (overrideForSelectedDate?.timeRanges) {
         return overrideForSelectedDate.timeRanges;
     }
     return weeklyAvailabilityForSelectedDate;
@@ -236,24 +247,20 @@ export default function AvailabilityPage() {
   const isSlotAvailable = (slotDateTime: Date) => {
     const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: displayTimezone });
     const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
-    
-    // We must check the time in the timezone the schedule was SET in.
     const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: settingsTimezone });
     
     const override = overrides[dateKey];
 
-    const checkRanges = (ranges: TimeRange[]) => {
-      return ranges.some(range => {
-        return timeToCheck >= range.from && timeToCheck < range.to;
-      });
+    const checkRanges = (ranges: {from: string; to: string}[]) => {
+      return ranges.some(range => timeToCheck >= range.from && timeToCheck < range.to);
     };
 
     if (override) {
       if (override.isUnavailable) return false;
-      if (override.timeRanges.length > 0) return checkRanges(override.timeRanges);
+      if (override.timeRanges && override.timeRanges.length > 0) return checkRanges(override.timeRanges);
     }
 
-    const weeklyDayAvailability = availability[dayOfWeek];
+    const weeklyDayAvailability = availability[dayOfWeek as keyof WeeklyAvailability];
     if (weeklyDayAvailability) {
       return checkRanges(weeklyDayAvailability);
     }
@@ -261,14 +268,18 @@ export default function AvailabilityPage() {
     return false;
   };
   
-  if (!isClient) {
-    return <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-bold font-headline">My Availability</h1>
-        <p className="text-muted-foreground mt-1">Set your weekly recurring hours and add specific date overrides.</p>
+  if (!isClient || isLoading) {
+    return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+  
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to manage your availability.</p>
+        <Button asChild className="mt-4"><Link href="/instructor/login">Go to Login</Link></Button>
       </div>
-      <Card><CardHeader><CardTitle>Loading Calendar...</CardTitle></CardHeader><CardContent><p>Please wait.</p></CardContent></Card>
-    </div>;
+    );
   }
 
   return (
@@ -395,8 +406,8 @@ export default function AvailabilityPage() {
                         <h3 className="font-semibold">{day}</h3>
                     </div>
                     <div className="flex-grow space-y-3">
-                      {(availability[day] || []).length > 0 ? (
-                          (availability[day] || []).map((range, index) => (
+                      {(availability[day as keyof WeeklyAvailability] || []).length > 0 ? (
+                          (availability[day as keyof WeeklyAvailability] || []).map((range, index) => (
                               <div key={index} className="flex items-center gap-2">
                                   <Select value={range.from} onValueChange={(value) => handleWeeklyTimeChange(day, index, 'from', value)}>
                                       <SelectTrigger><SelectValue/></SelectTrigger>
@@ -502,8 +513,8 @@ export default function AvailabilityPage() {
           </div>
         </CardContent>
          <CardFooter className="pt-6 flex justify-end">
-            <Button onClick={handleSaveChanges} disabled={isLoading} size="lg">
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button onClick={handleSaveChanges} disabled={isSaving} size="lg">
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save All Changes
             </Button>
         </CardFooter>
@@ -511,5 +522,3 @@ export default function AvailabilityPage() {
     </div>
   );
 }
-
-    
