@@ -1,0 +1,21 @@
+{
+  "name": "Ten-Ten Tutor",
+  "short_name": "Ten-Ten",
+  "description": "Making online academic and test prep classes more accessible to Burmese teens and working adults around the world.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6D28D9",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
