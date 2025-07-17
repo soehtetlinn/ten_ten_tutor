@@ -122,6 +122,46 @@ export default function EnrolledCoursePage() {
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
 
+  const availableDays = useMemo(() => {
+    if (!course?.instructor) return [];
+    const days = new Set<string>();
+
+    // Add days from weekly availability
+    for (const day in course.instructor.weeklyAvailability) {
+        const dayIndex = daysOfWeek.indexOf(day);
+        if (dayIndex !== -1) {
+            // Add a few upcoming weeks for this day
+            for (let i=0; i<4; i++) {
+                let d = startOfWeek(addDays(today, i * 7));
+                d = addDays(d, dayIndex);
+                if (d >= today) {
+                    days.add(format(d, 'yyyy-MM-dd'));
+                }
+            }
+        }
+    }
+    
+    // Process overrides
+    if (course.instructor.dateOverrides) {
+        for (const dateKey in course.instructor.dateOverrides) {
+            if (course.instructor.dateOverrides[dateKey].isUnavailable) {
+                days.delete(dateKey); // Remove if marked unavailable
+            } else {
+                days.add(dateKey); // Add if has specific availability
+            }
+        }
+    }
+    return Array.from(days).map(d => parseISO(d));
+  }, [course, today]);
+  
+  const displayTimeSlots = useMemo(() => {
+    if (!isClient) return [];
+    const baseDate = startOfHour(new Date()); 
+    const start = toZonedTime(baseDate, displayTimezone);
+    start.setHours(0, 0, 0, 0);
+    return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
+  }, [displayTimezone, isClient]);
+
   useEffect(() => {
     setIsClient(true);
     async function fetchCourse() {
@@ -147,38 +187,6 @@ export default function EnrolledCoursePage() {
 
   const { instructor } = course;
   const availableSlots = date ? calculateAvailableSlots(date, instructor) : [];
-  
-  const availableDays = useMemo(() => {
-    if (!instructor) return [];
-    const days = new Set<string>();
-
-    // Add days from weekly availability
-    for (const day in instructor.weeklyAvailability) {
-        const dayIndex = daysOfWeek.indexOf(day);
-        if (dayIndex !== -1) {
-            // Add a few upcoming weeks for this day
-            for (let i=0; i<4; i++) {
-                let d = startOfWeek(addDays(today, i * 7));
-                d = addDays(d, dayIndex);
-                if (d >= today) {
-                    days.add(format(d, 'yyyy-MM-dd'));
-                }
-            }
-        }
-    }
-    
-    // Process overrides
-    if (instructor.dateOverrides) {
-        for (const dateKey in instructor.dateOverrides) {
-            if (instructor.dateOverrides[dateKey].isUnavailable) {
-                days.delete(dateKey); // Remove if marked unavailable
-            } else {
-                days.add(dateKey); // Add if has specific availability
-            }
-        }
-    }
-    return Array.from(days).map(d => parseISO(d));
-  }, [instructor, today]);
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
@@ -208,14 +216,6 @@ export default function EnrolledCoursePage() {
   
   const weekStart = startOfWeek(currentDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-
-  const displayTimeSlots = useMemo(() => {
-    if (!isClient) return [];
-    const baseDate = startOfHour(new Date()); 
-    const start = toZonedTime(baseDate, displayTimezone);
-    start.setHours(0, 0, 0, 0);
-    return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
-  }, [displayTimezone, isClient]);
 
   const getBookedSessionForSlot = (slotDateTime: Date) => {
     const dateKey = format(slotDateTime, 'yyyy-MM-dd');
