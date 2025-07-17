@@ -44,34 +44,49 @@ export default function SettingsPage() {
     },
   });
 
+  const fetchProfile = async (user: User) => {
+    try {
+      const fetchedInstructor = await getInstructorById(user.uid);
+      if (fetchedInstructor) {
+        setInstructor(fetchedInstructor);
+        form.reset({
+          name: fetchedInstructor.name,
+          bio: fetchedInstructor.bio,
+          subjects: fetchedInstructor.subjects.join(", "),
+          qualifications: fetchedInstructor.qualifications.join(", "),
+        });
+      } else {
+        setInstructor(null);
+      }
+    } catch (error) {
+      console.error("Failed to fetch instructor", error);
+      toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
+    }
+  };
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const processUser = async (currentUser: User | null) => {
       setIsFetchingProfile(true);
       if (currentUser) {
         setUser(currentUser);
-        try {
-          const fetchedInstructor = await getInstructorById(currentUser.uid);
-          if (fetchedInstructor) {
-            setInstructor(fetchedInstructor);
-            form.reset({
-              name: fetchedInstructor.name,
-              bio: fetchedInstructor.bio,
-              subjects: fetchedInstructor.subjects.join(", "),
-              qualifications: fetchedInstructor.qualifications.join(", "),
-            });
-          } else {
-             setInstructor(null); // Explicitly set to null if not found
-          }
-        } catch (error) {
-          console.error("Failed to fetch instructor", error);
-          toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
-        }
+        await fetchProfile(currentUser);
       } else {
         setUser(null);
         setInstructor(null);
       }
       setIsFetchingProfile(false);
-    });
+    };
+
+    // First, check for an existing user synchronously
+    if (auth.currentUser) {
+      processUser(auth.currentUser);
+    } else {
+       setIsFetchingProfile(true); // Explicitly set loading to true while listener runs
+    }
+
+    // Then, set up the listener for auth state changes
+    const unsubscribe = onAuthStateChanged(auth, processUser);
+    
     return () => unsubscribe();
   }, [form, toast]);
 
