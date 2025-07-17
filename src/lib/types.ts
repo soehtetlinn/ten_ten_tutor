@@ -34,8 +34,8 @@ export type Course = {
   id: string;
   title: string;
   subtitle: string;
-  instructorId: string; // Changed from Instructor object to just the ID
-  instructor: Instructor; // This will be populated after fetching
+  instructorId: string; 
+  instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
   imageUrl: string;
   priceUSD: number;
   priceMMK: number;

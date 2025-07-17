@@ -5,35 +5,36 @@ import type { Course, CourseDocument, Instructor } from './types';
 import { getInstructorById } from './instructorService';
 
 // Helper to convert Firestore doc to Course type
-async function docToCourse(doc: any): Promise<Course | null> {
+async function docToCourse(doc: any): Promise<Course> {
   const data = doc.data() as CourseDocument;
   
-  if (!data.instructor || !data.instructor.id) {
-    console.warn(`Course with ID ${doc.id} is missing an instructor reference. Skipping.`);
-    return null;
-  }
-
-  const instructor = await getInstructorById(data.instructor.id) as Instructor;
-
-  if (!instructor) {
-    console.warn(`Instructor with ID ${data.instructor.id} not found for course ${doc.id}. Skipping.`);
-    return null;
-  }
-  
+  // The full instructor object is now considered optional and can be populated when needed.
+  // For card displays, the data within the course document is sufficient.
   return {
     id: doc.id,
     ...data,
-    instructor: instructor,
+    instructor: {
+      id: data.instructor.id,
+      name: data.instructor.name,
+      avatarUrl: data.instructor.avatarUrl,
+      // Add default values for properties not stored in the course document
+      bio: '',
+      rating: 0,
+      reviews: 0,
+      subjects: [],
+      qualifications: [],
+    },
     instructorId: data.instructor.id,
   };
 }
+
 
 // This is an async function to mimic a real API call.
 export async function getAllCourses(): Promise<Course[]> {
   const coursesCol = collection(db, 'courses');
   const courseSnapshot = await getDocs(coursesCol);
   const coursePromises = courseSnapshot.docs.map(docToCourse);
-  const courseList = (await Promise.all(coursePromises)).filter(Boolean) as Course[];
+  const courseList = await Promise.all(coursePromises);
   return courseList;
 }
 
@@ -42,17 +43,24 @@ export async function getCourseById(id: string): Promise<Course | null> {
   const courseSnap = await getDoc(courseDocRef);
 
   if (courseSnap.exists()) {
-    return await docToCourse(courseSnap);
+    const courseData = await docToCourse(courseSnap);
+    // For the detail page, we want the full instructor profile.
+    const fullInstructor = await getInstructorById(courseData.instructorId);
+    if(fullInstructor) {
+        courseData.instructor = fullInstructor;
+    }
+    return courseData;
   } else {
     return null;
   }
 }
 
 export async function getCoursesByInstructor(instructorId: string): Promise<Course[]> {
+    if (!instructorId) return [];
     const q = query(collection(db, "courses"), where("instructor.id", "==", instructorId));
     const querySnapshot = await getDocs(q);
     const coursePromises = querySnapshot.docs.map(docToCourse);
-    const courseList = (await Promise.all(coursePromises)).filter(Boolean) as Course[];
+    const courseList = await Promise.all(coursePromises);
     return courseList;
 }
 
