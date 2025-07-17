@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCourseById } from '@/lib/courseService'; // Assuming you have a way to get student's enrolled course IDs
 import type { Course } from '@/lib/types';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 
 // In a real app, this data would come from the user's profile in the database.
 // For now, we'll pretend the student is enrolled in courses with these IDs.
