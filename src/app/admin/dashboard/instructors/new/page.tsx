@@ -8,18 +8,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { auth } from '@/lib/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { createInstructor } from '@/lib/instructorService';
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter the instructor's name."),
   email: z.string().email("Please enter a valid email address."),
-  password: z.string().min(8, "Password must be at least 8 characters long."),
+  bio: z.string().min(20, "Bio must be at least 20 characters."),
+  subjects: z.string().min(3, "Enter at least one subject."),
+  qualifications: z.string().min(5, "Enter at least one qualification."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -31,35 +32,37 @@ export default function NewInstructorPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", bio: "", subjects: "", qualifications: "" },
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
     
     try {
-      // In a real app, you'd likely use a separate, more privileged Admin SDK
-      // to create users without needing a password, or a different auth method.
-      // For this demo, we'll create the user with a temporary password.
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
+      // In a real app, you might use a server-side function to create the auth user
+      // without exposing a password flow. Here, we're just creating the profile.
+      // We will use the email as a temporary UID for now, but this should be 
+      // replaced with a real UID from Firebase Auth.
+      const tempId = data.email.replace(/[@.]/g, '-');
       
-      await createInstructor(user.uid, { name: data.name, email: data.email });
+      const profileData = {
+          ...data,
+          subjects: data.subjects.split(",").map(s => s.trim()),
+          qualifications: data.qualifications.split(",").map(q => q.trim()),
+      };
+      
+      await createInstructor(tempId, profileData);
 
       toast({
-        title: "Instructor Created!",
-        description: `An account for ${data.name} has been created. They can now log in and complete their profile.`,
+        title: "Instructor Profile Created!",
+        description: `A profile for ${data.name} has been created. They will need to sign up with the email ${data.email} to claim this profile.`,
       });
       router.push('/admin/dashboard/instructors');
 
     } catch (error: any) {
-        let errorMessage = "An unexpected error occurred.";
-        if (error.code === 'auth/email-already-in-use') {
-            errorMessage = "This email is already in use by another account.";
-        }
         toast({
             title: "Creation Failed",
-            description: errorMessage,
+            description: "An unexpected error occurred.",
             variant: "destructive",
         });
     } finally {
@@ -72,8 +75,8 @@ export default function NewInstructorPage() {
       <h1 className="text-3xl font-bold font-headline mb-6">Add New Instructor</h1>
       <Card>
         <CardHeader>
-          <CardTitle>Instructor Details</CardTitle>
-          <CardDescription>Create a new instructor account. They will be able to log in with the email and password you set here and complete their profile.</CardDescription>
+          <CardTitle>Instructor Profile</CardTitle>
+          <CardDescription>Create a new instructor profile. The instructor will need to sign up with the same email to claim this profile and access their dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -102,11 +105,35 @@ export default function NewInstructorPage() {
               />
                <FormField
                 control={form.control}
-                name="password"
+                name="bio"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Temporary Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormLabel>Bio</FormLabel>
+                    <FormControl><Textarea placeholder="A brief bio about the instructor..." {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="subjects"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Subjects Taught</FormLabel>
+                    <FormControl><Input placeholder="SAT Math, IGCSE Physics" {...field} /></FormControl>
+                    <FormDescription>Separate subjects with a comma.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="qualifications"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Qualifications</FormLabel>
+                    <FormControl><Input placeholder="PhD in Physics, 10+ years tutoring" {...field} /></FormControl>
+                     <FormDescription>Separate qualifications with a comma.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -114,7 +141,7 @@ export default function NewInstructorPage() {
               <div className="flex justify-end">
                 <Button type="submit" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Instructor Account
+                    Create Instructor Profile
                 </Button>
               </div>
             </form>

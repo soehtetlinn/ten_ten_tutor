@@ -12,6 +12,10 @@ export async function getAllInstructors(): Promise<Instructor[]> {
 }
 
 export async function getInstructorById(id: string): Promise<Instructor | null> {
+  if (!id) {
+    console.error("getInstructorById was called with a null or undefined id.");
+    return null;
+  }
   const instructorDocRef = doc(db, 'instructors', id);
   const instructorSnap = await getDoc(instructorDocRef);
 
@@ -27,16 +31,24 @@ export async function updateInstructorProfile(id: string, data: Partial<Instruct
     await updateDoc(instructorDocRef, data);
 }
 
-export async function createInstructor(uid: string, data: { name: string, email: string }) {
+type InstructorProfileData = {
+    name: string;
+    email: string;
+    bio: string;
+    subjects: string[];
+    qualifications: string[];
+}
+
+export async function createInstructor(uid: string, data: InstructorProfileData) {
     const instructorDocRef = doc(db, 'instructors', uid);
-    const newInstructor: Omit<Instructor, 'id'> = {
+    const newInstructor: Omit<Instructor, 'id' | 'email'> = {
         name: data.name,
         avatarUrl: 'https://placehold.co/100x100.png',
-        bio: `I'm excited to start teaching! More details about my experience and teaching style will be added soon.`,
+        bio: data.bio,
         rating: 0,
         reviews: 0,
-        subjects: [],
-        qualifications: [],
+        subjects: data.subjects,
+        qualifications: data.qualifications,
         availability: {},
     };
     await setDoc(instructorDocRef, newInstructor);
