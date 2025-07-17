@@ -13,8 +13,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createInstructor } from '@/lib/instructorService';
 
 const formSchema = z.object({
+  name: z.string().min(2, "Please enter your name."),
   email: z.string().email("Please enter a valid email address."),
   password: z.string().min(8, "Password must be at least 8 characters long."),
   confirmPassword: z.string(),
@@ -33,6 +37,7 @@ export default function InstructorSignUpPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -41,21 +46,39 @@ export default function InstructorSignUpPage() {
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
-    // Simulate API call for account creation
-    await new Promise(resolve => setTimeout(resolve, 1500));
     
-    console.log("Creating instructor account:", data.email);
-    
-    setIsLoading(false);
-    
-    toast({
-      title: "Account Created!",
-      description: "Let's get your application started.",
-    });
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+      
+      // Create a corresponding document in Firestore
+      await createInstructor(user.uid, { name: data.name, email: data.email });
 
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('userType', 'instructor');
-    router.push('/instructor/dashboard');
+      toast({
+        title: "Account Created!",
+        description: "Welcome! Let's get your profile set up.",
+      });
+
+      // Sign in locally and redirect
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('userType', 'instructor');
+      router.push('/instructor/dashboard/profile');
+      router.refresh();
+
+    } catch (error: any) {
+        console.error("Error signing up:", error);
+        let errorMessage = "An unexpected error occurred during sign up.";
+        if (error.code === 'auth/email-already-in-use') {
+            errorMessage = "This email is already in use. Please use a different email or log in.";
+        }
+        toast({
+            title: "Sign Up Failed",
+            description: errorMessage,
+            variant: "destructive",
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -68,6 +91,17 @@ export default function InstructorSignUpPage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+               <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Full Name</FormLabel>
+                    <FormControl><Input placeholder="Your full name" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="email"
