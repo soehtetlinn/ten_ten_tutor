@@ -21,6 +21,7 @@ type SessionBooking = {
     [sessionId: number]: {
         date: Date;
         time: string;
+        status: 'pending' | 'confirmed';
     }
 }
 
@@ -112,7 +113,7 @@ export default function EnrolledCoursePage() {
 
   // State for session bookings
   const [bookedSessions, setBookedSessions] = useState<SessionBooking>({
-      0: { date: new Date(), time: "14:00" } // Pre-book the first session for demo
+      // 0: { date: new Date(), time: "14:00", status: 'confirmed' } // Pre-book the first session for demo
   });
   
   // State for weekly calendar view
@@ -121,6 +122,21 @@ export default function EnrolledCoursePage() {
 
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+    async function fetchCourse() {
+        if (id) {
+            const fetchedCourse = await getCourseById(id);
+            if (fetchedCourse) {
+                setCourse(fetchedCourse);
+            } else {
+                notFound();
+            }
+        }
+    }
+    fetchCourse();
+  }, [id]);
 
   const availableDays = useMemo(() => {
     if (!course?.instructor) return [];
@@ -162,31 +178,7 @@ export default function EnrolledCoursePage() {
     return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [displayTimezone, isClient]);
 
-  useEffect(() => {
-    setIsClient(true);
-    async function fetchCourse() {
-        if (id) {
-            const fetchedCourse = await getCourseById(id);
-            if (fetchedCourse) {
-                setCourse(fetchedCourse);
-            } else {
-                notFound();
-            }
-        }
-    }
-    fetchCourse();
-  }, [id]);
-
-  if (!course) {
-    return (
-        <div className="flex justify-center items-center h-screen">
-            <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-    );
-  }
-
-  const { instructor } = course;
-  const availableSlots = date ? calculateAvailableSlots(date, instructor) : [];
+  const availableSlots = date && course?.instructor ? calculateAvailableSlots(date, course.instructor) : [];
   
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
@@ -197,21 +189,28 @@ export default function EnrolledCoursePage() {
       if (date && selectedTime) {
           setBookedSessions(prev => ({
               ...prev,
-              [sessionId]: { date, time: selectedTime }
+              [sessionId]: { date, time: selectedTime, status: 'pending' } // Create a pending request
           }));
-          toast({ title: "Session Booked!", description: `Session ${sessionId + 1} has been scheduled.`});
+          toast({ 
+              title: "Request Sent!", 
+              description: `Your request for Session ${sessionId + 1} has been sent to the instructor for approval.`
+          });
           setOpenDialog(null); // Close the dialog
           setDate(new Date()); // Reset calendar for next booking
           setSelectedTime(null);
       }
   }
 
-  const handleReschedule = (sessionId: number) => {
+  const handleCancelRequest = (sessionId: number) => {
       setBookedSessions(prev => {
           const newBookings = {...prev};
           delete newBookings[sessionId];
           return newBookings;
       });
+      toast({
+          title: "Booking Request Cancelled",
+          description: "Your request has been successfully cancelled."
+      })
   }
   
   const weekStart = startOfWeek(currentDate);
@@ -226,7 +225,7 @@ export default function EnrolledCoursePage() {
         if (format(booking.date, 'yyyy-MM-dd') === dateKey && booking.time === timeKey) {
             return {
                 ...booking,
-                sessionTitle: course.sessionPlan[parseInt(sessionId, 10)].title
+                sessionTitle: course!.sessionPlan[parseInt(sessionId, 10)].title
             }
         }
     }
@@ -234,10 +233,21 @@ export default function EnrolledCoursePage() {
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: instructor.timezone || 'Asia/Yangon'});
-    const available = calculateAvailableSlots(slotDateTime, instructor);
+    if (!course?.instructor) return false;
+    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: course.instructor.timezone || 'Asia/Yangon'});
+    const available = calculateAvailableSlots(slotDateTime, course.instructor);
     return available.includes(timeToCheck);
   };
+  
+  if (!isClient || !course) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
+  const { instructor } = course;
   
   if (!isClient) return null;
 
@@ -278,13 +288,23 @@ export default function EnrolledCoursePage() {
                                <div className="w-full sm:w-auto flex-shrink-0">
                                 {booking ? (
                                     <div className="space-y-2 text-center sm:text-right">
-                                        <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
-                                            <CheckCircle size={16}/>
-                                            <span>Booked for {format(booking.date, 'MMM d')}, {booking.time}</span>
-                                        </div>
+                                        {booking.status === 'confirmed' ? (
+                                            <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
+                                                <CheckCircle size={16}/>
+                                                <span>Booked: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center justify-center sm:justify-end gap-2 text-amber-500 font-semibold text-sm p-2 rounded-md bg-amber-500/10">
+                                                <Clock size={16}/>
+                                                <span>Pending: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                            </div>
+                                        )}
                                         <div className="flex gap-2">
-                                            <Button size="sm" variant="outline" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
-                                            <Button size="sm" variant="secondary" onClick={() => handleReschedule(index)} className="w-full">Reschedule</Button>
+                                            {booking.status === 'confirmed' ? (
+                                                <Button size="sm" variant="outline" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
+                                            ) : (
+                                                <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel Request</Button>
+                                            )}
                                         </div>
                                     </div>
                                 ) : (
@@ -329,7 +349,7 @@ export default function EnrolledCoursePage() {
                                                 )}
                                             </div>
                                             <Button onClick={() => handleBookSession(index)} disabled={!date || !selectedTime} className="w-full mt-4">
-                                                Confirm Booking
+                                                Request Booking
                                             </Button>
                                         </DialogContent>
                                     </Dialog>
@@ -394,7 +414,7 @@ export default function EnrolledCoursePage() {
                                     if (bookedSession) {
                                         return (
                                             <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
-                                                <div className={`${timeSlotClasses} p-1 text-xs bg-primary/20 text-primary-foreground`}>
+                                                <div className={`${timeSlotClasses} p-1 text-xs ${bookedSession.status === 'confirmed' ? 'bg-primary/20' : 'bg-amber-500/20'} text-primary-foreground`}>
                                                     Booked
                                                 </div>
                                             </div>
@@ -415,7 +435,8 @@ export default function EnrolledCoursePage() {
                    </div>
                     <div className="flex items-center gap-4 text-xs">
                       <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-green-500/10 border"/> Available</div>
-                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-primary/20 border"/> Booked</div>
+                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-primary/20 border"/> Confirmed</div>
+                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-amber-500/20 border"/> Pending</div>
                   </div>
                 </CardContent>
              </Card>

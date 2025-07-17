@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
@@ -17,6 +17,8 @@ import { auth } from '@/lib/firebase';
 import { getInstructorById, updateInstructorProfile } from '@/lib/instructorService';
 import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides } from '@/lib/types';
 import Link from 'next/link';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -51,9 +53,9 @@ const timezones = [
 ];
 
 const mockAppointments = [
-    { id: 1, studentName: "Aye Chan", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
-    { id: 2, studentName: "Min Htet", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 3, studentName: "Kaung Myat", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
+    { id: 1, studentName: "Aye Chan", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "SAT Math", date: format(addDays(new Date(), 1), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
+    { id: 2, studentName: "Min Htet", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "IELTS Writing", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
+    { id: 3, studentName: "Kaung Myat", studentAvatar: "https://placehold.co/100x100.png", courseTitle: "Calculus I", date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'pending' },
 ];
 
 export default function AvailabilityPage() {
@@ -239,10 +241,11 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      // Assuming mock appointment times are in 'Asia/Yangon', convert to display timezone for comparison.
-      const apptDateTimeInSystemZone = toZonedTime(`${appt.date} ${appt.time}`, 'Asia/Yangon');
-      const apptDateTimeInDisplayZone = toZonedTime(apptDateTimeInSystemZone, displayTimezone);
-      return isEqual(apptDateTimeInDisplayZone, slotDateTime);
+      // Assuming mock appointment times are in the instructor's settings timezone.
+      // We convert this time to the display timezone for visual comparison.
+      const apptDateTimeInSettingsTz = toZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+      const apptDateTimeInDisplayTz = toZonedTime(apptDateTimeInSettingsTz, displayTimezone);
+      return isEqual(apptDateTimeInDisplayTz, slotDateTime);
     });
   }
 
@@ -272,6 +275,8 @@ export default function AvailabilityPage() {
     return false;
   };
   
+  const pendingAppointments = useMemo(() => mockAppointments.filter(a => a.status === 'pending'), []);
+
   if (!isClient || isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
@@ -295,92 +300,131 @@ export default function AvailabilityPage() {
           </div>
       </div>
 
-       <Card>
-          <CardHeader>
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                  <div>
-                      <CardTitle>My Calendar</CardTitle>
-                      <CardDescription>A view of your available hours and appointments.</CardDescription>
-                  </div>
-                   <div className="flex items-center gap-4">
-                      <div className="w-full sm:w-64">
-                          <Label>Display Timezone</Label>
-                           <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
-                              <SelectTrigger><SelectValue/></SelectTrigger>
-                              <SelectContent>
-                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
-                              </SelectContent>
-                          </Select>
-                      </div>
-                      <div className="flex items-center gap-2 self-end">
-                          <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
-                          <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
-                          <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
-                      </div>
-                   </div>
-              </div>
-          </CardHeader>
-          <CardContent>
-              <div className="overflow-x-auto">
-                  <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[800px] border-l border-t">
-                      <div className="sticky left-0 bg-background z-10">&nbsp;</div>
-                      {weekDays.map(day => (
-                          <div key={day.toString()} className="text-center font-semibold p-2 border-b border-r">
-                              <p className="text-sm text-muted-foreground">{format(day, 'EEE')}</p>
-                              <p className="text-xl">{format(day, 'd')}</p>
-                          </div>
-                      ))}
-
-                      {displayTimeSlots.map((slot, slotIndex) => {
-                          const isHour = slot.getMinutes() === 0;
-                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
-
-                          return (
-                            <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
-                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 sticky left-0 bg-background z-10 h-0 flex items-end justify-end">
-                                    {isHour && <span className="relative -top-2">{displayedTime}</span>}
-                                </div>
-                                {weekDays.map((day, dayIndex) => {
-                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
-                                    
-                                    const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
-                                    const available = isSlotAvailable(currentSlotDateTime) && appointmentsInSlot.length === 0;
-                                    
-                                    const cellClasses = `flex flex-col border-r border-b`;
-                                    const timeSlotClasses = `h-8 flex-grow`;
-                                    
-                                    if (appointmentsInSlot.length > 0) {
-                                        const appt = appointmentsInSlot[0];
-                                        const isPending = appt.status === 'pending';
-                                        return (
-                                            <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
-                                                <div className={`${timeSlotClasses} p-1 text-xs ${isPending ? 'bg-amber-500/20 text-amber-900' : 'bg-primary/20 text-primary-foreground'}`}>
-                                                  <p className="font-semibold">{appt.studentName}</p>
-                                                  <p>{appt.courseTitle}</p>
-                                                </div>
-                                            </div>
-                                        )
-                                    }
-                                    return (
-                                        <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
-                                            <div className={`${timeSlotClasses} ${available ? 'bg-green-500/10' : ''}`}>
-                                                &nbsp;
-                                            </div>
-                                        </div>
-                                    )
-                                })}
+       <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div>
+                        <CardTitle>My Calendar</CardTitle>
+                        <CardDescription>A view of your available hours and appointments.</CardDescription>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <div className="w-full sm:w-64">
+                            <Label>Display Timezone</Label>
+                             <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
+                                <SelectTrigger><SelectValue/></SelectTrigger>
+                                <SelectContent>
+                                  {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex items-center gap-2 self-end">
+                            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
+                            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
+                            <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
+                        </div>
+                     </div>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="overflow-x-auto">
+                    <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[800px] border-l border-t">
+                        <div className="sticky left-0 bg-card z-10">&nbsp;</div>
+                        {weekDays.map(day => (
+                            <div key={day.toString()} className="text-center font-semibold p-2 border-b border-r">
+                                <p className="text-sm text-muted-foreground">{format(day, 'EEE')}</p>
+                                <p className="text-xl">{format(day, 'd')}</p>
                             </div>
-                          )
-                      })}
-                  </div>
-              </div>
-               <div className="flex items-center gap-4 mt-4 text-sm">
-                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-green-500/10 border"/> Available</div>
-                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-primary/20 border"/> Confirmed</div>
-                  <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-amber-500/20 border"/> Pending</div>
-              </div>
-          </CardContent>
-      </Card>
+                        ))}
+
+                        {displayTimeSlots.map((slot, slotIndex) => {
+                            const isHour = slot.getMinutes() === 0;
+                            const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
+
+                            return (
+                              <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                                  <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 sticky left-0 bg-card z-10 h-0 flex items-end justify-end">
+                                      {isHour && <span className="relative -top-2">{displayedTime}</span>}
+                                  </div>
+                                  {weekDays.map((day, dayIndex) => {
+                                      const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
+                                      
+                                      const appointmentsInSlot = getAppointmentsForSlot(currentSlotDateTime);
+                                      const available = isSlotAvailable(currentSlotDateTime) && appointmentsInSlot.length === 0;
+                                      
+                                      const cellClasses = `flex flex-col border-r border-b`;
+                                      const timeSlotClasses = `h-8 flex-grow`;
+                                      
+                                      if (appointmentsInSlot.length > 0) {
+                                          const appt = appointmentsInSlot[0];
+                                          const isPending = appt.status === 'pending';
+                                          return (
+                                              <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                                  <div className={`${timeSlotClasses} p-1 text-xs ${isPending ? 'bg-amber-500/20 text-amber-900 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-primary/20 text-primary-foreground'}`}>
+                                                    <p className="font-semibold">{appt.studentName}</p>
+                                                    <p>{appt.courseTitle}</p>
+                                                  </div>
+                                              </div>
+                                          )
+                                      }
+                                      return (
+                                          <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                              <div className={`${timeSlotClasses} ${available ? 'bg-green-500/10' : ''}`}>
+                                                  &nbsp;
+                                              </div>
+                                          </div>
+                                      )
+                                  })}
+                              </div>
+                            )
+                        })}
+                    </div>
+                </div>
+                 <div className="flex items-center gap-4 mt-4 text-sm">
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-green-500/10 border"/> Available</div>
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-primary/20 border"/> Confirmed</div>
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-amber-500/20 border"/> Pending</div>
+                </div>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-1 space-y-6">
+          <Card>
+              <CardHeader>
+                  <CardTitle>Pending Appointments</CardTitle>
+                  <CardDescription>New requests to approve.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  {pendingAppointments.length > 0 ? (
+                      <div className="space-y-4">
+                          {pendingAppointments.map(appt => (
+                              <div key={appt.id} className="flex flex-col gap-3 p-3 rounded-lg bg-secondary/50">
+                                  <div className="flex items-center gap-3">
+                                      <Avatar className="h-10 w-10">
+                                          <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
+                                          <AvatarFallback>{appt.studentName.charAt(0)}</AvatarFallback>
+                                      </Avatar>
+                                      <div className="flex-1">
+                                          <p className="font-semibold">{appt.studentName}</p>
+                                          <p className="text-sm text-muted-foreground">{appt.courseTitle}</p>
+                                      </div>
+                                  </div>
+                                  <p className="text-sm text-center font-medium py-1">{format(new Date(appt.date), 'eeee, MMM d')} at {appt.time}</p>
+                                  <div className="flex gap-2">
+                                      <Button size="sm" variant="outline" className="w-full"><Check size={16} className="text-green-500 mr-2"/> Approve</Button>
+                                      <Button size="sm" variant="destructive" className="w-full"><X size={16} className="mr-2"/> Decline</Button>
+                                  </div>
+                              </div>
+                          ))}
+                      </div>
+                  ) : (
+                      <p className="text-sm text-muted-foreground text-center py-4">No pending requests.</p>
+                  )}
+              </CardContent>
+          </Card>
+        </div>
+      </div>
       
       <Card>
         <CardHeader>
@@ -462,7 +506,7 @@ export default function AvailabilityPage() {
                         <div>
                             <h3 className="font-semibold text-lg mb-4">Editing for {format(selectedDate, 'PPP')}</h3>
                             
-                            <div className="flex items-center space-x-2 mb-4 p-3 bg-secondary rounded-md">
+                            <div className="flex items-center space-x-2 mb-4 p-3 bg-secondary/50 rounded-md">
                                 <Label htmlFor={`unavailable-toggle-${currentOverrideKey}`}>I'm unavailable all day</Label>
                                 <Switch 
                                     id={`unavailable-toggle-${currentOverrideKey}`} 
