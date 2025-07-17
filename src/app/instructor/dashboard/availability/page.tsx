@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getInstructorById, updateInstructorProfile } from '@/lib/instructorService';
-import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides, Appointment as AppointmentType } from '@/lib/types';
+import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides } from '@/lib/types';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -52,10 +52,23 @@ const timezones = [
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
+// This is the Appointment type from the student's booking page
+type Appointment = {
+    id: number;
+    courseId: string;
+    courseTitle: string;
+    studentName: string;
+    studentAvatar: string;
+    date: string;
+    time: string;
+    status: 'pending' | 'confirmed' | 'declined';
+}
+
+
 export default function AvailabilityPage() {
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
-  const [appointments, setAppointments] = useState<AppointmentType[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [availability, setAvailability] = useState<WeeklyAvailability>({});
   const [overrides, setOverrides] = useState<DateOverrides>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -77,11 +90,12 @@ export default function AvailabilityPage() {
         } else {
             setAppointments([]); // Default to empty array
         }
+        setIsClient(true);
     }
   }, []);
 
   useEffect(() => {
-    setIsClient(true);
+    // setIsClient(true); // Moved to the above useEffect
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setIsLoading(true);
       if (currentUser) {
@@ -270,17 +284,25 @@ export default function AvailabilityPage() {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
+    // This function compares UTC times to avoid timezone issues.
+    // The student booking creates a UTC-equivalent time string. We parse it as such.
     return appointments.filter(appt => {
-      const apptDateTimeUTC = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
-      const apptDateTimeInDisplayTz = toZonedTime(apptDateTimeUTC, displayTimezone);
-      return isEqual(apptDateTimeInDisplayTz, slotDateTime);
+      // Create a Date object from 'YYYY-MM-DD HH:mm' string, assuming it's in the settings timezone
+      const apptDateTimeInSettingsTz = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+      
+      // Convert the calendar slot (which is in display TZ) to a plain Date object (UTC milliseconds)
+      const slotDateTimeInUtc = fromZonedTime(slotDateTime, displayTimezone);
+
+      return isEqual(apptDateTimeInSettingsTz, slotDateTimeInUtc);
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
     if (!instructor) return false;
+    
     // Convert the slot from the display timezone to the settings timezone to check against availability rules
     const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
+
     const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
     const dayOfWeek = daysOfWeek[getDay(slotInSettingsTz)];
     const timeToCheck = format(slotInSettingsTz, 'HH:mm');
@@ -485,7 +507,7 @@ export default function AvailabilityPage() {
                                    <div className="grid grid-cols-3 gap-2">
                                       <Button size="sm" variant="outline" className="w-full" onClick={() => handleAppointmentAction(appt.id, 'confirmed')}><Check size={16} className="text-green-500"/></Button>
                                       <Button size="sm" variant="outline" className="w-full"><Pencil size={16} /></Button>
-                                      <Button size="sm" variant="destructive" className="w-full" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} /></Button>
+                                      <Button size="sm" variant="outline" className="w-full" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} className="text-destructive"/></Button>
                                   </div>
                               </div>
                           ))}
