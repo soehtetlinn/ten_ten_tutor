@@ -121,7 +121,7 @@ export default function InstructorSignUpPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" /></FormControl>
+                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -132,7 +132,7 @@ export default function InstructorSignUpPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Re-type Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" /></FormControl>
+                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
