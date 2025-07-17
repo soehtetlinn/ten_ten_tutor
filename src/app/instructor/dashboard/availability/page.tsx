@@ -9,7 +9,7 @@ import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRi
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour } from 'date-fns';
-import { format as formatTz, toZonedTime } from 'date-fns-tz';
+import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { onAuthStateChanged, type User } from 'firebase/auth';
@@ -239,18 +239,22 @@ export default function AvailabilityPage() {
 
   const getAppointmentsForSlot = (slotDateTime: Date) => {
     return mockAppointments.filter(appt => {
-      const apptDateTimeInDisplayZone = toZonedTime(`${appt.date} ${appt.time}`, displayTimezone);
+      // Assuming mock appointment times are in 'Asia/Yangon', convert to display timezone for comparison.
+      const apptDateTimeInSystemZone = toZonedTime(`${appt.date} ${appt.time}`, 'Asia/Yangon');
+      const apptDateTimeInDisplayZone = toZonedTime(apptDateTimeInSystemZone, displayTimezone);
       return isEqual(apptDateTimeInDisplayZone, slotDateTime);
     });
   }
 
   const isSlotAvailable = (slotDateTime: Date) => {
-    const dateKey = formatTz(slotDateTime, 'yyyy-MM-dd', { timeZone: displayTimezone });
-    const dayOfWeek = daysOfWeek[getDay(slotDateTime)];
-    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: settingsTimezone });
-    
-    const override = overrides[dateKey];
+    // Convert the slot from the display timezone to the settings timezone to check against availability rules
+    const slotInSettingsTz = toZonedTime(slotDateTime, settingsTimezone);
+    const dateKey = format(slotInSettingsTz, 'yyyy-MM-dd');
+    const dayOfWeek = daysOfWeek[getDay(slotInSettingsTz)];
+    const timeToCheck = format(slotInSettingsTz, 'HH:mm');
 
+    const override = overrides[dateKey];
+    
     const checkRanges = (ranges: {from: string; to: string}[]) => {
       return ranges.some(range => timeToCheck >= range.from && timeToCheck < range.to);
     };
