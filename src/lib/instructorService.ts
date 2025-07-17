@@ -31,8 +31,8 @@ export async function updateInstructorProfile(id: string, data: Partial<Instruct
     await updateDoc(instructorDocRef, data);
 }
 
-// This type is now more specific for profile creation
-type InstructorProfileData = {
+// This type is now specific for profile creation from the admin dashboard.
+export type InstructorProfileData = {
     name: string;
     email: string;
     bio: string;
@@ -43,17 +43,18 @@ type InstructorProfileData = {
 export async function createInstructor(uid: string, data: InstructorProfileData) {
     const instructorDocRef = doc(db, 'instructors', uid);
     
-    // Create a default instructor profile, using data if provided, otherwise sensible defaults.
+    // Create a default instructor profile, using all data from the admin form
+    // and setting default values for fields not on the form.
     const newInstructorData = {
         name: data.name,
-        email: data.email, // Storing email for reference
+        email: data.email,
         bio: data.bio,
         subjects: data.subjects,
         qualifications: data.qualifications,
         avatarUrl: 'https://placehold.co/100x100.png',
         rating: 0,
         reviews: 0,
-        availability: {}, // Default empty availability
+        availability: {},
     };
 
     // Use setDoc with the provided uid to ensure the document ID matches the auth ID
