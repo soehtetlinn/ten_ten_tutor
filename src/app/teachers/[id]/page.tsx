@@ -1,7 +1,7 @@
 // src/app/teachers/[id]/page.tsx
 'use client';
 import { useState, useMemo, useEffect } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { getInstructorById } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
@@ -17,8 +17,9 @@ import { Star, Award, BookOpen, Clock, MessageSquare, CheckCircle } from 'lucide
 import { format, startOfDay, parseISO } from 'date-fns';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-export default function TeacherProfilePage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function TeacherProfilePage() {
+  const params = useParams();
+  const id = params.id as string;
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
