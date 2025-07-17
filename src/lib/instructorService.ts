@@ -31,25 +31,31 @@ export async function updateInstructorProfile(id: string, data: Partial<Instruct
     await updateDoc(instructorDocRef, data);
 }
 
+// This type is now more specific for profile creation
 type InstructorProfileData = {
     name: string;
     email: string;
-    bio: string;
-    subjects: string[];
-    qualifications: string[];
+    bio?: string;
+    subjects?: string[];
+    qualifications?: string[];
 }
 
 export async function createInstructor(uid: string, data: InstructorProfileData) {
     const instructorDocRef = doc(db, 'instructors', uid);
-    const newInstructor: Omit<Instructor, 'id' | 'email'> = {
+    
+    // Create a default instructor profile, using data if provided, otherwise sensible defaults.
+    const newInstructorData = {
         name: data.name,
+        email: data.email, // Storing email for reference
         avatarUrl: 'https://placehold.co/100x100.png',
-        bio: data.bio,
+        bio: data.bio || 'This instructor has not yet provided a biography.',
         rating: 0,
         reviews: 0,
-        subjects: data.subjects,
-        qualifications: data.qualifications,
-        availability: {},
+        subjects: data.subjects || [],
+        qualifications: data.qualifications || [],
+        availability: {}, // Default empty availability
     };
-    await setDoc(instructorDocRef, newInstructor);
+
+    // Use setDoc with the provided uid to ensure the document ID matches the auth ID
+    await setDoc(instructorDocRef, newInstructorData);
 }

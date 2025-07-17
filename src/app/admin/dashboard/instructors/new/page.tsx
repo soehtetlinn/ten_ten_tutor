@@ -39,14 +39,14 @@ export default function NewInstructorPage() {
     setIsLoading(true);
     
     try {
-      // In a real app, you might use a server-side function to create the auth user
-      // without exposing a password flow. Here, we're just creating the profile.
-      // We will use the email as a temporary UID for now, but this should be 
-      // replaced with a real UID from Firebase Auth.
-      const tempId = data.email.replace(/[@.]/g, '-');
+      // For admin creation, we can use a sanitized version of the email as the ID
+      // if we're not creating a real Firebase Auth user at this step.
+      const tempId = data.email.replace(/[^a-zA-Z0-9]/g, '_');
       
       const profileData = {
-          ...data,
+          name: data.name,
+          email: data.email,
+          bio: data.bio,
           subjects: data.subjects.split(",").map(s => s.trim()),
           qualifications: data.qualifications.split(",").map(q => q.trim()),
       };
@@ -60,9 +60,10 @@ export default function NewInstructorPage() {
       router.push('/admin/dashboard/instructors');
 
     } catch (error: any) {
+        console.error("Creation Error:", error);
         toast({
             title: "Creation Failed",
-            description: "An unexpected error occurred.",
+            description: "An unexpected error occurred. Please check the console.",
             variant: "destructive",
         });
     } finally {
