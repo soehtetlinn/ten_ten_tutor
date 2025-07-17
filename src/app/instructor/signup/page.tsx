@@ -54,18 +54,22 @@ export default function InstructorSignUpPage() {
       const user = userCredential.user;
       
       // Create a corresponding document in Firestore
-      await createInstructor(user.uid, { name: data.name, email: data.email });
+      await createInstructor(user.uid, { 
+        name: data.name, 
+        email: data.email,
+        // Provide empty defaults for fields not on this form
+        bio: "This instructor has not yet filled out their biography.",
+        subjects: [],
+        qualifications: []
+      });
 
       toast({
         title: "Account Created!",
-        description: "Welcome! Let's get your profile set up.",
+        description: "Your account has been created successfully. Please log in to continue.",
       });
 
-      // Sign in locally and redirect
-      localStorage.setItem('isLoggedIn', 'true');
-      localStorage.setItem('userType', 'instructor');
-      router.push('/instructor/dashboard/settings');
-      router.refresh();
+      // Redirect to login page to ensure auth state is synced
+      router.push('/instructor/login');
 
     } catch (error: any) {
         console.error("Error signing up:", error.code, error.message);
