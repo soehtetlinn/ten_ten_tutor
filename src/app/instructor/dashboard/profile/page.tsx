@@ -46,8 +46,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        setUser(currentUser); // Set user state immediately
         if (currentUser) {
-            setUser(currentUser);
             try {
                 const fetchedInstructor = await getInstructorById(currentUser.uid);
                 if (fetchedInstructor) {
@@ -62,13 +62,9 @@ export default function ProfilePage() {
             } catch (error) {
                 console.error("Failed to fetch instructor", error);
                 toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
-            } finally {
-                setIsFetchingProfile(false);
             }
-        } else {
-            setUser(null);
-            setIsFetchingProfile(false);
         }
+        setIsFetchingProfile(false); // Stop loading once auth state is determined
     });
     return () => unsubscribe();
   }, [form, toast]);
