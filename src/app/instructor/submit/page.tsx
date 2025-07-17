@@ -12,16 +12,13 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
-import { getInstructorById, getAllInstructors } from "@/lib/instructorService";
+import { getAllInstructors } from "@/lib/instructorService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
 import type { Instructor } from "@/lib/types";
-
-// For demonstration, we'll assume instructor '1' is logged in
-const LOGGED_IN_INSTRUCTOR_ID = '1';
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
