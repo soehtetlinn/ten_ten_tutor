@@ -76,7 +76,7 @@ export default function AvailabilityPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [settingsTimezone, setSettingsTimezone] = useState<string>('Asia/Yangon');
-  const [appointmentsTimezone, setAppointmentsTimezone] = useState<string>('Asia/Yangon');
+  const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [isClient, setIsClient] = useState(false);
   
@@ -107,7 +107,7 @@ export default function AvailabilityPage() {
           setOverrides(fetchedInstructor.dateOverrides || {});
           const instructorTimezone = fetchedInstructor.timezone || 'Asia/Yangon';
           setSettingsTimezone(instructorTimezone);
-          setAppointmentsTimezone(instructorTimezone);
+          setDisplayTimezone(instructorTimezone);
           setSelectedDate(new Date());
         }
       } else {
@@ -309,10 +309,19 @@ export default function AvailabilityPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold font-headline">My Availability</h1>
             <p className="text-muted-foreground mt-1">Manage your weekly hours, overrides, and appointment requests.</p>
+          </div>
+          <div className="w-full sm:w-64">
+            <Label>Display Timezone</Label>
+            <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
+                <SelectTrigger><SelectValue/></SelectTrigger>
+                <SelectContent>
+                    {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
           </div>
       </div>
 
@@ -330,7 +339,7 @@ export default function AvailabilityPage() {
                  <div className="flex items-center gap-4">
                     <div className="w-full sm:w-64">
                         <Label>Display Timezone</Label>
-                        <Select value={appointmentsTimezone} onValueChange={setAppointmentsTimezone}>
+                        <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
                             <SelectTrigger><SelectValue/></SelectTrigger>
                             <SelectContent>
                                 {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
@@ -358,7 +367,7 @@ export default function AvailabilityPage() {
 
                     {displayTimeSlots.map((slot, slotIndex) => {
                         const isHour = slot.getMinutes() === 0;
-                        const displayedTime = formatTz(slot, 'HH:mm', { timeZone: appointmentsTimezone });
+                        const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
 
                         return (
                         <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
@@ -366,7 +375,7 @@ export default function AvailabilityPage() {
                             {isHour && <span className="relative -top-2">{displayedTime}</span>}
                             </div>
                             {weekDays.map((day, dayIndex) => {
-                            const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), appointmentsTimezone);
+                            const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
                             
                             const appointmentInSlot = getAppointmentForSlot(currentSlotDateTime);
                             const available = isSlotAvailable(currentSlotDateTime) && !appointmentInSlot;
@@ -417,9 +426,9 @@ export default function AvailabilityPage() {
                         {upcomingAppointments.length > 0 ? (
                             <div className="space-y-4">
                                 {upcomingAppointments.map(appt => {
-                                    const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+                                    const naiveDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
                                     const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
-                                    const zonedApptTime = toZonedTime(apptDateTime, instructorTimezone);
+                                    const zonedApptTime = toZonedTime(naiveDateTime, instructorTimezone);
                                     return (
                                         <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                             <Avatar className="h-10 w-10 mt-1">
@@ -431,7 +440,7 @@ export default function AvailabilityPage() {
                                                 <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                                   {appt.courseTitle}
                                                 </Link>
-                                                <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'eeee, MMM d \'at\' p', { timeZone: appointmentsTimezone })}</p>
+                                                <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'eeee, MMM d \'at\' p', { timeZone: displayTimezone })}</p>
                                             </div>
                                              <Button size="icon" variant="ghost" className="h-8 w-8 mt-1"><Video size={16}/></Button>
                                         </div>
@@ -451,14 +460,6 @@ export default function AvailabilityPage() {
                             <CardTitle>Upcoming Schedule</CardTitle>
                             <CardDescription>Your confirmed classes.</CardDescription>
                         </div>
-                         <div className="w-full sm:w-48">
-                            <Select value={appointmentsTimezone} onValueChange={setAppointmentsTimezone}>
-                                <SelectTrigger className="h-8 text-xs"><SelectValue/></SelectTrigger>
-                                <SelectContent>
-                                    {timezones.map(tz => <SelectItem key={tz.value} value={tz.value} className="text-xs">{tz.label}</SelectItem>)}
-                                </SelectContent>
-                            </Select>
-                        </div>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -474,9 +475,9 @@ export default function AvailabilityPage() {
                         <h4 className="font-semibold text-center">{calendarDate ? format(calendarDate, 'eeee, MMM d') : 'Select a date'}</h4>
                         {appointmentsOnSelectedDate.length > 0 ? (
                            appointmentsOnSelectedDate.map(appt => {
-                                const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+                                const naiveDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
                                 const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
-                                const zonedApptTime = toZonedTime(apptDateTime, instructorTimezone);
+                                const zonedApptTime = toZonedTime(naiveDateTime, instructorTimezone);
                                 return (
                                 <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                     <Avatar className="h-10 w-10 mt-1">
@@ -488,7 +489,7 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'p', { timeZone: appointmentsTimezone })}</p>
+                                        <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'p', { timeZone: displayTimezone })}</p>
                                     </div>
                                 </div>
                             )})
@@ -506,7 +507,11 @@ export default function AvailabilityPage() {
               <CardContent>
                   {pendingAppointments.length > 0 ? (
                       <div className="space-y-4">
-                          {pendingAppointments.map(appt => (
+                          {pendingAppointments.map(appt => {
+                              const naiveDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+                              const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
+                              const zonedApptTime = toZonedTime(naiveDateTime, instructorTimezone);
+                              return(
                               <div key={appt.id} className="flex flex-col gap-3 p-3 rounded-lg bg-secondary/50">
                                   <div className="flex items-center gap-3">
                                       <Avatar className="h-10 w-10">
@@ -518,13 +523,14 @@ export default function AvailabilityPage() {
                                           <p className="text-sm text-muted-foreground">{appt.courseTitle}</p>
                                       </div>
                                   </div>
-                                  <p className="text-sm text-center font-medium py-1">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
+                                  <p className="text-sm text-center font-medium py-1">{formatTz(zonedApptTime, 'eeee, MMM d \'at\' p', { timeZone: displayTimezone })}</p>
                                    <div className="flex flex-wrap gap-2">
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'confirmed')}><Check size={16} className="text-green-500"/></Button>
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} className="text-destructive"/></Button>
                                   </div>
                               </div>
-                          ))}
+                              )
+                          })}
                       </div>
                   ) : (
                       <p className="text-sm text-muted-foreground text-center py-4">No pending requests.</p>
