@@ -13,16 +13,27 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { CheckCircle, BookOpen, Users, Star, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
   const id = params.id as string;
+  const [user, setUser] = useState<User | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isEnrolling, setIsEnrolling] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -50,12 +61,22 @@ export default function PublicCourseDetailPage() {
 
   const handleEnroll = () => {
     if (!course) return;
+    if (!user) {
+        toast({
+            title: "Please log in",
+            description: "You need to be logged in as a student to enroll in a course.",
+            variant: "destructive"
+        });
+        router.push('/student/login');
+        return;
+    }
+
     setIsEnrolling(true);
 
     try {
-      // In a real app, this would be an API call.
-      // For now, we simulate by storing enrollment in localStorage.
-      const enrolledCoursesJSON = localStorage.getItem('enrolledCourses');
+      // Use a user-specific key for storing enrolled courses
+      const storageKey = `enrolledCourses_${user.uid}`;
+      const enrolledCoursesJSON = localStorage.getItem(storageKey);
       let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
       
       // Check if already enrolled
@@ -65,7 +86,7 @@ export default function PublicCourseDetailPage() {
             progress: 0,
             status: 'in-progress'
         });
-        localStorage.setItem('enrolledCourses', JSON.stringify(enrolledCourses));
+        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
       }
 
       toast({

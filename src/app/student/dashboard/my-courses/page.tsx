@@ -2,12 +2,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import EnrolledCourseCard from '@/components/enrolled-course-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getCourseById } from '@/lib/courseService'; 
 import type { Course } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
 
 type EnrolledCourseData = {
   courseId: string;
@@ -16,14 +22,28 @@ type EnrolledCourseData = {
 };
 
 export default function MyCoursesPage() {
+  const [user, setUser] = useState<User | null>(null);
   const [enrolledCourses, setEnrolledCourses] = useState<{ course: Course; progress: number; status: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
   
   useEffect(() => {
-    async function fetchEnrolledCourses() {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        await fetchEnrolledCourses(currentUser.uid);
+      } else {
+        setUser(null);
+        setEnrolledCourses([]);
+        setIsLoading(false);
+      }
+    });
+
+    async function fetchEnrolledCourses(uid: string) {
         setIsLoading(true);
-        // Read enrolled course data from localStorage
-        const enrolledCoursesJSON = localStorage.getItem('enrolledCourses');
+        // Read enrolled course data from user-specific localStorage key
+        const storageKey = `enrolledCourses_${uid}`;
+        const enrolledCoursesJSON = localStorage.getItem(storageKey);
         const enrolledCourseData: EnrolledCourseData[] = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
 
         const courses = await Promise.all(
@@ -40,7 +60,8 @@ export default function MyCoursesPage() {
         setEnrolledCourses(courses.filter(c => c.course));
         setIsLoading(false);
     }
-    fetchEnrolledCourses();
+    
+    return () => unsubscribe();
   }, []);
 
   const inProgressCourses = enrolledCourses.filter(c => c.status === 'in-progress');
@@ -59,6 +80,26 @@ export default function MyCoursesPage() {
     </Card>
   );
 
+  if (isLoading) {
+    return (
+        <div className="flex justify-center items-center h-[calc(100vh-10rem)]">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your courses.</p>
+        <Button asChild className="mt-4">
+            <Link href="/student/login">Go to Login</Link>
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -74,11 +115,7 @@ export default function MyCoursesPage() {
           <TabsTrigger value="completed">Completed</TabsTrigger>
         </TabsList>
         <TabsContent value="in-progress">
-          {isLoading ? (
-             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                {[...Array(2)].map((_, i) => <CourseSkeleton key={i} />)}
-            </div>
-          ) : inProgressCourses.length > 0 ? (
+          {inProgressCourses.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {inProgressCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />
@@ -90,17 +127,16 @@ export default function MyCoursesPage() {
                     <CardTitle>No Courses In Progress</CardTitle>
                     <CardContent>
                         <p className="mt-2 text-muted-foreground">Enroll in a course to get started!</p>
+                         <Button asChild className="mt-4">
+                            <Link href="/courses">Browse Courses</Link>
+                        </Button>
                     </CardContent>
                 </CardHeader>
             </div>
           )}
         </TabsContent>
         <TabsContent value="completed">
-           {isLoading ? (
-             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                <CourseSkeleton />
-            </div>
-          ) : completedCourses.length > 0 ? (
+           {completedCourses.length > 0 ? (
              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {completedCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />
