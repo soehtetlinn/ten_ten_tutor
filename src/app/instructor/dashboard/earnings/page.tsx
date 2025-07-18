@@ -102,7 +102,7 @@ export default function EarningsPage() {
                 <TableHeader>
                 <TableRow>
                     <TableHead>Amount</TableHead>
-                    <TableHead>Initiated</TableHead>
+                    <TableHead className="hidden md:table-cell">Initiated</TableHead>
                     <TableHead>Completed</TableHead>
                     <TableHead className="text-right">Status</TableHead>
                 </TableRow>
@@ -111,7 +111,7 @@ export default function EarningsPage() {
                 {earningsData.history.map((payout) => (
                     <TableRow key={payout.id}>
                     <TableCell className="font-medium">${payout.amount.toFixed(2)}</TableCell>
-                    <TableCell>{formatShortUTCDate(payout.dateInitiated)}</TableCell>
+                    <TableCell className="hidden md:table-cell">{formatShortUTCDate(payout.dateInitiated)}</TableCell>
                     <TableCell>{formatShortUTCDate(payout.dateCompleted)}</TableCell>
                     <TableCell className="text-right">
                         <Badge variant={payout.status === 'Completed' ? 'default' : 'secondary'} className="bg-green-500/10 text-green-500 border-green-500/20">
