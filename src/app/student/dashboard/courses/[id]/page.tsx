@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil } from 'lucide-react';
-import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO } from 'date-fns';
+import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
@@ -64,52 +64,68 @@ const timezones = [
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function calculateAvailableSlots(date: Date, instructor: Instructor, studentTimezone: string): string[] {
-    if (!instructor) return [];
+function calculateAvailableSlots(
+  studentSelectedDate: Date,
+  instructor: Instructor,
+  studentTimezone: string
+): { time: string; date: Date }[] {
+  if (!instructor) return [];
 
-    const instructorTimezone = instructor.timezone || 'Asia/Yangon';
-    const dateKey = format(date, 'yyyy-MM-dd');
-    const dayOfWeek = daysOfWeek[getDay(date)];
+  const instructorTimezone = instructor.timezone || 'Asia/Yangon';
+  const allSlots: { time: string; date: Date }[] = [];
 
-    const override = instructor.dateOverrides?.[dateKey];
+  // Consider a 3-day window for the instructor to account for timezone differences
+  const dateWindow = [
+    sub(studentSelectedDate, { days: 1 }),
+    studentSelectedDate,
+    add(studentSelectedDate, { days: 1 }),
+  ];
+
+  for (const date of dateWindow) {
+    const instructorDateKey = format(toZonedTime(date, instructorTimezone), 'yyyy-MM-dd');
+    const dayOfWeek = daysOfWeek[getDay(toZonedTime(date, instructorTimezone))];
+
+    const override = instructor.dateOverrides?.[instructorDateKey];
     let effectiveRanges: TimeRange[] = [];
 
     if (override) {
-        if (override.isUnavailable) return [];
+        if (override.isUnavailable) continue;
         effectiveRanges = (override.timeRanges && override.timeRanges.length > 0)
             ? override.timeRanges
             : instructor.weeklyAvailability?.[dayOfWeek] || [];
     } else {
         effectiveRanges = instructor.weeklyAvailability?.[dayOfWeek] || [];
     }
-    
-    if (effectiveRanges.length === 0) return [];
 
-    const allSlots: string[] = [];
+    if (effectiveRanges.length === 0) continue;
+
     effectiveRanges.forEach(range => {
-        // 1. Create a date object in the *instructor's* timezone
-        const instructorStartTime = fromZonedTime(`${dateKey} ${range.from}`, instructorTimezone);
-        const instructorEndTime = fromZonedTime(`${dateKey} ${range.to}`, instructorTimezone);
-        
-        let currentTimeInInstructorTz = instructorStartTime;
+        try {
+            const instructorStartDateTime = fromZonedTime(`${instructorDateKey} ${range.from}`, instructorTimezone);
+            const instructorEndDateTime = fromZonedTime(`${instructorDateKey} ${range.to}`, instructorTimezone);
+            
+            let currentSlotTime = instructorStartDateTime;
 
-        while (currentTimeInInstructorTz < instructorEndTime) {
-            // 2. Convert each slot to the student's selected timezone
-            const studentTime = toZonedTime(currentTimeInInstructorTz, studentTimezone);
-            
-            // 3. Only add the slot if it's still on the same calendar day for the student
-            if (format(studentTime, 'yyyy-MM-dd') === format(toZonedTime(date, studentTimezone), 'yyyy-MM-dd')) {
-                 allSlots.push(format(studentTime, 'HH:mm'));
+            while (isBefore(currentSlotTime, instructorEndDateTime)) {
+                const studentTime = toZonedTime(currentSlotTime, studentTimezone);
+                if (format(studentTime, 'yyyy-MM-dd') === format(studentSelectedDate, 'yyyy-MM-dd')) {
+                    allSlots.push({
+                      time: format(studentTime, 'HH:mm'),
+                      date: studentTime
+                    });
+                }
+                currentSlotTime = addMinutes(currentSlotTime, 30);
             }
-            
-            currentTimeInInstructorTz = addMinutes(currentTimeInInstructorTz, 30);
+        } catch(e) {
+            console.error("Error parsing date/time for range:", range, e);
         }
     });
-    
-    // Sort and remove duplicates
-    return [...new Set(allSlots)].sort();
-}
+  }
 
+  // Sort and remove duplicates
+  const uniqueSlots = Array.from(new Map(allSlots.map(slot => [slot.time, slot])).values());
+  return uniqueSlots.sort((a,b) => a.date.getTime() - b.date.getTime());
+}
 
 export default function EnrolledCoursePage() {
   const params = useParams();
@@ -124,7 +140,8 @@ export default function EnrolledCoursePage() {
   // State for the calendar in the dialog
   const today = startOfDay(new Date());
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<{ time: string; date: Date } | null>(null);
+
 
   // State for session bookings
   const [bookedSessions, setBookedSessions] = useState<SessionBooking>({});
@@ -273,18 +290,11 @@ export default function EnrolledCoursePage() {
   };
 
   const handleBookSession = (sessionId: number) => {
-      if (date && selectedTime && course && user && student) {
-
-          // The selectedTime is in the student's displayTimezone.
-          // We must convert it back to the instructor's timezone to store it universally.
-          const studentDateTime = fromZonedTime(`${format(date, 'yyyy-MM-dd')} ${selectedTime}`, displayTimezone);
-          const instructorTimezone = course.instructor.timezone || 'Asia/Yangon';
-          const instructorDateTime = toZonedTime(studentDateTime, instructorTimezone);
+      if (selectedTime && course && user && student) {
           
-          const storedDate = format(instructorDateTime, 'yyyy-MM-dd');
-          const storedTime = format(instructorDateTime, 'HH:mm');
-
-          const newBooking = { date: date, time: selectedTime, status: 'pending' as const };
+          const studentDateTime = selectedTime.date;
+          
+          const newBooking = { date: studentDateTime, time: selectedTime.time, status: 'pending' as const };
           const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
           setBookedSessions(newBookedSessions);
           
@@ -292,6 +302,7 @@ export default function EnrolledCoursePage() {
           localStorage.setItem(storageKey, JSON.stringify(newBookedSessions));
 
           const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+          
           const newAppointment: Appointment = {
             id: Date.now(),
             courseId: course.id,
@@ -299,8 +310,8 @@ export default function EnrolledCoursePage() {
             studentId: user.uid,
             studentName: student.name, 
             studentAvatar: student.avatarUrl || 'https://placehold.co/100x100.png',
-            date: storedDate,
-            time: storedTime,
+            date: format(studentDateTime, 'yyyy-MM-dd'),
+            time: selectedTime.time,
             status: 'pending'
           };
           allAppointments.push(newAppointment);
@@ -321,13 +332,6 @@ export default function EnrolledCoursePage() {
       const bookingToCancel = bookedSessions[sessionId];
       if (!bookingToCancel) return;
 
-      // Convert local time back to instructor time to find the correct one to delete
-      const studentDateTime = fromZonedTime(`${format(bookingToCancel.date, 'yyyy-MM-dd')} ${bookingToCancel.time}`, displayTimezone);
-      const instructorTimezone = course!.instructor.timezone || 'Asia/Yangon';
-      const instructorDateTime = toZonedTime(studentDateTime, instructorTimezone);
-      const storedDate = format(instructorDateTime, 'yyyy-MM-dd');
-      const storedTime = format(instructorDateTime, 'HH:mm');
-
       const newBookings = {...bookedSessions};
       delete newBookings[sessionId];
       setBookedSessions(newBookings);
@@ -338,7 +342,7 @@ export default function EnrolledCoursePage() {
       // Remove from global appointments list
       let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
       allAppointments = allAppointments.filter(appt => 
-          !(appt.courseId === id && appt.date === storedDate && appt.time === storedTime && appt.studentId === user.uid)
+          !(appt.courseId === id && format(bookingToCancel.date, 'yyyy-MM-dd') === appt.date && bookingToCancel.time === appt.time && appt.studentId === user.uid)
       );
       localStorage.setItem('appointments', JSON.stringify(allAppointments));
 
@@ -371,7 +375,7 @@ export default function EnrolledCoursePage() {
     if (!course?.instructor) return false;
     const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: course.instructor.timezone || 'Asia/Yangon'});
     const available = calculateAvailableSlots(slotDateTime, course.instructor, displayTimezone);
-    return available.includes(timeToCheck);
+    return available.some(slot => slot.time === timeToCheck);
   };
   
   if (!isClient) {
@@ -412,9 +416,7 @@ export default function EnrolledCoursePage() {
                         
                         let displayDateTime = '';
                         if (booking) {
-                            const instructorDateTime = fromZonedTime(`${format(booking.date, 'yyyy-MM-dd')} ${booking.time}`, 'utc'); // Treat stored as UTC first
-                            const studentDisplayTime = toZonedTime(instructorDateTime, displayTimezone);
-                            displayDateTime = `${formatTz(studentDisplayTime, 'MMM d, p', { timeZone: displayTimezone })}`;
+                            displayDateTime = `${formatTz(booking.date, 'MMM d, p', { timeZone: displayTimezone })}`;
                         }
 
                         return (
@@ -492,13 +494,13 @@ export default function EnrolledCoursePage() {
                                                         <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
                                                         {availableSlots.length > 0 ? (
                                                         <div className="grid grid-cols-3 gap-2">
-                                                            {availableSlots.map(time => (
+                                                            {availableSlots.map(slot => (
                                                             <Button 
-                                                                key={time} 
-                                                                variant={selectedTime === time ? "default" : "outline"}
-                                                                onClick={() => setSelectedTime(time)}
+                                                                key={slot.time} 
+                                                                variant={selectedTime?.time === slot.time ? "default" : "outline"}
+                                                                onClick={() => setSelectedTime(slot)}
                                                             >
-                                                                {time}
+                                                                {slot.time}
                                                             </Button>
                                                             ))}
                                                         </div>
@@ -558,4 +560,3 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
-
