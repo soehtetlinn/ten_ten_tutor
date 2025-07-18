@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Edit, Star } from 'lucide-react';
+import { PlusCircle, Edit, Star, Trash2 } from 'lucide-react';
 import { getAllInstructors } from '@/lib/instructorService';
 import type { Instructor } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
@@ -113,12 +113,16 @@ export default function ManageInstructorsPage() {
                                                 <span className="text-muted-foreground">({instructor.reviews})</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="text-right space-x-2">
                                             <Button variant="outline" size="sm" asChild>
-                                                <Link href={`/instructor/dashboard/settings?instructorId=${instructor.id}`}>
+                                                <Link href={`/admin/dashboard/instructors/${instructor.id}/edit`}>
                                                     <Edit className="mr-2 h-3 w-3" />
                                                     Edit
                                                 </Link>
+                                            </Button>
+                                             <Button variant="destructive" size="sm">
+                                                <Trash2 className="mr-2 h-3 w-3" />
+                                                Delete
                                             </Button>
                                         </TableCell>
                                     </TableRow>
@@ -150,12 +154,18 @@ export default function ManageInstructorsPage() {
                                                 {instructor.rating.toFixed(1)} ({instructor.reviews})
                                             </div>
                                         </div>
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/instructor/dashboard/settings?instructorId=${instructor.id}`}>
-                                                <Edit className="mr-2 h-3 w-3" />
-                                                Edit
-                                            </Link>
-                                        </Button>
+                                        <div className="flex flex-col gap-2">
+                                            <Button variant="outline" size="sm" asChild>
+                                                <Link href={`/admin/dashboard/instructors/${instructor.id}/edit`}>
+                                                    <Edit className="mr-2 h-3 w-3" />
+                                                    Edit
+                                                </Link>
+                                            </Button>
+                                            <Button variant="destructive" size="sm">
+                                                <Trash2 className="mr-2 h-3 w-3" />
+                                                Delete
+                                            </Button>
+                                        </div>
                                     </CardContent>
                                     {instructor.subjects.length > 0 && (
                                         <CardFooter className="px-4 pb-4">
