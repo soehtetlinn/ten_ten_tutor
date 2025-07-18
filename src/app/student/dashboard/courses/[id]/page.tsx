@@ -197,15 +197,15 @@ export default function EnrolledCoursePage() {
 
   // Load booked sessions from localStorage on mount
   useEffect(() => {
-    if (typeof window !== 'undefined' && id && user) {
+    if (typeof window !== 'undefined' && id && user && course) {
         const checkAppointments = () => {
+            if (!course) return; // Wait for course data to be loaded
+
             const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
             const courseAppointments = appointments.filter(a => a.courseId === id);
             
             const newBookings: SessionBooking = {};
             
-            // This is a simplification. In a real app, you would associate an appointment with a session index.
-            // For now, we find the first session that matches the appointment date/time.
             courseAppointments.forEach(appt => {
                 const sessionIndex = course.sessionPlan.findIndex(s => {
                     const booking = bookedSessions[course.sessionPlan.indexOf(s)];
@@ -213,9 +213,6 @@ export default function EnrolledCoursePage() {
                     return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time;
                 });
 
-                // A bit of a hack: Since we don't store session index on appointment, we search for it.
-                // A better approach would be to store sessionIndex when creating the appointment.
-                // For this demo, we'll find the first unbooked session and assume it's the one.
                 let targetSessionIndex = -1;
                 for (let i = 0; i < course.sessionPlan.length; i++) {
                     if (!bookedSessions[i] || (format(bookedSessions[i].date, 'yyyy-MM-dd') === appt.date && bookedSessions[i].time === appt.time)) {
@@ -258,11 +255,10 @@ export default function EnrolledCoursePage() {
         };
         checkAppointments();
 
-        // Check for updates periodically, e.g., when the window is focused
         window.addEventListener('focus', checkAppointments);
         return () => window.removeEventListener('focus', checkAppointments);
     }
-  }, [id, user, course?.sessionPlan]);
+  }, [id, user, course]); // The key fix is adding `course` to the dependency array
 
   useEffect(() => {
     setIsClient(true);
