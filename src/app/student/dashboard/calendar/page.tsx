@@ -205,6 +205,7 @@ export default function CalendarPage() {
         </CardContent>
       </Card>
       
+      {/*
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -286,6 +287,7 @@ export default function CalendarPage() {
           </div>
         </CardContent>
       </Card>
+      */}
     </div>
   );
 }
