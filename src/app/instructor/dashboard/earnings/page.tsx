@@ -9,7 +9,7 @@ import { DollarSign, Banknote, Edit, CheckCircle, Clock } from "lucide-react";
 
 // Mock data - in a real app, this would be fetched from your database
 const earningsData = {
-  earningsThisMonth: 450.00,
+  totalEarnings: 1460.00,
   nextPayout: {
     amount: 450.00,
     date: "2024-08-15",
@@ -54,12 +54,12 @@ export default function EarningsPage() {
       <div className="grid md:grid-cols-2 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Earnings this Month (USD)</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Earnings (USD)</CardTitle>
             <DollarSign className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${earningsData.earningsThisMonth.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">Based on completed classes in July 2024</p>
+            <div className="text-2xl font-bold">${earningsData.totalEarnings.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">Lifetime earnings on the platform.</p>
           </CardContent>
         </Card>
         <Card>
