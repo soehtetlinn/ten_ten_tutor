@@ -1,4 +1,3 @@
-
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -308,18 +307,19 @@ export default function AvailabilityPage() {
     );
   }
 
-  const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-    const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
-    // The stored time is neutral (UTC). We convert it to the target timezone for display.
-    const utcTime = fromZonedTime(naiveDateTime, 'Etc/UTC');
-    return formatTz(utcTime, 'p', { timeZone: targetTimezone });
+  // This function takes a stored date string and time string (assumed to be UTC-based)
+  // and formats them correctly for the target display timezone.
+  const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
+    // 1. Create a date object by parsing the string as if it's in UTC.
+    const utcDate = parse(`${dateStr}T${timeStr}:00Z`, "yyyy-MM-dd'T'HH:mm:ss'Z'", new Date());
+    // 2. Format the date object into the target timezone.
+    return formatTz(utcDate, "eeee, MMM d 'at' p", { timeZone: targetTimezone });
   }
 
-  const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-    const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
-    // The stored time is neutral (UTC). We convert it to the target timezone for display.
-    const utcTime = fromZonedTime(naiveDateTime, 'Etc/UTC');
-    return formatTz(utcTime, 'eeee, MMM d \'at\' p', { timeZone: targetTimezone });
+  // This function is similar, but only for time.
+  const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
+    const utcDate = parse(`${dateStr}T${timeStr}:00Z`, "yyyy-MM-dd'T'HH:mm:ss'Z'", new Date());
+    return formatTz(utcDate, 'p', { timeZone: targetTimezone });
   }
 
   return (
