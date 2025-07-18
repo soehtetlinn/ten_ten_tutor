@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { Star, Award, BookOpen, MessageSquare, CheckCircle } from 'lucide-react';
+import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
 import { format, startOfDay, parseISO, getDay, addDays, startOfWeek, parse, addMinutes } from 'date-fns';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
@@ -139,6 +139,8 @@ export default function TeacherProfilePage() {
   if (!instructor) {
     notFound();
   }
+  
+  const hasTeachingDetails = instructor.teachingStyle || (instructor.languages && instructor.languages.length > 0) || instructor.funFact;
 
   return (
     <div className="bg-secondary/50">
@@ -237,6 +239,34 @@ export default function TeacherProfilePage() {
                 </ul>
               </CardContent>
             </Card>
+            
+            {hasTeachingDetails && (
+                 <Card>
+                    <CardHeader><CardTitle className="font-headline">Teaching Details</CardTitle></CardHeader>
+                    <CardContent className="space-y-6">
+                        {instructor.teachingStyle && (
+                            <div>
+                                <h4 className="font-semibold mb-2">My Teaching Style</h4>
+                                <p className="text-muted-foreground whitespace-pre-wrap">{instructor.teachingStyle}</p>
+                            </div>
+                        )}
+                        {instructor.languages && instructor.languages.length > 0 && (
+                            <div>
+                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Languages size={20} /> Languages</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {instructor.languages.map(lang => <Badge key={lang} variant="outline">{lang}</Badge>)}
+                                </div>
+                            </div>
+                        )}
+                         {instructor.funFact && (
+                            <div>
+                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Sparkles size={20} /> Fun Fact</h4>
+                                <p className="text-muted-foreground">{instructor.funFact}</p>
+                            </div>
+                        )}
+                    </CardContent>
+                 </Card>
+            )}
 
             {instructorCourses.length > 0 && (
                 <Card>
@@ -254,6 +284,22 @@ export default function TeacherProfilePage() {
           {/* Right Column - Placeholder or additional info */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
+                {instructor.introVideoUrl && (
+                  <Card>
+                    <CardHeader><CardTitle className="flex items-center gap-2"><Video size={20} /> Meet {instructor.name.split(' ')[0]}</CardTitle></CardHeader>
+                    <CardContent>
+                        <div className="aspect-video">
+                        <iframe
+                            className="w-full h-full rounded-lg"
+                            src={instructor.introVideoUrl.replace("watch?v=", "embed/")}
+                            title="YouTube video player"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        ></iframe>
+                        </div>
+                    </CardContent>
+                  </Card>  
+                )}
                 <Card>
                     <CardHeader>
                         <CardTitle>Why learn with {instructor.name}?</CardTitle>

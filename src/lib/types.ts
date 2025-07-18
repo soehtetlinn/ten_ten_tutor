@@ -44,6 +44,10 @@ export type Instructor = {
   weeklyAvailability?: WeeklyAvailability;
   dateOverrides?: DateOverrides;
   timezone?: string;
+  teachingStyle?: string;
+  languages?: string[];
+  introVideoUrl?: string;
+  funFact?: string;
 };
 
 export type Course = {

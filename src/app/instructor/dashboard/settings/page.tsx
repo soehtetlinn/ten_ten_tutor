@@ -23,6 +23,10 @@ const profileFormSchema = z.object({
   bio: z.string().min(20, "Bio must be at least 20 characters."),
   subjects: z.string().min(3, "Enter at least one subject."),
   qualifications: z.string().min(5, "Enter at least one qualification."),
+  teachingStyle: z.string().optional(),
+  languages: z.string().optional(),
+  introVideoUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
+  funFact: z.string().optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -41,6 +45,10 @@ export default function SettingsPage() {
       bio: "",
       subjects: "",
       qualifications: "",
+      teachingStyle: "",
+      languages: "",
+      introVideoUrl: "",
+      funFact: "",
     },
   });
 
@@ -54,6 +62,10 @@ export default function SettingsPage() {
           bio: fetchedInstructor.bio,
           subjects: fetchedInstructor.subjects.join(", "),
           qualifications: fetchedInstructor.qualifications.join(", "),
+          teachingStyle: fetchedInstructor.teachingStyle || "",
+          languages: fetchedInstructor.languages?.join(", ") || "",
+          introVideoUrl: fetchedInstructor.introVideoUrl || "",
+          funFact: fetchedInstructor.funFact || "",
         });
       } else {
         setInstructor(null);
@@ -103,6 +115,7 @@ export default function SettingsPage() {
             ...data,
             subjects: data.subjects.split(",").map(s => s.trim()),
             qualifications: data.qualifications.split(",").map(q => q.trim()),
+            languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
         await updateInstructorProfile(user.uid, updatedData);
         toast({
@@ -152,66 +165,127 @@ export default function SettingsPage() {
         <h1 className="text-3xl font-bold font-headline">Profile & Settings</h1>
         <p className="text-muted-foreground mt-1">This information will be displayed on your public instructor page.</p>
       </div>
-      <Card>
-        <CardContent className="pt-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl><Input placeholder="Your full name" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="bio"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>About Me</FormLabel>
-                    <FormControl><Textarea placeholder="Tell students a little about yourself, your teaching style, and your experience." className="min-h-32" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="subjects"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Subjects Taught</FormLabel>
-                    <FormControl><Input placeholder="e.g., SAT Math, IGCSE Physics, Calculus" {...field} /></FormControl>
-                    <FormDescription>Separate subjects with a comma.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="qualifications"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Qualifications</FormLabel>
-                    <FormControl><Input placeholder="e.g., PhD in Physics, 10+ years of tutoring experience" {...field} /></FormControl>
-                    <FormDescription>Separate qualifications with a comma.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex justify-end">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Core Information</CardTitle>
+                    <CardDescription>The essentials that will appear at the top of your profile.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl><Input placeholder="Your full name" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="bio"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>About Me</FormLabel>
+                        <FormControl><Textarea placeholder="Tell students a little about yourself, your teaching style, and your experience." className="min-h-32" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="subjects"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Subjects Taught</FormLabel>
+                        <FormControl><Input placeholder="e.g., SAT Math, IGCSE Physics, Calculus" {...field} /></FormControl>
+                        <FormDescription>Separate subjects with a comma.</FormDescription>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="qualifications"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Qualifications</FormLabel>
+                        <FormControl><Input placeholder="e.g., PhD in Physics, 10+ years of tutoring experience" {...field} /></FormControl>
+                        <FormDescription>Separate qualifications with a comma.</FormDescription>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Teaching Details</CardTitle>
+                    <CardDescription>Help students understand your unique approach and personality.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="teachingStyle"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>My Teaching Style</FormLabel>
+                            <FormControl><Textarea placeholder="Describe your teaching philosophy. Are you structured, flexible, conversational, exam-focused, etc.?" className="min-h-24" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="languages"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Languages Spoken</FormLabel>
+                            <FormControl><Input placeholder="e.g., Burmese, English, Chinese" {...field} /></FormControl>
+                            <FormDescription>Separate languages with a comma.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="introVideoUrl"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Intro Video URL</FormLabel>
+                            <FormControl><Input placeholder="https://youtube.com/watch?v=..." {...field} /></FormControl>
+                             <FormDescription>A short video is a great way for students to meet you. (YouTube, Vimeo, etc.)</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="funFact"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Fun Fact</FormLabel>
+                            <FormControl><Input placeholder="e.g., I'm a certified barista." {...field} /></FormControl>
+                             <FormDescription>Share something interesting about yourself!</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </CardContent>
+            </Card>
+            
+            <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Changes
+                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Changes
                 </Button>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+            </div>
+        </form>
+      </Form>
     </div>
   );
 }
