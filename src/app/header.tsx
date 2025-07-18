@@ -49,14 +49,16 @@ const MobileNav = ({
   isAuthLoading,
   isLoggedIn,
   isStudent,
-  isInstructor
+  isInstructor,
+  handleLogout
 }: {
   isSheetOpen: boolean,
   setIsSheetOpen: (isOpen: boolean) => void,
   isAuthLoading: boolean,
   isLoggedIn: boolean,
   isStudent: boolean,
-  isInstructor: boolean
+  isInstructor: boolean,
+  handleLogout: () => void
 }) => {
   return (
     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -96,37 +98,51 @@ const MobileNav = ({
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
           ) : isLoggedIn ? (
-            isStudent ? (
-              <>
-                <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                {studentDashboardLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsSheetOpen(false)}
-                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                  >
-                    <link.icon className="h-5 w-5" />
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-              </>
-            ) : isInstructor ? (
-              <>
-                <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
-                {instructorDashboardLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsSheetOpen(false)}
-                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                  >
-                    <link.icon className="h-5 w-5" />
-                    <span>{link.label}</span>
-                  </Link>
-                ))}
-              </>
-            ) : null
+            <>
+              {isStudent && (
+                <>
+                  <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                  {studentDashboardLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsSheetOpen(false)}
+                      className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                    >
+                      <link.icon className="h-5 w-5" />
+                      <span>{link.label}</span>
+                    </Link>
+                  ))}
+                </>
+              )}
+              {isInstructor && (
+                <>
+                  <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                  {instructorDashboardLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsSheetOpen(false)}
+                      className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                    >
+                      <link.icon className="h-5 w-5" />
+                      <span>{link.label}</span>
+                    </Link>
+                  ))}
+                </>
+              )}
+               <div className="my-2 border-b"></div>
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setIsSheetOpen(false);
+                  }}
+                  className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+                >
+                  <LogOut className="h-5 w-5" />
+                  <span>Log Out</span>
+                </button>
+            </>
           ) : (
             <>
               {/* Show login/signup if not logged in */}
@@ -165,9 +181,10 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
+        const uid = auth.currentUser?.uid;
         await signOut(auth);
-        if (user) {
-            localStorage.removeItem(`userType_${user.uid}`);
+        if (uid) {
+            localStorage.removeItem(`userType_${uid}`);
         }
         router.push('/');
     } catch (error) {
@@ -298,6 +315,7 @@ export default function Header() {
               isLoggedIn={isLoggedIn}
               isStudent={isStudent}
               isInstructor={isInstructor}
+              handleLogout={handleLogout}
            />
            <Link href="/" className="flex items-center space-x-2">
             <GraduationCap className="h-6 w-6 text-primary" />
