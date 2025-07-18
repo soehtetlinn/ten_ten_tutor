@@ -9,7 +9,7 @@ export default function InstructorDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block pt-14">
           <div className="flex flex-col h-full">

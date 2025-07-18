@@ -1,4 +1,3 @@
-
 // src/app/student/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
 import { Home, User, BookCopy, MessageSquare, Award, Calendar, ArrowLeft } from "lucide-react";
@@ -10,7 +9,7 @@ export default function StudentDashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen">
         <Sidebar collapsible="icon" className="hidden md:block pt-14">
           <div className="flex flex-col h-full">
