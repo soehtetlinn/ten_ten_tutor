@@ -418,6 +418,8 @@ export default function AvailabilityPage() {
                             <div className="space-y-4">
                                 {upcomingAppointments.map(appt => {
                                     const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+                                    const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
+                                    const zonedApptTime = toZonedTime(apptDateTime, instructorTimezone);
                                     return (
                                         <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                             <Avatar className="h-10 w-10 mt-1">
@@ -429,7 +431,7 @@ export default function AvailabilityPage() {
                                                 <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                                   {appt.courseTitle}
                                                 </Link>
-                                                <p className="text-sm text-muted-foreground">{formatTz(toZonedTime(apptDateTime, settingsTimezone), 'eeee, MMM d \'at\' p', { timeZone: appointmentsTimezone })}</p>
+                                                <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'eeee, MMM d \'at\' p', { timeZone: appointmentsTimezone })}</p>
                                             </div>
                                              <Button size="icon" variant="ghost" className="h-8 w-8 mt-1"><Video size={16}/></Button>
                                         </div>
@@ -473,6 +475,8 @@ export default function AvailabilityPage() {
                         {appointmentsOnSelectedDate.length > 0 ? (
                            appointmentsOnSelectedDate.map(appt => {
                                 const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+                                const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
+                                const zonedApptTime = toZonedTime(apptDateTime, instructorTimezone);
                                 return (
                                 <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                     <Avatar className="h-10 w-10 mt-1">
@@ -484,7 +488,7 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{formatTz(toZonedTime(apptDateTime, settingsTimezone), 'p', { timeZone: appointmentsTimezone })}</p>
+                                        <p className="text-sm text-muted-foreground">{formatTz(zonedApptTime, 'p', { timeZone: appointmentsTimezone })}</p>
                                     </div>
                                 </div>
                             )})
