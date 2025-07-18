@@ -122,31 +122,25 @@ export default function AvailabilityPage() {
     return () => unsubscribe();
   }, []);
 
-  // This function takes a stored date string and time string (from the student's perspective),
-  // the student's original timezone, and the target display timezone for the instructor.
   const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
     try {
-      // 1. Create an absolute Date object from the student's booking information.
       const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
-      
-      // 2. Format that absolute Date object into the instructor's target display timezone.
       return formatTz(sourceDateTime, "eeee, MMM d 'at' p", { timeZone: targetTimezone });
     } catch (error) {
-        console.error("Error formatting date-time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
-        return "Invalid date";
+      console.error("Error formatting date-time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
+      return "Invalid date";
     }
-  }
+  };
 
-  // This function is similar, but only for time.
   const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
-     try {
+    try {
       const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
       return formatTz(sourceDateTime, 'p', { timeZone: targetTimezone });
     } catch (error) {
-        console.error("Error formatting time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
-        return "Invalid time";
+      console.error("Error formatting time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
+      return "Invalid time";
     }
-  }
+  };
 
   const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined') => {
       let updatedAppointments = [...appointments];
