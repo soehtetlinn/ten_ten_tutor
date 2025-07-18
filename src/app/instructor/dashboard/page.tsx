@@ -66,6 +66,53 @@ const DashboardContent = () => (
         </Card>
     </div>
 
+     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-headline">My Courses</CardTitle>
+              <BookCopy className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Add, view, and edit your course offerings.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/instructor/dashboard/courses">Manage Courses <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-headline">My Availability</CardTitle>
+              <Calendar className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Set your teaching hours and manage appointments.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/instructor/dashboard/availability">Set Availability <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+             <div className="flex items-center justify-between">
+                <CardTitle className="font-headline">My Earnings</CardTitle>
+                <DollarSign className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Track your earnings and manage payouts.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/instructor/dashboard/earnings">View Earnings <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
     <div className="grid lg:grid-cols-3 gap-6">
       <Card className="lg:col-span-2">
         <CardHeader>
