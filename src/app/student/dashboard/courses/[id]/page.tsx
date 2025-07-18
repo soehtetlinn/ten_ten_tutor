@@ -15,9 +15,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange } from '@/lib/types';
+import type { Course, TimeRange, Student } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { getStudentById } from '@/lib/studentService';
 
 
 type SessionBooking = {
@@ -32,6 +33,7 @@ type Appointment = {
     id: number;
     courseId: string;
     courseTitle: string;
+    studentId: string;
     studentName: string;
     studentAvatar: string;
     date: string;
@@ -120,6 +122,7 @@ export default function EnrolledCoursePage() {
   
   const [course, setCourse] = useState<Course | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [student, setStudent] = useState<Student | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   // State for the calendar in the dialog
@@ -138,8 +141,12 @@ export default function EnrolledCoursePage() {
   const [openDialog, setOpenDialog] = useState<number | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+          const fetchedStudent = await getStudentById(currentUser.uid);
+          setStudent(fetchedStudent);
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -195,56 +202,55 @@ export default function EnrolledCoursePage() {
   }, [date, course?.instructor])
   
 
-  // Load booked sessions from localStorage on mount
   useEffect(() => {
-    if (typeof window === 'undefined' || !id || !user || !course) {
-        return;
-    }
-
     const checkAppointments = () => {
-        if (!course) return; // Wait for course data to be loaded
+      if (!course || !user) return;
 
-        const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
-        const courseAppointments = appointments.filter(a => a.courseId === id);
-        
-        const newBookings: SessionBooking = {};
-        
-        // This logic remains complex, but we'll trust it for now.
-        // It's meant to sync local state with a global appointment list.
-        courseAppointments.forEach(appt => {
-            const matchedSession = Object.entries(bookedSessions).find(([_, booking]) => {
-                return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time
-            });
+      const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
+      const courseAppointments = appointments.filter(a => a.courseId === course.id && a.studentId === user.uid);
+      
+      const newBookings: SessionBooking = {};
 
-            if(matchedSession) {
-                const [sessionId] = matchedSession;
-                newBookings[parseInt(sessionId)] = {
-                    date: parseISO(format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'yyyy-MM-dd') + 'T' + appt.time),
-                    time: appt.time,
-                    status: appt.status as 'pending' | 'confirmed'
-                };
-            }
+      const storageKey = `bookings_${user.uid}_${course.id}`;
+      const storedBookings = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      
+      courseAppointments.forEach(appt => {
+        Object.keys(storedBookings).forEach(sessionId => {
+          const booking = storedBookings[sessionId];
+          if (format(parseISO(booking.date), 'yyyy-MM-dd') === appt.date && booking.time === appt.time) {
+            newBookings[parseInt(sessionId)] = {
+              date: parseISO(booking.date),
+              time: booking.time,
+              status: appt.status as 'pending' | 'confirmed'
+            };
+          }
         });
-
-        const storageKey = `bookings_${user.uid}_${id}`;
-        const storedBookings = localStorage.getItem(storageKey);
-        if (storedBookings) {
-            const parsedBookings = JSON.parse(storedBookings);
-            for (const key in parsedBookings) {
-                parsedBookings[key].date = parseISO(parsedBookings[key].date);
-                if (!newBookings[key as any]) {
-                    newBookings[key as any] = parsedBookings[key];
-                }
-            }
+      });
+      
+      // Also add any local bookings that might not have a corresponding global appointment yet
+      Object.keys(storedBookings).forEach(sessionId => {
+        if (!newBookings[parseInt(sessionId)]) {
+          newBookings[parseInt(sessionId)] = {
+            ...storedBookings[sessionId],
+            date: parseISO(storedBookings[sessionId].date)
+          };
         }
+      });
 
-        setBookedSessions(newBookings);
+      setBookedSessions(newBookings);
     };
 
-    checkAppointments();
-    window.addEventListener('focus', checkAppointments);
-    return () => window.removeEventListener('focus', checkAppointments);
-  }, [id, user, course]);
+    if (course && user) {
+      checkAppointments();
+      window.addEventListener('focus', checkAppointments);
+    }
+    
+    return () => {
+      if (course && user) {
+        window.removeEventListener('focus', checkAppointments);
+      }
+    };
+  }, [course, user]);
 
   useEffect(() => {
     setIsClient(true);
@@ -268,7 +274,7 @@ export default function EnrolledCoursePage() {
   };
 
   const handleBookSession = (sessionId: number) => {
-      if (date && selectedTime && course && user) {
+      if (date && selectedTime && course && user && student) {
           const newBooking = { date, time: selectedTime, status: 'pending' as const };
           const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
           setBookedSessions(newBookedSessions);
@@ -281,8 +287,9 @@ export default function EnrolledCoursePage() {
             id: Date.now(),
             courseId: course.id,
             courseTitle: course.title,
-            studentName: 'Aye Chan', 
-            studentAvatar: 'https://placehold.co/100x100.png',
+            studentId: user.uid,
+            studentName: student.name, 
+            studentAvatar: student.avatarUrl || 'https://placehold.co/100x100.png',
             date: format(date, 'yyyy-MM-dd'),
             time: selectedTime,
             status: 'pending'
@@ -315,7 +322,7 @@ export default function EnrolledCoursePage() {
       // Remove from global appointments list
       let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
       allAppointments = allAppointments.filter(appt => 
-          !(appt.courseId === id && appt.date === format(bookingToCancel.date, 'yyyy-MM-dd') && appt.time === bookingToCancel.time)
+          !(appt.courseId === id && appt.date === format(bookingToCancel.date, 'yyyy-MM-dd') && appt.time === bookingToCancel.time && appt.studentId === user.uid)
       );
       localStorage.setItem('appointments', JSON.stringify(allAppointments));
 
@@ -597,4 +604,3 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
-
