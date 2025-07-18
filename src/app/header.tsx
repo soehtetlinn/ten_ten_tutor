@@ -114,7 +114,7 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              ) : ( // Use else to ensure only one block is rendered
+              ) : ( // Default to student if not an instructor
                 <>
                   <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
                   {studentDashboardLinks.map((link) => (
