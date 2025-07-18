@@ -50,8 +50,8 @@ export default function StudentLoginPage() {
         description: "Welcome back!",
       });
 
-      router.push('/student/dashboard');
-      router.refresh();
+      // Use window.location to force a full page reload, ensuring the header state is updated.
+      window.location.href = '/student/dashboard';
 
     } catch (error: any) {
         console.error("Login Error:", error.code, error.message);

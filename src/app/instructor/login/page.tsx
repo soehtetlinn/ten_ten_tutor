@@ -50,10 +50,8 @@ export default function InstructorLoginPage() {
         description: "Welcome back to your dashboard.",
       });
 
-      // The onAuthStateChanged listener will handle the app's state.
-      // We just need to navigate to the correct page.
-      router.push('/instructor/dashboard');
-      router.refresh(); // This helps ensure the header updates its state.
+      // Use window.location to force a full page reload, ensuring the header state is updated.
+      window.location.href = '/instructor/dashboard';
 
     } catch (error: any) {
         console.error("Login Error:", error.code, error.message);
