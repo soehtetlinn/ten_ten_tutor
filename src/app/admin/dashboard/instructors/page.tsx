@@ -3,12 +3,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Edit } from 'lucide-react';
+import { PlusCircle, Edit, Star } from 'lucide-react';
 import { getAllInstructors } from '@/lib/instructorService';
 import type { Instructor } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +40,19 @@ export default function ManageInstructorsPage() {
             <TableCell className="text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
         </TableRow>
     );
+    
+    const MobileInstructorSkeleton = () => (
+        <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="space-y-2 flex-grow">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+                 <Skeleton className="h-9 w-20" />
+            </CardContent>
+        </Card>
+    );
 
     return (
         <div className="space-y-6">
@@ -61,7 +74,8 @@ export default function ManageInstructorsPage() {
                     <CardDescription>A list of all instructors on the platform.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Table>
+                    {/* Desktop Table View */}
+                    <Table className="hidden md:table">
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Name</TableHead>
@@ -72,9 +86,7 @@ export default function ManageInstructorsPage() {
                         </TableHeader>
                         <TableBody>
                             {isLoading ? (
-                                <>
-                                    {[...Array(5)].map((_, i) => <InstructorSkeleton key={i} />)}
-                                </>
+                                [...Array(5)].map((_, i) => <InstructorSkeleton key={i} />)
                             ) : instructors.length > 0 ? (
                                 instructors.map(instructor => (
                                     <TableRow key={instructor.id}>
@@ -94,7 +106,13 @@ export default function ManageInstructorsPage() {
                                                 ))}
                                             </div>
                                         </TableCell>
-                                        <TableCell>{instructor.rating.toFixed(1)} ({instructor.reviews} reviews)</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1">
+                                                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                                                {instructor.rating.toFixed(1)} 
+                                                <span className="text-muted-foreground">({instructor.reviews})</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell className="text-right">
                                             <Button variant="outline" size="sm" asChild>
                                                 <Link href={`/instructor/dashboard/settings?instructorId=${instructor.id}`}>
@@ -112,6 +130,48 @@ export default function ManageInstructorsPage() {
                             )}
                         </TableBody>
                     </Table>
+
+                    {/* Mobile Card View */}
+                    <div className="md:hidden space-y-4">
+                        {isLoading ? (
+                            [...Array(5)].map((_, i) => <MobileInstructorSkeleton key={i} />)
+                        ) : instructors.length > 0 ? (
+                            instructors.map(instructor => (
+                                <Card key={instructor.id}>
+                                    <CardContent className="p-4 flex items-center gap-4">
+                                        <Avatar className="h-12 w-12">
+                                            <AvatarImage src={instructor.avatarUrl} data-ai-hint="person" />
+                                            <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-grow">
+                                            <p className="font-semibold">{instructor.name}</p>
+                                            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                                                {instructor.rating.toFixed(1)} ({instructor.reviews})
+                                            </div>
+                                        </div>
+                                        <Button variant="outline" size="sm" asChild>
+                                            <Link href={`/instructor/dashboard/settings?instructorId=${instructor.id}`}>
+                                                <Edit className="mr-2 h-3 w-3" />
+                                                Edit
+                                            </Link>
+                                        </Button>
+                                    </CardContent>
+                                    {instructor.subjects.length > 0 && (
+                                        <CardFooter className="px-4 pb-4">
+                                            <div className="flex flex-wrap gap-1">
+                                                {instructor.subjects.map(subject => (
+                                                    <Badge key={subject} variant="secondary">{subject}</Badge>
+                                                ))}
+                                            </div>
+                                        </CardFooter>
+                                    )}
+                                </Card>
+                            ))
+                        ) : (
+                            <p className="text-center h-24 text-muted-foreground">No instructors found.</p>
+                        )}
+                    </div>
                 </CardContent>
             </Card>
         </div>
