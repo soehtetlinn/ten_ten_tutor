@@ -1,7 +1,7 @@
 // src/app/student/dashboard/chat/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -9,18 +9,32 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { conversations as mockConversations, messages as mockMessages, instructors } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
-import { Send } from 'lucide-react';
+import { Send, MessageSquare, Loader2 } from 'lucide-react';
 import type { Conversation, Message } from '@/lib/types';
 import { format, isToday, isYesterday } from 'date-fns';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import Link from "next/link";
 
-// For demo purposes, we'll assume the student has ID 'student_1'
-const currentUserId = 'student_1';
 
 export default function ChatPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [conversations, setConversations] = useState<Conversation[]>(mockConversations);
   const [messages, setMessages] = useState<{[key: string]: Message[]}>(mockMessages);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
   const [newMessage, setNewMessage] = useState('');
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const currentUserId = user?.uid;
 
   const selectedConversation = conversations.find(c => c.id === selectedConversationId);
   const selectedMessages = selectedConversationId ? messages[selectedConversationId] || [] : [];
@@ -31,7 +45,7 @@ export default function ChatPage() {
   
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMessage.trim() || !selectedConversationId) return;
+    if (!newMessage.trim() || !selectedConversationId || !currentUserId) return;
     
     const newMsg: Message = {
         id: `msg_${Date.now()}`,
@@ -62,6 +76,20 @@ export default function ChatPage() {
     if (isToday(date)) return format(date, 'p');
     if (isYesterday(date)) return 'Yesterday';
     return format(date, 'MMM d');
+  }
+
+  if (isLoading) {
+    return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>
+  }
+
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your chats.</p>
+        <Button asChild className="mt-4"><Link href="/student/login">Go to Login</Link></Button>
+      </div>
+    );
   }
 
   return (
