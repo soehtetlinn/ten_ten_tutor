@@ -1,3 +1,4 @@
+
 // src/components/header.tsx
 "use client";
 
@@ -42,6 +43,104 @@ const instructorDashboardLinks = [
     { href: "/instructor/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
+const MobileNav = ({ 
+  isSheetOpen, 
+  setIsSheetOpen,
+  isAuthLoading,
+  isLoggedIn,
+  isStudent,
+  isInstructor
+}: {
+  isSheetOpen: boolean,
+  setIsSheetOpen: (isOpen: boolean) => void,
+  isAuthLoading: boolean,
+  isLoggedIn: boolean,
+  isStudent: boolean,
+  isInstructor: boolean
+}) => {
+  return (
+    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="mr-2">
+          <Menu className="h-5 w-5" />
+          <span className="sr-only">Toggle Menu</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="pr-0">
+        <SheetHeader className="p-6 text-left">
+          <SheetTitle>
+            <Link href="/" onClick={() => setIsSheetOpen(false)}>
+              <div className="flex items-center space-x-2">
+                <GraduationCap className="h-6 w-6 text-primary" />
+                <span className="font-bold font-headline">Ten-Ten Tutor</span>
+              </div>
+            </Link>
+          </SheetTitle>
+        </SheetHeader>
+        <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setIsSheetOpen(false)}
+              className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+            >
+              {link.label}
+            </Link>
+          ))}
+          
+          <div className="my-2 border-b"></div>
+
+          {isAuthLoading ? (
+            <div className="flex justify-center items-center pt-8">
+              <Loader2 className="h-6 w-6 animate-spin" />
+            </div>
+          ) : isLoggedIn ? (
+            isStudent ? (
+              <>
+                <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                {studentDashboardLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsSheetOpen(false)}
+                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                  >
+                    <link.icon className="h-5 w-5" />
+                    <span>{link.label}</span>
+                  </Link>
+                ))}
+              </>
+            ) : isInstructor ? (
+              <>
+                <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                {instructorDashboardLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsSheetOpen(false)}
+                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                  >
+                    <link.icon className="h-5 w-5" />
+                    <span>{link.label}</span>
+                  </Link>
+                ))}
+              </>
+            ) : null
+          ) : (
+            <>
+              {/* Show login/signup if not logged in */}
+               <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
+               <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
+            </>
+          )}
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+
 export default function Header() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
@@ -50,36 +149,27 @@ export default function Header() {
   const router = useRouter();
 
   useEffect(() => {
+    setIsAuthLoading(true);
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        // This is a temporary way to distinguish user types for the UI.
-        // A robust solution uses Firebase Custom Claims.
         const type = localStorage.getItem(`userType_${currentUser.uid}`);
-        if(type === 'instructor') {
-          setUserType('instructor');
-        } else {
-          setUserType('student');
-        }
+        setUserType(type === 'instructor' ? 'instructor' : 'student');
       } else {
         setUserType(null);
       }
       setIsAuthLoading(false);
     });
-
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
   const handleLogout = async () => {
     try {
         await signOut(auth);
-        // Clear any user-specific local storage if needed
         if (user) {
             localStorage.removeItem(`userType_${user.uid}`);
         }
         router.push('/');
-        router.refresh();
     } catch (error) {
         console.error("Logout Error:", error);
     }
@@ -178,6 +268,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 max-w-screen-2xl items-center">
+        {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <GraduationCap className="h-6 w-6 text-primary" />
@@ -198,77 +289,16 @@ export default function Header() {
           </nav>
         </div>
 
+        {/* Mobile Nav */}
         <div className="flex items-center md:hidden">
-           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="mr-2">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="pr-0">
-              <SheetHeader className="p-6 text-left">
-                  <SheetTitle>
-                    <Link href="/" onClick={() => setIsSheetOpen(false)}>
-                      <div className="flex items-center space-x-2">
-                        <GraduationCap className="h-6 w-6 text-primary" />
-                        <span className="font-bold font-headline">Ten-Ten Tutor</span>
-                      </div>
-                    </Link>
-                  </SheetTitle>
-              </SheetHeader>
-              <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsSheetOpen(false)}
-                    className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                
-                {isAuthLoading ? (
-                    <div className="flex justify-center items-center pt-8">
-                       <Loader2 className="h-6 w-6 animate-spin" />
-                    </div>
-                ) : isLoggedIn && isStudent ? (
-                    <>
-                        <div className="my-2 border-b"></div>
-                        <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                        {studentDashboardLinks.map((link) => (
-                            <Link
-                                key={link.href}
-                                href={link.href}
-                                onClick={() => setIsSheetOpen(false)}
-                                className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                            >
-                                <link.icon className="h-5 w-5" />
-                                <span>{link.label}</span>
-                            </Link>
-                        ))}
-                    </>
-                ) : isLoggedIn && isInstructor ? (
-                    <>
-                        <div className="my-2 border-b"></div>
-                        <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
-                        {instructorDashboardLinks.map((link) => (
-                            <Link
-                                key={link.href}
-                                href={link.href}
-                                onClick={() => setIsSheetOpen(false)}
-                                className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                            >
-                                <link.icon className="h-5 w-5" />
-                                <span>{link.label}</span>
-                            </Link>
-                        ))}
-                    </>
-                ) : null}
-              </nav>
-            </SheetContent>
-          </Sheet>
+           <MobileNav 
+              isSheetOpen={isSheetOpen}
+              setIsSheetOpen={setIsSheetOpen}
+              isAuthLoading={isAuthLoading}
+              isLoggedIn={isLoggedIn}
+              isStudent={isStudent}
+              isInstructor={isInstructor}
+           />
            <Link href="/" className="flex items-center space-x-2">
             <GraduationCap className="h-6 w-6 text-primary" />
              <span className="font-bold sm:inline-block font-headline">
