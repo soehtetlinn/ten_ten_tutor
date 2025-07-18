@@ -197,68 +197,54 @@ export default function EnrolledCoursePage() {
 
   // Load booked sessions from localStorage on mount
   useEffect(() => {
-    if (typeof window !== 'undefined' && id && user && course) {
-        const checkAppointments = () => {
-            if (!course) return; // Wait for course data to be loaded
+    if (typeof window === 'undefined' || !id || !user || !course) {
+        return;
+    }
 
-            const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
-            const courseAppointments = appointments.filter(a => a.courseId === id);
-            
-            const newBookings: SessionBooking = {};
-            
-            courseAppointments.forEach(appt => {
-                const sessionIndex = course.sessionPlan.findIndex(s => {
-                    const booking = bookedSessions[course.sessionPlan.indexOf(s)];
-                    if (!booking) return false;
-                    return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time;
-                });
+    const checkAppointments = () => {
+        if (!course) return; // Wait for course data to be loaded
 
-                let targetSessionIndex = -1;
-                for (let i = 0; i < course.sessionPlan.length; i++) {
-                    if (!bookedSessions[i] || (format(bookedSessions[i].date, 'yyyy-MM-dd') === appt.date && bookedSessions[i].time === appt.time)) {
-                       const bookingForSession = bookedSessions[i];
-                       if (!bookingForSession || bookingForSession.status !== 'confirmed') {
-                         targetSessionIndex = i;
-                         break;
-                       }
-                    }
-                }
-
-                const matchedSession = Object.entries(bookedSessions).find(([_, booking]) => {
-                  return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time
-                });
-
-
-                if(matchedSession) {
-                    const [sessionId] = matchedSession;
-                    newBookings[parseInt(sessionId)] = {
-                        date: parseISO(format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'yyyy-MM-dd') + 'T' + appt.time),
-                        time: appt.time,
-                        status: appt.status as 'pending' | 'confirmed'
-                    };
-                }
+        const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+        const courseAppointments = appointments.filter(a => a.courseId === id);
+        
+        const newBookings: SessionBooking = {};
+        
+        // This logic remains complex, but we'll trust it for now.
+        // It's meant to sync local state with a global appointment list.
+        courseAppointments.forEach(appt => {
+            const matchedSession = Object.entries(bookedSessions).find(([_, booking]) => {
+                return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time
             });
 
-            const storedBookings = localStorage.getItem(`bookings_${id}`);
-            if (storedBookings) {
-                const parsedBookings = JSON.parse(storedBookings);
-                // Dates need to be parsed from string
-                for (const key in parsedBookings) {
-                    parsedBookings[key].date = parseISO(parsedBookings[key].date);
-                    if (!newBookings[key as any]) {
-                       newBookings[key as any] = parsedBookings[key];
-                    }
+            if(matchedSession) {
+                const [sessionId] = matchedSession;
+                newBookings[parseInt(sessionId)] = {
+                    date: parseISO(format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'yyyy-MM-dd') + 'T' + appt.time),
+                    time: appt.time,
+                    status: appt.status as 'pending' | 'confirmed'
+                };
+            }
+        });
+
+        const storageKey = `bookings_${user.uid}_${id}`;
+        const storedBookings = localStorage.getItem(storageKey);
+        if (storedBookings) {
+            const parsedBookings = JSON.parse(storedBookings);
+            for (const key in parsedBookings) {
+                parsedBookings[key].date = parseISO(parsedBookings[key].date);
+                if (!newBookings[key as any]) {
+                    newBookings[key as any] = parsedBookings[key];
                 }
             }
+        }
 
-            setBookedSessions(newBookings);
-        };
-        checkAppointments();
+        setBookedSessions(newBookings);
+    };
 
-        window.addEventListener('focus', checkAppointments);
-        return () => window.removeEventListener('focus', checkAppointments);
-    }
-  }, [id, user, course]); // The key fix is adding `course` to the dependency array
+    checkAppointments();
+    window.addEventListener('focus', checkAppointments);
+    return () => window.removeEventListener('focus', checkAppointments);
+  }, [id, user, course]);
 
   useEffect(() => {
     setIsClient(true);
@@ -282,11 +268,13 @@ export default function EnrolledCoursePage() {
   };
 
   const handleBookSession = (sessionId: number) => {
-      if (date && selectedTime && course) {
+      if (date && selectedTime && course && user) {
           const newBooking = { date, time: selectedTime, status: 'pending' as const };
           const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
           setBookedSessions(newBookedSessions);
-          localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookedSessions));
+          
+          const storageKey = `bookings_${user.uid}_${id}`;
+          localStorage.setItem(storageKey, JSON.stringify(newBookedSessions));
 
           const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
           const newAppointment: Appointment = {
@@ -313,13 +301,16 @@ export default function EnrolledCoursePage() {
   }
 
   const handleCancelRequest = (sessionId: number) => {
+      if (!user) return;
       const bookingToCancel = bookedSessions[sessionId];
       if (!bookingToCancel) return;
 
       const newBookings = {...bookedSessions};
       delete newBookings[sessionId];
       setBookedSessions(newBookings);
-      localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookings));
+      
+      const storageKey = `bookings_${user.uid}_${id}`;
+      localStorage.setItem(storageKey, JSON.stringify(newBookings));
 
       // Remove from global appointments list
       let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
@@ -606,3 +597,4 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
+
