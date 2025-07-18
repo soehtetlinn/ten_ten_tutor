@@ -13,6 +13,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -36,23 +38,47 @@ export default function StudentLoginPage() {
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
-    // Simulate API call for login
-    await new Promise(resolve => setTimeout(resolve, 1500));
     
-    console.log("Logging in student:", data.email);
-    
-    setIsLoading(false);
-    
-    toast({
-      title: "Login Successful!",
-      description: "Welcome back!",
-    });
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      
+      toast({
+        title: "Login Successful!",
+        description: "Welcome back!",
+      });
 
-    // In a real app, you would set auth state here.
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('userType', 'student');
-    router.push('/student/dashboard');
-    router.refresh();
+      router.push('/student/dashboard');
+      router.refresh();
+
+    } catch (error: any) {
+        console.error("Login Error:", error.code, error.message);
+        let errorMessage = "An unexpected error occurred during login.";
+        if (error.code) {
+            switch (error.code) {
+                case 'auth/invalid-credential':
+                    errorMessage = "Invalid email or password. Please check your credentials and try again.";
+                    break;
+                case 'auth/user-not-found':
+                    errorMessage = "No account found with this email. Please sign up first.";
+                    break;
+                case 'auth/wrong-password':
+                    errorMessage = "Invalid password. Please try again.";
+                    break;
+                 case 'auth/too-many-requests':
+                    errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
+                    break;
+                default:
+                    errorMessage = `An error occurred: ${error.message}`;
+            }
+        }
+        toast({
+            title: "Login Failed",
+            description: errorMessage,
+            variant: "destructive",
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (

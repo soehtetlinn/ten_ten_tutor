@@ -13,6 +13,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createStudent } from '@/lib/studentService';
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter your name."),
@@ -43,22 +46,46 @@ export default function StudentSignUpPage() {
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
-    // Simulate API call for account creation
-    await new Promise(resolve => setTimeout(resolve, 1500));
     
-    console.log("Creating student account:", data.email);
-    
-    setIsLoading(false);
-    
-    toast({
-      title: "Account Created!",
-      description: "Welcome to Ten-Ten Tutor! Let's get learning.",
-    });
-    
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('userType', 'student');
-    router.push('/student/dashboard');
-    router.refresh();
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
+      await createStudent(user.uid, { name: data.name, email: data.email });
+
+      toast({
+        title: "Account Created!",
+        description: "Welcome to Ten-Ten Tutor! Please log in to continue.",
+      });
+
+      router.push('/student/login');
+
+    } catch (error: any) {
+        console.error("Error signing up:", error.code, error.message);
+        let errorMessage = "An unexpected error occurred during sign up.";
+        if (error.code) {
+            switch (error.code) {
+                case 'auth/email-already-in-use':
+                    errorMessage = "This email is already in use. Please use a different email or log in.";
+                    break;
+                case 'auth/operation-not-allowed':
+                    errorMessage = "Email/Password sign-up is not enabled. Please enable it in your Firebase project's Authentication settings.";
+                    break;
+                case 'auth/weak-password':
+                    errorMessage = "The password is too weak. Please choose a stronger password.";
+                    break;
+                default:
+                    errorMessage = `An error occurred: ${error.message}`;
+            }
+        }
+        toast({
+            title: "Sign Up Failed",
+            description: errorMessage,
+            variant: "destructive",
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (

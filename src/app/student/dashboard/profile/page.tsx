@@ -13,8 +13,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Upload } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { getStudentById, updateStudentProfile } from "@/lib/studentService";
 import type { Student } from '@/lib/types';
+import Link from 'next/link';
 
 const timezones = [
     { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
@@ -40,31 +44,50 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-// Mock student data
-const mockStudent: Student = {
-  id: 'student_1',
-  name: 'Aung Hein',
-  email: 'aung.hein@example.com',
-  avatarUrl: 'https://placehold.co/100x100.png',
-  learningGoals: 'I want to improve my SAT Math score by at least 100 points, focusing on advanced algebra and geometry problems. I also want to get more confident with time management during the test.',
-  timezone: 'Asia/Yangon',
-};
-
 export default function ProfilePage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [student, setStudent] = useState<Student | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState(mockStudent.avatarUrl);
+  const [isFetchingProfile, setIsFetchingProfile] = useState(true);
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
   const { toast } = useToast();
   
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      name: mockStudent.name,
-      avatarUrl: mockStudent.avatarUrl,
-      learningGoals: mockStudent.learningGoals || "",
-      timezone: mockStudent.timezone || "",
+      name: "",
+      avatarUrl: "",
+      learningGoals: "",
+      timezone: "",
     },
   });
   
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        setIsFetchingProfile(true);
+        if (currentUser) {
+            setUser(currentUser);
+            const fetchedStudent = await getStudentById(currentUser.uid);
+            if (fetchedStudent) {
+                setStudent(fetchedStudent);
+                form.reset({
+                    name: fetchedStudent.name,
+                    avatarUrl: fetchedStudent.avatarUrl,
+                    learningGoals: fetchedStudent.learningGoals || "",
+                    timezone: fetchedStudent.timezone || "",
+                });
+                setAvatarPreview(fetchedStudent.avatarUrl);
+            }
+        } else {
+            setUser(null);
+            setStudent(null);
+        }
+        setIsFetchingProfile(false);
+    });
+
+    return () => unsubscribe();
+  }, [form]);
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -78,22 +101,38 @@ export default function ProfilePage() {
   };
 
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
+    if (!user) {
+        toast({ title: "Not Authenticated", description: "You must be logged in.", variant: "destructive" });
+        return;
+    }
     setIsLoading(true);
-    console.log("Updating student profile:", data);
     
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    mockStudent.name = data.name;
-    mockStudent.avatarUrl = avatarPreview;
-    mockStudent.learningGoals = data.learningGoals;
-    mockStudent.timezone = data.timezone;
-    
-    setIsLoading(false);
-    toast({
-      title: "Profile Updated!",
-      description: "Your changes have been saved successfully.",
-    });
+    try {
+        await updateStudentProfile(user.uid, data);
+        toast({
+          title: "Profile Updated!",
+          description: "Your changes have been saved successfully.",
+        });
+    } catch (error) {
+        toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
+    } finally {
+        setIsLoading(false);
+    }
   };
+
+  if (isFetchingProfile) {
+    return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+  
+  if (!user || !student) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your profile.</p>
+        <Button asChild className="mt-4"><Link href="/student/login">Go to Login</Link></Button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex justify-center w-full">
@@ -119,7 +158,7 @@ export default function ProfilePage() {
                           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                               <Avatar className="h-20 w-20">
                                   <AvatarImage src={avatarPreview} data-ai-hint="person" />
-                                  <AvatarFallback>{mockStudent.name?.charAt(0)}</AvatarFallback>
+                                  <AvatarFallback>{student.name?.charAt(0)}</AvatarFallback>
                               </Avatar>
                                <Button asChild variant="outline">
                                   <label htmlFor="avatar-upload" className="cursor-pointer">
@@ -155,7 +194,7 @@ export default function ProfilePage() {
               <CardContent className="space-y-6">
                  <div>
                     <FormLabel>Email Address</FormLabel>
-                    <Input type="email" value={mockStudent.email} disabled className="mt-2 bg-muted/50" />
+                    <Input type="email" value={student.email} disabled className="mt-2 bg-muted/50" />
                     <FormDescription className="mt-2">Your email address cannot be changed.</FormDescription>
                 </div>
                 
