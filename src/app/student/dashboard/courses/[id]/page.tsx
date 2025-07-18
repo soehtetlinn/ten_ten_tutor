@@ -1,4 +1,3 @@
-
 // src/app/student/dashboard/courses/[id]/page.tsx
 'use client'; 
 
@@ -8,7 +7,7 @@ import { getCourseById } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2 } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO } from 'date-fns';
 import { format as formatTz, toZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
@@ -134,36 +133,6 @@ export default function EnrolledCoursePage() {
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
 
-  // Load booked sessions from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined' && id) {
-        const storedBookings = localStorage.getItem(`bookings_${id}`);
-        if (storedBookings) {
-            const parsedBookings = JSON.parse(storedBookings);
-            // Dates need to be parsed from string
-            for (const key in parsedBookings) {
-                parsedBookings[key].date = parseISO(parsedBookings[key].date);
-            }
-            setBookedSessions(parsedBookings);
-        }
-    }
-  }, [id]);
-
-  useEffect(() => {
-    setIsClient(true);
-    async function fetchCourse() {
-        if (id) {
-            const fetchedCourse = await getCourseById(id);
-            if (fetchedCourse) {
-                setCourse(fetchedCourse);
-            } else {
-                notFound();
-            }
-        }
-    }
-    fetchCourse();
-  }, [id]);
-
   const availableDays = useMemo(() => {
     if (!course?.instructor) return [];
     const days = new Set<string>();
@@ -211,6 +180,38 @@ export default function EnrolledCoursePage() {
 
   const availableSlots = date && course?.instructor ? calculateAvailableSlots(date, course.instructor) : [];
   
+
+  // Load booked sessions from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && id) {
+        const storedBookings = localStorage.getItem(`bookings_${id}`);
+        if (storedBookings) {
+            const parsedBookings = JSON.parse(storedBookings);
+            // Dates need to be parsed from string
+            for (const key in parsedBookings) {
+                parsedBookings[key].date = parseISO(parsedBookings[key].date);
+            }
+            setBookedSessions(parsedBookings);
+        }
+    }
+  }, [id]);
+
+  useEffect(() => {
+    setIsClient(true);
+    async function fetchCourse() {
+        if (id) {
+            const fetchedCourse = await getCourseById(id);
+            if (fetchedCourse) {
+                setCourse(fetchedCourse);
+            } else {
+                notFound();
+            }
+        }
+    }
+    fetchCourse();
+  }, [id]);
+
+  
   const handleDateSelect = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
     setSelectedTime(null); // Reset time when date changes
@@ -225,7 +226,7 @@ export default function EnrolledCoursePage() {
           localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookedSessions));
 
           // Add to the global appointments list for the instructor
-          const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
+          const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
           const newAppointment: Appointment = {
             id: Date.now(), // Use timestamp for a unique ID
             courseId: course.id,
@@ -361,7 +362,10 @@ export default function EnrolledCoursePage() {
                                             {booking.status === 'confirmed' ? (
                                                 <Button size="sm" variant="outline" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
                                             ) : (
-                                                <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel Request</Button>
+                                                <div className="flex gap-2 w-full">
+                                                    <Button size="sm" variant="outline" className="w-full"><Pencil size={16} className="mr-2"/>Reschedule</Button>
+                                                    <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel</Button>
+                                                </div>
                                             )}
                                         </div>
                                     </div>
