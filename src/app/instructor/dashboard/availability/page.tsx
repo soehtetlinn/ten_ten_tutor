@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, Trash2, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Check, X, Pencil } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour, compareAsc } from 'date-fns';
+import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour, compareAsc, parseISO } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -57,6 +57,7 @@ type Appointment = {
     id: number;
     courseId: string;
     courseTitle: string;
+    studentId: string;
     studentName: string;
     studentAvatar: string;
     date: string;
@@ -328,12 +329,21 @@ export default function AvailabilityPage() {
     .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
     [appointments]
   );
-
+  
   const upcomingAppointments = useMemo(() => appointments
     .filter(a => a.status === 'confirmed')
     .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
     [appointments]
   );
+  
+  const [calendarDate, setCalendarDate] = useState<Date | undefined>(new Date());
+  const bookedDays = useMemo(() => upcomingAppointments.map(a => parseISO(`${a.date}T00:00:00`)), [upcomingAppointments]);
+  
+  const appointmentsOnSelectedDate = useMemo(() => {
+    if (!calendarDate) return [];
+    const dateKey = format(calendarDate, 'yyyy-MM-dd');
+    return upcomingAppointments.filter(a => a.date === dateKey);
+  }, [calendarDate, upcomingAppointments]);
 
   if (!isClient || isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -358,7 +368,7 @@ export default function AvailabilityPage() {
           </div>
       </div>
 
-       <div className="grid lg:grid-cols-3 gap-6">
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
@@ -367,7 +377,7 @@ export default function AvailabilityPage() {
                         <CardTitle>My Calendar</CardTitle>
                         <CardDescription>A view of your available hours and appointments.</CardDescription>
                     </div>
-                     <div className="flex items-center gap-4">
+                     <div className="flex items-center gap-4 flex-wrap">
                         <div className="w-full sm:w-64">
                             <Label>Display Timezone</Label>
                              <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
@@ -452,10 +462,10 @@ export default function AvailabilityPage() {
                 <CardHeader>
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                         <div>
-                            <CardTitle>Upcoming Appointments</CardTitle>
+                            <CardTitle>Upcoming Schedule</CardTitle>
                             <CardDescription>Your confirmed classes.</CardDescription>
                         </div>
-                        <div className="w-full sm:w-48">
+                         <div className="w-full sm:w-48">
                             <Select value={appointmentsTimezone} onValueChange={setAppointmentsTimezone}>
                                 <SelectTrigger className="h-8 text-xs"><SelectValue/></SelectTrigger>
                                 <SelectContent>
@@ -466,9 +476,18 @@ export default function AvailabilityPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    {upcomingAppointments.length > 0 ? (
-                        <div className="space-y-4">
-                            {upcomingAppointments.map(appt => {
+                    <Calendar
+                        mode="single"
+                        selected={calendarDate}
+                        onSelect={setCalendarDate}
+                        modifiers={{ booked: bookedDays }}
+                        modifiersStyles={{ booked: { border: "2px solid hsl(var(--primary))" } }}
+                        className="rounded-md border"
+                    />
+                    <div className="mt-4 space-y-2">
+                        <h4 className="font-semibold text-center">{calendarDate ? format(calendarDate, 'eeee, MMM d') : 'Select a date'}</h4>
+                        {appointmentsOnSelectedDate.length > 0 ? (
+                           appointmentsOnSelectedDate.map(appt => {
                                 const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
                                 return (
                                 <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
@@ -481,14 +500,14 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{formatTz(apptDateTime, 'eeee, MMM d')} at {formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
+                                        <p className="text-sm text-muted-foreground">{formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
                                     </div>
                                 </div>
-                            )})}
-                        </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground text-center py-4">No upcoming appointments.</p>
-                    )}
+                            )})
+                        ) : (
+                           <p className="text-sm text-muted-foreground text-center py-4">No appointments on this date.</p>
+                        )}
+                    </div>
                 </CardContent>
             </Card>
           <Card>
