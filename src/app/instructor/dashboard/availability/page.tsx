@@ -88,12 +88,8 @@ export default function AvailabilityPage() {
   // Load appointments from localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
-        const storedAppointments = localStorage.getItem('appointments');
-        if (storedAppointments) {
-            setAppointments(JSON.parse(storedAppointments));
-        } else {
-            setAppointments([]); // Default to empty array
-        }
+        localStorage.removeItem('appointments'); // Clear previous data
+        setAppointments([]); // Default to empty array
         setIsClient(true);
     }
   }, []);
