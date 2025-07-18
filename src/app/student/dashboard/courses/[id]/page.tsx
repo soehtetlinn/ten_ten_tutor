@@ -486,6 +486,7 @@ export default function EnrolledCoursePage() {
                     })}
                 </CardContent>
             </Card>
+            {/*
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2">
@@ -566,6 +567,7 @@ export default function EnrolledCoursePage() {
                   </div>
                 </CardContent>
              </Card>
+            */}
           </div>
 
           {/* Right Column (Sticky) */}
