@@ -310,23 +310,16 @@ export default function AvailabilityPage() {
 
   const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
     const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
-    const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
-    const zonedTime = toZonedTime(naiveDateTime, instructorTimezone);
-    return formatTz(zonedTime, 'p', { timeZone: targetTimezone });
+    // The stored time is neutral (UTC). We convert it to the target timezone for display.
+    const utcTime = fromZonedTime(naiveDateTime, 'Etc/UTC');
+    return formatTz(utcTime, 'p', { timeZone: targetTimezone });
   }
 
   const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-      const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
-      const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
-      const zonedTime = toZonedTime(naiveDateTime, instructorTimezone);
-      return formatTz(zonedTime, 'eeee, MMM d \'at\' p', { timeZone: targetTimezone });
-  }
-
-  const getDateInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-      const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
-      const instructorTimezone = instructor?.timezone || 'Asia/Yangon';
-      const zonedTime = toZonedTime(naiveDateTime, instructorTimezone);
-      return formatTz(zonedTime, 'eeee, MMM d', { timeZone: targetTimezone });
+    const naiveDateTime = parse(`${dateStr} ${timeStr}`, 'yyyy-MM-dd HH:mm', new Date());
+    // The stored time is neutral (UTC). We convert it to the target timezone for display.
+    const utcTime = fromZonedTime(naiveDateTime, 'Etc/UTC');
+    return formatTz(utcTime, 'eeee, MMM d \'at\' p', { timeZone: targetTimezone });
   }
 
   return (
