@@ -9,13 +9,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Calendar } from '@/components/ui/calendar';
 import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO } from 'date-fns';
-import { format as formatTz, toZonedTime } from 'date-fns-tz';
+import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange, Student } from '@/lib/types';
+import type { Course, TimeRange, Student, Instructor } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
@@ -44,74 +44,70 @@ type Appointment = {
 
 const timezones = [
     { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
-    { value: 'Etc/GMT+11', label: '(GMT-11:00) Coordinated Universal Time-11' },
     { value: 'Pacific/Honolulu', label: '(GMT-10:00) Hawaii' },
     { value: 'America/Anchorage', label: '(GMT-09:00) Alaska' },
     { value: 'America/Los_Angeles', label: '(GMT-08:00) Pacific Time (US & Canada)' },
     { value: 'America/Denver', label: '(GMT-07:00) Mountain Time (US & Canada)' },
     { value: 'America/Chicago', label: '(GMT-06:00) Central Time (US & Canada)' },
     { value: 'America/New_York', label: '(GMT-05:00) Eastern Time (US & Canada)' },
-    { value: 'America/Halifax', label: '(GMT-04:00) Atlantic Time (Canada)' },
     { value: 'America/Buenos_Aires', label: '(GMT-03:00) Buenos Aires' },
-    { value: 'Etc/GMT+2', label: '(GMT-02:00) Coordinated Universal Time-02' },
-    { value: 'Atlantic/Azores', label: '(GMT-01:00) Azores' },
     { value: 'Europe/London', label: '(GMT+00:00) London, Dublin' },
     { value: 'Europe/Paris', label: '(GMT+01:00) Paris, Berlin, Rome' },
-    { value: 'Europe/Athens', label: '(GMT+02:00) Athens, Cairo' },
-    { value: 'Europe/Moscow', label: '(GMT+03:00) Moscow, Istanbul' },
-    { value: 'Asia/Dubai', label: '(GMT+04:00) Dubai' },
-    { value: 'Asia/Karachi', label: '(GMT+05:00) Islamabad, Karachi' },
     { value: 'Asia/Kolkata', label: '(GMT+05:30) Mumbai, New Delhi' },
-    { value: 'Asia/Dhaka', label: '(GMT+06:00) Dhaka' },
     { value: 'Asia/Yangon', label: '(GMT+06:30) Yangon' },
     { value: 'Asia/Bangkok', label: '(GMT+07:00) Bangkok, Jakarta' },
-    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong, Beijing' },
+    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong' },
     { value: 'Asia/Tokyo', label: '(GMT+09:00) Tokyo, Seoul' },
-    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney, Guam' },
-    { value: 'Pacific/Guadalcanal', label: '(GMT+11:00) Solomon Islands' },
+    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney' },
     { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
 ];
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function calculateAvailableSlots(date: Date, instructor: Course['instructor']): string[] {
-    if (!instructor?.weeklyAvailability) return [];
-    
-    const settingsTimezone = instructor.timezone || 'Asia/Yangon';
+function calculateAvailableSlots(date: Date, instructor: Instructor, studentTimezone: string): string[] {
+    if (!instructor) return [];
+
+    const instructorTimezone = instructor.timezone || 'Asia/Yangon';
     const dateKey = format(date, 'yyyy-MM-dd');
     const dayOfWeek = daysOfWeek[getDay(date)];
-    
-    const override = instructor.dateOverrides?.[dateKey];
 
+    const override = instructor.dateOverrides?.[dateKey];
     let effectiveRanges: TimeRange[] = [];
 
     if (override) {
-        if (override.isUnavailable) {
-            return []; // Completely unavailable
-        }
-        if (override.timeRanges && override.timeRanges.length > 0) {
-            effectiveRanges = override.timeRanges;
-        } else {
-            effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
-        }
+        if (override.isUnavailable) return [];
+        effectiveRanges = (override.timeRanges && override.timeRanges.length > 0)
+            ? override.timeRanges
+            : instructor.weeklyAvailability?.[dayOfWeek] || [];
     } else {
-        effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
+        effectiveRanges = instructor.weeklyAvailability?.[dayOfWeek] || [];
     }
     
     if (effectiveRanges.length === 0) return [];
-    
+
     const allSlots: string[] = [];
     effectiveRanges.forEach(range => {
-        let currentTime = parse(range.from, 'HH:mm', date);
-        const endTime = parse(range.to, 'HH:mm', date);
+        // 1. Create a date object in the *instructor's* timezone
+        const instructorStartTime = fromZonedTime(`${dateKey} ${range.from}`, instructorTimezone);
+        const instructorEndTime = fromZonedTime(`${dateKey} ${range.to}`, instructorTimezone);
+        
+        let currentTimeInInstructorTz = instructorStartTime;
 
-        while (currentTime < endTime) {
-            allSlots.push(format(currentTime, 'HH:mm'));
-            currentTime = addMinutes(currentTime, 30);
+        while (currentTimeInInstructorTz < instructorEndTime) {
+            // 2. Convert each slot to the student's selected timezone
+            const studentTime = toZonedTime(currentTimeInInstructorTz, studentTimezone);
+            
+            // 3. Only add the slot if it's still on the same calendar day for the student
+            if (format(studentTime, 'yyyy-MM-dd') === format(toZonedTime(date, studentTimezone), 'yyyy-MM-dd')) {
+                 allSlots.push(format(studentTime, 'HH:mm'));
+            }
+            
+            currentTimeInInstructorTz = addMinutes(currentTimeInInstructorTz, 30);
         }
     });
     
-    return allSlots.sort();
+    // Sort and remove duplicates
+    return [...new Set(allSlots)].sort();
 }
 
 
@@ -146,6 +142,9 @@ export default function EnrolledCoursePage() {
       if (currentUser) {
           const fetchedStudent = await getStudentById(currentUser.uid);
           setStudent(fetchedStudent);
+          if (fetchedStudent?.timezone) {
+            setDisplayTimezone(fetchedStudent.timezone);
+          }
       }
     });
     return () => unsubscribe();
@@ -198,8 +197,8 @@ export default function EnrolledCoursePage() {
 
   const availableSlots = useMemo(() => {
     if (!date || !course?.instructor) return [];
-    return calculateAvailableSlots(date, course.instructor);
-  }, [date, course?.instructor])
+    return calculateAvailableSlots(date, course.instructor, displayTimezone);
+  }, [date, course?.instructor, displayTimezone]);
   
 
   useEffect(() => {
@@ -275,7 +274,17 @@ export default function EnrolledCoursePage() {
 
   const handleBookSession = (sessionId: number) => {
       if (date && selectedTime && course && user && student) {
-          const newBooking = { date, time: selectedTime, status: 'pending' as const };
+
+          // The selectedTime is in the student's displayTimezone.
+          // We must convert it back to the instructor's timezone to store it universally.
+          const studentDateTime = fromZonedTime(`${format(date, 'yyyy-MM-dd')} ${selectedTime}`, displayTimezone);
+          const instructorTimezone = course.instructor.timezone || 'Asia/Yangon';
+          const instructorDateTime = toZonedTime(studentDateTime, instructorTimezone);
+          
+          const storedDate = format(instructorDateTime, 'yyyy-MM-dd');
+          const storedTime = format(instructorDateTime, 'HH:mm');
+
+          const newBooking = { date: date, time: selectedTime, status: 'pending' as const };
           const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
           setBookedSessions(newBookedSessions);
           
@@ -290,8 +299,8 @@ export default function EnrolledCoursePage() {
             studentId: user.uid,
             studentName: student.name, 
             studentAvatar: student.avatarUrl || 'https://placehold.co/100x100.png',
-            date: format(date, 'yyyy-MM-dd'),
-            time: selectedTime,
+            date: storedDate,
+            time: storedTime,
             status: 'pending'
           };
           allAppointments.push(newAppointment);
@@ -312,6 +321,13 @@ export default function EnrolledCoursePage() {
       const bookingToCancel = bookedSessions[sessionId];
       if (!bookingToCancel) return;
 
+      // Convert local time back to instructor time to find the correct one to delete
+      const studentDateTime = fromZonedTime(`${format(bookingToCancel.date, 'yyyy-MM-dd')} ${bookingToCancel.time}`, displayTimezone);
+      const instructorTimezone = course!.instructor.timezone || 'Asia/Yangon';
+      const instructorDateTime = toZonedTime(studentDateTime, instructorTimezone);
+      const storedDate = format(instructorDateTime, 'yyyy-MM-dd');
+      const storedTime = format(instructorDateTime, 'HH:mm');
+
       const newBookings = {...bookedSessions};
       delete newBookings[sessionId];
       setBookedSessions(newBookings);
@@ -322,7 +338,7 @@ export default function EnrolledCoursePage() {
       // Remove from global appointments list
       let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
       allAppointments = allAppointments.filter(appt => 
-          !(appt.courseId === id && appt.date === format(bookingToCancel.date, 'yyyy-MM-dd') && appt.time === bookingToCancel.time && appt.studentId === user.uid)
+          !(appt.courseId === id && appt.date === storedDate && appt.time === storedTime && appt.studentId === user.uid)
       );
       localStorage.setItem('appointments', JSON.stringify(allAppointments));
 
@@ -354,7 +370,7 @@ export default function EnrolledCoursePage() {
   const isSlotAvailable = (slotDateTime: Date) => {
     if (!course?.instructor) return false;
     const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: course.instructor.timezone || 'Asia/Yangon'});
-    const available = calculateAvailableSlots(slotDateTime, course.instructor);
+    const available = calculateAvailableSlots(slotDateTime, course.instructor, displayTimezone);
     return available.includes(timeToCheck);
   };
   
@@ -393,6 +409,14 @@ export default function EnrolledCoursePage() {
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => {
                         const booking = bookedSessions[index];
+                        
+                        let displayDateTime = '';
+                        if (booking) {
+                            const instructorDateTime = fromZonedTime(`${format(booking.date, 'yyyy-MM-dd')} ${booking.time}`, 'utc'); // Treat stored as UTC first
+                            const studentDisplayTime = toZonedTime(instructorDateTime, displayTimezone);
+                            displayDateTime = `${formatTz(studentDisplayTime, 'MMM d, p', { timeZone: displayTimezone })}`;
+                        }
+
                         return (
                              <div key={index} className="flex flex-col sm:flex-row items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl">{`S${index+1}`}</div>
@@ -417,7 +441,7 @@ export default function EnrolledCoursePage() {
                                             <div className="flex flex-col gap-2 items-center sm:items-end">
                                                 <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
                                                     <CheckCircle size={16}/>
-                                                    <span>Booked: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                                    <span>Booked: {displayDateTime}</span>
                                                 </div>
                                                 <Button size="sm" variant="default" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
                                             </div>
@@ -425,7 +449,7 @@ export default function EnrolledCoursePage() {
                                             <div className="flex flex-col gap-2 items-center sm:items-end">
                                                 <div className="flex items-center justify-center sm:justify-end gap-2 text-amber-500 font-semibold text-sm p-2 rounded-md bg-amber-500/10">
                                                     <Clock size={16}/>
-                                                    <span>Pending: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                                    <span>Pending: {displayDateTime}</span>
                                                 </div>
                                                  <div className="flex gap-2 w-full">
                                                     <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel</Button>
@@ -443,36 +467,47 @@ export default function EnrolledCoursePage() {
                                                 <DialogTitle>Book: {session.title}</DialogTitle>
                                                 <DialogDescription>Select a date and time with {instructor.name}.</DialogDescription>
                                             </DialogHeader>
-                                            <div className="flex flex-col items-center">
-                                                <Calendar
-                                                    mode="single"
-                                                    selected={date}
-                                                    onSelect={handleDateSelect}
-                                                    disabled={(d) => d < today}
-                                                    modifiers={{ available: availableDays }}
-                                                    modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
-                                                    className="rounded-md border p-0"
-                                                />
-                                                {date && (
-                                                <div className="mt-4 w-full">
-                                                    <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
-                                                    {availableSlots.length > 0 ? (
-                                                    <div className="grid grid-cols-3 gap-2">
-                                                        {availableSlots.map(time => (
-                                                        <Button 
-                                                            key={time} 
-                                                            variant={selectedTime === time ? "default" : "outline"}
-                                                            onClick={() => setSelectedTime(time)}
-                                                        >
-                                                            {time}
-                                                        </Button>
-                                                        ))}
+                                            <div className="space-y-4">
+                                                <div>
+                                                    <Label>Your Timezone</Label>
+                                                    <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
+                                                        <SelectTrigger><SelectValue/></SelectTrigger>
+                                                        <SelectContent>
+                                                            {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="flex flex-col items-center">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={date}
+                                                        onSelect={handleDateSelect}
+                                                        disabled={(d) => d < today}
+                                                        modifiers={{ available: availableDays }}
+                                                        modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
+                                                        className="rounded-md border p-0"
+                                                    />
+                                                    {date && (
+                                                    <div className="mt-4 w-full">
+                                                        <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
+                                                        {availableSlots.length > 0 ? (
+                                                        <div className="grid grid-cols-3 gap-2">
+                                                            {availableSlots.map(time => (
+                                                            <Button 
+                                                                key={time} 
+                                                                variant={selectedTime === time ? "default" : "outline"}
+                                                                onClick={() => setSelectedTime(time)}
+                                                            >
+                                                                {time}
+                                                            </Button>
+                                                            ))}
+                                                        </div>
+                                                        ) : (
+                                                        <p className="text-center text-sm text-muted-foreground py-2">No available slots.</p>
+                                                        )}
                                                     </div>
-                                                    ) : (
-                                                    <p className="text-center text-sm text-muted-foreground py-2">No available slots.</p>
                                                     )}
                                                 </div>
-                                                )}
                                             </div>
                                             <Button onClick={() => handleBookSession(index)} disabled={!date || !selectedTime} className="w-full mt-4">
                                                 Request Booking
@@ -486,88 +521,6 @@ export default function EnrolledCoursePage() {
                     })}
                 </CardContent>
             </Card>
-            {/*
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2">
-                       <Clock size={20} /> Tutor's Weekly Schedule
-                    </CardTitle>
-                    <CardDescription>View {instructor.name}'s availability.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                   <div className="flex items-center justify-between gap-4">
-                        <div className="w-full sm:w-64">
-                          <Label className="text-xs">Timezone</Label>
-                           <Select value={displayTimezone} onValueChange={setDisplayTimezone}>
-                              <SelectTrigger className="h-9"><SelectValue/></SelectTrigger>
-                              <SelectContent>
-                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
-                              </SelectContent>
-                          </Select>
-                      </div>
-                      <div className="flex items-center gap-2 self-end">
-                          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
-                          <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
-                      </div>
-                   </div>
-                   <div className="overflow-x-auto">
-                     <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[500px] border-l border-t">
-                      <div>&nbsp;</div>
-                      {weekDays.map(day => (
-                          <div key={day.toString()} className="text-center font-semibold p-2 border-b border-r">
-                              <p className="text-xs text-muted-foreground">{format(day, 'EEE')}</p>
-                              <p className="text-base">{format(day, 'd')}</p>
-                          </div>
-                      ))}
-
-                      {displayTimeSlots.map((slot, slotIndex) => {
-                          const isHour = slot.getMinutes() === 0;
-                          const displayedTime = formatTz(slot, 'HH:mm', { timeZone: displayTimezone });
-
-                          return (
-                            <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
-                                <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 h-0 flex items-end justify-end">
-                                    {isHour && <span className="relative -top-2">{displayedTime}</span>}
-                                </div>
-                                {weekDays.map((day, dayIndex) => {
-                                    const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), displayTimezone);
-                                    
-                                    const bookedSession = getBookedSessionForSlot(currentSlotDateTime);
-                                    const available = isSlotAvailable(currentSlotDateTime) && !bookedSession;
-                                    
-                                    const cellClasses = `flex flex-col border-r border-b`;
-                                    const timeSlotClasses = `h-6 flex-grow`;
-                                    
-                                    if (bookedSession) {
-                                        return (
-                                            <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
-                                                <div className={`${timeSlotClasses} p-1 text-xs ${bookedSession.status === 'confirmed' ? 'bg-primary/20' : 'bg-amber-500/20'} text-primary-foreground`}>
-                                                    Booked
-                                                </div>
-                                            </div>
-                                        )
-                                    }
-                                    return (
-                                        <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
-                                            <div className={`${timeSlotClasses} ${available ? 'bg-green-500/10' : ''}`}>
-                                                &nbsp;
-                                            </div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                          )
-                      })}
-                     </div>
-                   </div>
-                    <div className="flex items-center gap-4 text-xs">
-                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-green-500/10 border"/> Available</div>
-                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-primary/20 border"/> Confirmed</div>
-                      <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-amber-500/20 border"/> Pending</div>
-                  </div>
-                </CardContent>
-             </Card>
-            */}
           </div>
 
           {/* Right Column (Sticky) */}
@@ -605,3 +558,4 @@ export default function EnrolledCoursePage() {
     </div>
   );
 }
+
