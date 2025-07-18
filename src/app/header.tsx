@@ -99,7 +99,7 @@ const MobileNav = ({
             </div>
           ) : isLoggedIn ? (
             <>
-              {isInstructor && (
+              {isInstructor ? (
                 <>
                   <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
                   {instructorDashboardLinks.map((link) => (
@@ -114,8 +114,7 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              )}
-              {isStudent && (
+              ) : isStudent ? (
                 <>
                   <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
                   {studentDashboardLinks.map((link) => (
@@ -130,7 +129,7 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              )}
+              ) : null}
                <div className="my-2 border-b"></div>
                 <button
                   onClick={() => {
