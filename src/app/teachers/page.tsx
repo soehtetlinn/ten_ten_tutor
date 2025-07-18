@@ -90,11 +90,11 @@ export default function BrowseTeachersPage() {
             </Card>
 
             {isLoading ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
                     {[...Array(8)].map((_, i) => <TeacherSkeleton key={i} />)}
                 </div>
             ) : filteredInstructors.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
                     {filteredInstructors.map((instructor) => (
                         <TeacherCard key={instructor.id} instructor={instructor} />
                     ))}
