@@ -1,3 +1,4 @@
+
 // src/components/header.tsx
 "use client";
 
@@ -14,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -45,6 +46,7 @@ const instructorDashboardLinks = [
 export default function Header() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
 
@@ -63,6 +65,7 @@ export default function Header() {
       } else {
         setUserType(null);
       }
+      setIsAuthLoading(false);
     });
 
     // Cleanup subscription on unmount
@@ -86,6 +89,92 @@ export default function Header() {
   const isLoggedIn = !!user;
   const isInstructor = userType === 'instructor';
   const isStudent = userType === 'student';
+
+  const AuthContent = () => {
+    if (isAuthLoading) {
+        return <Loader2 className="h-5 w-5 animate-spin" />;
+    }
+    
+    if (isLoggedIn) {
+        return (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost">
+                  My Account
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {isInstructor && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/instructor/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Instructor Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {isStudent && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/student/dashboard">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Student Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                   <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>My Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                 <DropdownMenuSeparator />
+                 <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log Out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+        );
+    }
+
+    return (
+        <>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost">Log In</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                <Link href="/student/login">Log in as Student</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/instructor/login">Log in as Instructor</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                <Link href="/admin/dashboard">Admin Dashboard</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button>Sign Up</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                <Link href="/student/signup">Sign up as Student</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                <Link href="/instructor/signup">Sign up as Instructor</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+            </DropdownMenu>
+        </>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -187,81 +276,7 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-2">
-          {isLoggedIn ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost">
-                  My Account
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {isInstructor && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/instructor/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Instructor Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {isStudent && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/student/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Student Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                   <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-                 <DropdownMenuSeparator />
-                 <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log Out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost">Log In</Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href="/student/login">Log in as Student</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                     <Link href="/instructor/login">Log in as Instructor</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/dashboard">Admin Dashboard</Link>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button>Sign Up</Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem asChild>
-                    <Link href="/student/signup">Sign up as Student</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/instructor/signup">Sign up as Instructor</Link>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          )}
+          <AuthContent />
         </div>
       </div>
     </header>
