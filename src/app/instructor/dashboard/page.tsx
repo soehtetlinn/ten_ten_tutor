@@ -66,7 +66,7 @@ const DashboardContent = () => (
         </Card>
     </div>
 
-     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div className="grid md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -108,6 +108,21 @@ const DashboardContent = () => (
           <CardContent>
             <Button asChild>
               <Link href="/instructor/dashboard/earnings">View Earnings <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+             <div className="flex items-center justify-between">
+                <CardTitle className="font-headline">My Profile</CardTitle>
+                <User className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Update your public instructor profile.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/instructor/dashboard/settings">Edit Profile <ArrowRight className="ml-2" /></Link>
             </Button>
           </CardContent>
         </Card>
