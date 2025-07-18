@@ -20,6 +20,7 @@ type RawAppointment = {
     id: number;
     courseId: string;
     courseTitle: string;
+    studentId: string;
     studentName: string;
     studentAvatar: string;
     date: string;
@@ -77,6 +78,9 @@ export default function CalendarPage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, currentUser => {
         setUser(currentUser);
+        if (!currentUser) {
+            setIsLoading(false);
+        }
     });
     return () => unsubscribe();
   }, []);
@@ -84,14 +88,16 @@ export default function CalendarPage() {
   useEffect(() => {
     setIsClient(true);
     async function fetchAppointments() {
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined' || !user) return;
 
         setIsLoading(true);
-        const rawAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
-        const confirmedAppointments = rawAppointments.filter(a => a.status === 'confirmed');
+        const rawAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+        
+        // Filter appointments for the current user and where status is confirmed
+        const myConfirmedAppointments = rawAppointments.filter(a => a.studentId === user.uid && a.status === 'confirmed');
 
         const detailedAppointments = await Promise.all(
-            confirmedAppointments.map(async (appt) => {
+            myConfirmedAppointments.map(async (appt) => {
                 const course = await getCourseById(appt.courseId);
                 if (!course) return null;
                 return {
@@ -105,15 +111,17 @@ export default function CalendarPage() {
         setIsLoading(false);
     }
     
-    // Fetch on initial load
-    fetchAppointments();
-
-    // Re-fetch when window gets focus to catch updates from other tabs
-    window.addEventListener('focus', fetchAppointments);
-    return () => {
-        window.removeEventListener('focus', fetchAppointments);
+    if (user) {
+        fetchAppointments();
+        window.addEventListener('focus', fetchAppointments);
     }
-  }, []);
+
+    return () => {
+        if (user) {
+            window.removeEventListener('focus', fetchAppointments);
+        }
+    }
+  }, [user]);
 
   const weekStart = startOfWeek(currentDate);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
