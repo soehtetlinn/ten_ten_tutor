@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Check, X, Pencil } from 'lucide-react';
+import { Loader2, Plus, Trash2, Calendar as CalendarIcon, Check, X, Pencil, Video } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { format, getDay, startOfDay, addDays, startOfWeek, parse, setHours, setMinutes, isEqual, addMinutes, startOfHour, compareAsc, parseISO } from 'date-fns';
@@ -18,6 +18,7 @@ import { getInstructorById, updateInstructorProfile } from '@/lib/instructorServ
 import type { Instructor, WeeklyAvailability, DateOverride, DateOverrides } from '@/lib/types';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -278,7 +279,7 @@ export default function AvailabilityPage() {
   );
   
   const upcomingAppointments = useMemo(() => appointments
-    .filter(a => a.status === 'confirmed')
+    .filter(a => a.status === 'confirmed' && parseISO(`${a.date}T00:00:00`) >= startOfDay(new Date()) )
     .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
     [appointments]
   );
@@ -311,15 +312,136 @@ export default function AvailabilityPage() {
        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold font-headline">My Availability</h1>
-            <p className="text-muted-foreground mt-1">Your calendar automatically displays your saved weekly hours and date overrides.</p>
+            <p className="text-muted-foreground mt-1">Manage your weekly hours, overrides, and appointment requests.</p>
           </div>
       </div>
 
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-         
+          {/* This section is commented out as requested */}
+          {/*
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div>
+                  <CardTitle>My Calendar</CardTitle>
+                  <CardDescription>A view of your available hours and appointments.</CardDescription>
+                </div>
+                 <div className="flex items-center gap-4">
+                    <div className="w-full sm:w-64">
+                        <Label>Display Timezone</Label>
+                        <Select value={appointmentsTimezone} onValueChange={setAppointmentsTimezone}>
+                            <SelectTrigger><SelectValue/></SelectTrigger>
+                            <SelectContent>
+                                {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="flex items-center gap-2 self-end">
+                        <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}><ChevronLeft /></Button>
+                        <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}><ChevronRight /></Button>
+                        <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
+                    </div>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+                <div className="overflow-x-auto">
+                    <div className="grid grid-cols-[auto_repeat(7,1fr)] min-w-[800px] border-l border-t">
+                    <div className="sticky left-0 bg-background z-10">&nbsp;</div>
+                    {weekDays.map(day => (
+                        <div key={day.toString()} className="text-center font-semibold p-2 border-b border-r">
+                        <p className="text-sm text-muted-foreground">{format(day, 'EEE')}</p>
+                        <p className="text-xl">{format(day, 'd')}</p>
+                        </div>
+                    ))}
+
+                    {displayTimeSlots.map((slot, slotIndex) => {
+                        const isHour = slot.getMinutes() === 0;
+                        const displayedTime = formatTz(slot, 'HH:mm', { timeZone: appointmentsTimezone });
+
+                        return (
+                        <div key={slotIndex} className="grid grid-cols-[auto_repeat(7,1fr)] contents">
+                            <div className="text-xs text-muted-foreground text-right pr-2 -mt-2.5 sticky left-0 bg-background z-10 h-0 flex items-end justify-end">
+                            {isHour && <span className="relative -top-2">{displayedTime}</span>}
+                            </div>
+                            {weekDays.map((day, dayIndex) => {
+                            const currentSlotDateTime = toZonedTime(setHours(setMinutes(day, slot.getMinutes()), slot.getHours()), appointmentsTimezone);
+                            
+                            const appointmentInSlot = getAppointmentForSlot(currentSlotDateTime);
+                            const available = isSlotAvailable(currentSlotDateTime) && !appointmentInSlot;
+                            
+                            const cellClasses = `relative flex flex-col border-r border-b`;
+                            const timeSlotClasses = `h-10 flex-grow`;
+                            
+                            if (appointmentInSlot) {
+                                return (
+                                <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                    <div className={`${timeSlotClasses} p-1 text-xs ${appointmentInSlot.status === 'confirmed' ? 'bg-primary/20' : 'bg-amber-500/20'} text-primary-foreground overflow-hidden`}>
+                                        <p className="font-semibold">{appointmentInSlot.studentName}</p>
+                                        <p className="text-primary-foreground/80 truncate">{appointmentInSlot.courseTitle}</p>
+                                    </div>
+                                </div>
+                                )
+                            }
+                            return (
+                                <div key={`${dayIndex}-${slotIndex}`} className={cellClasses}>
+                                <div className={`${timeSlotClasses} ${available ? 'bg-green-500/10' : ''}`}>
+                                    &nbsp;
+                                </div>
+                                </div>
+                            )
+                            })}
+                        </div>
+                        )
+                    })}
+                    </div>
+                </div>
+                 <div className="flex items-center gap-4 mt-4 text-sm">
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-green-500/10 border"/> Available</div>
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-primary/20 border"/> Confirmed</div>
+                    <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-sm bg-amber-500/20 border"/> Pending</div>
+                </div>
+            </CardContent>
+          </Card>
+          */}
         </div>
         <div className="lg:col-span-1 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Appointments</CardTitle>
+                    <CardDescription>Your next confirmed classes, sorted by date.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ScrollArea className="h-72">
+                        {upcomingAppointments.length > 0 ? (
+                            <div className="space-y-4">
+                                {upcomingAppointments.map(appt => {
+                                    const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+                                    return (
+                                        <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
+                                            <Avatar className="h-10 w-10 mt-1">
+                                                <AvatarImage src={appt.studentAvatar} data-ai-hint="person" />
+                                                <AvatarFallback>{appt.studentName.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <div className="flex-1">
+                                                <p className="font-semibold">{appt.studentName}</p>
+                                                <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
+                                                  {appt.courseTitle}
+                                                </Link>
+                                                <p className="text-sm text-muted-foreground">{format(apptDateTime, 'eeee, MMM d')} at {formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
+                                            </div>
+                                             <Button size="icon" variant="ghost" className="h-8 w-8 mt-1"><Video size={16}/></Button>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground text-center py-4">No upcoming appointments.</p>
+                        )}
+                    </ScrollArea>
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader>
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
