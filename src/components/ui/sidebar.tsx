@@ -601,7 +601,7 @@ const SidebarMenuButton = React.forwardRef<
     const isTooltipDisabled = state === 'expanded' || isMobile;
 
     return (
-      <Tooltip disabled={isTooltipDisabled}>
+      <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent
           side="right"

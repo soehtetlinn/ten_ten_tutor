@@ -206,7 +206,7 @@ export default function EnrolledCoursePage() {
     const checkAppointments = () => {
       if (!course || !user) return;
 
-      const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
+      const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
       const courseAppointments = appointments.filter(a => a.courseId === course.id && a.studentId === user.uid);
       
       const newBookings: SessionBooking = {};
@@ -428,7 +428,6 @@ export default function EnrolledCoursePage() {
                                                     <span>Pending: {format(booking.date, 'MMM d')}, {booking.time}</span>
                                                 </div>
                                                  <div className="flex gap-2 w-full">
-                                                    <Button size="sm" variant="outline" className="w-full"><Pencil size={16} className="mr-2"/>Reschedule</Button>
                                                     <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel</Button>
                                                 </div>
                                             </div>

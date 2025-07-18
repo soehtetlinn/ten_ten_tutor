@@ -533,7 +533,6 @@ export default function AvailabilityPage() {
                                   <p className="text-sm text-center font-medium py-1">{format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'eeee, MMM d')} at {appt.time}</p>
                                    <div className="flex flex-wrap gap-2">
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'confirmed')}><Check size={16} className="text-green-500"/></Button>
-                                      <Button size="sm" variant="outline" className="flex-1"><Pencil size={16} /></Button>
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} className="text-destructive"/></Button>
                                   </div>
                               </div>
