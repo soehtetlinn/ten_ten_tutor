@@ -7,28 +7,33 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { conversations as mockConversations, messages as mockMessages, instructors } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 import { Send, MessageSquare, Loader2 } from 'lucide-react';
-import type { Conversation, Message } from '@/lib/types';
+import type { Conversation, Message, Instructor } from '@/lib/types';
 import { format, isToday, isYesterday } from 'date-fns';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Link from "next/link";
-
+import { getAllInstructors } from '@/lib/instructorService';
 
 export default function ChatPage() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
 
-  const [conversations, setConversations] = useState<Conversation[]>(mockConversations);
-  const [messages, setMessages] = useState<{[key: string]: Message[]}>(mockMessages);
-  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(conversations[0]?.id || null);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [messages, setMessages] = useState<{[key: string]: Message[]}>({});
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        const fetchedInstructors = await getAllInstructors();
+        setInstructors(fetchedInstructors);
+        // Here you would fetch real conversation data
+      }
       setIsLoading(false);
     });
     return () => unsubscribe();
@@ -102,36 +107,39 @@ export default function ChatPage() {
                 </CardHeader>
                 <ScrollArea className="flex-1">
                   <div className="space-y-1 p-2">
-                    {conversations
-                        .sort((a,b) => new Date(b.lastMessageTimestamp).getTime() - new Date(a.lastMessageTimestamp).getTime())
-                        .map(convo => {
-                            const otherParticipant = instructors.find(i => i.id === convo.participants.find(p => p !== currentUserId));
-                            if (!otherParticipant) return null;
+                    {conversations.length > 0 ? (
+                        conversations
+                            .sort((a,b) => new Date(b.lastMessageTimestamp).getTime() - new Date(a.lastMessageTimestamp).getTime())
+                            .map(convo => {
+                                const otherParticipant = instructors.find(i => i.id === convo.participants.find(p => p !== currentUserId));
+                                if (!otherParticipant) return null;
 
-                            return (
-                                <div 
-                                    key={convo.id} 
-                                    className={cn(
-                                        "flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors",
-                                        selectedConversationId === convo.id ? 'bg-secondary' : 'hover:bg-secondary/50'
-                                    )}
-                                    onClick={() => handleSelectConversation(convo.id)}
-                                >
-                                    <Avatar className="h-12 w-12">
-                                        <AvatarImage src={otherParticipant.avatarUrl} data-ai-hint="person" />
-                                        <AvatarFallback>{otherParticipant.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1 truncate">
-                                        <div className="flex justify-between items-center">
-                                            <p className="font-semibold truncate">{otherParticipant.name}</p>
-                                            <p className="text-xs text-muted-foreground">{formatTimestamp(convo.lastMessageTimestamp)}</p>
+                                return (
+                                    <div 
+                                        key={convo.id} 
+                                        className={cn(
+                                            "flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors",
+                                            selectedConversationId === convo.id ? 'bg-secondary' : 'hover:bg-secondary/50'
+                                        )}
+                                        onClick={() => handleSelectConversation(convo.id)}
+                                    >
+                                        <Avatar className="h-12 w-12">
+                                            <AvatarImage src={otherParticipant.avatarUrl} data-ai-hint="person" />
+                                            <AvatarFallback>{otherParticipant.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-1 truncate">
+                                            <div className="flex justify-between items-center">
+                                                <p className="font-semibold truncate">{otherParticipant.name}</p>
+                                                <p className="text-xs text-muted-foreground">{formatTimestamp(convo.lastMessageTimestamp)}</p>
+                                            </div>
+                                            <p className="text-sm text-muted-foreground truncate">{convo.lastMessage}</p>
                                         </div>
-                                        <p className="text-sm text-muted-foreground truncate">{convo.lastMessage}</p>
                                     </div>
-                                </div>
-                            )
-                        })
-                    }
+                                )
+                            })
+                    ) : (
+                        <div className="p-4 text-center text-sm text-muted-foreground">No conversations yet.</div>
+                    )}
                   </div>
                 </ScrollArea>
             </div>
@@ -139,36 +147,46 @@ export default function ChatPage() {
                 {selectedConversation ? (
                     <>
                         <div className="p-4 border-b flex items-center gap-4">
-                             <Avatar>
-                                <AvatarImage src={instructors.find(i => i.id === selectedConversation.participants.find(p => p !== currentUserId))?.avatarUrl} data-ai-hint="person" />
-                                <AvatarFallback>{instructors.find(i => i.id === selectedConversation.participants.find(p => p !== currentUserId))?.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <h3 className="font-semibold">{instructors.find(i => i.id === selectedConversation.participants.find(p => p !== currentUserId))?.name}</h3>
-                                <p className="text-xs text-muted-foreground">Active now</p>
-                            </div>
+                            {(() => {
+                                const otherParticipant = instructors.find(i => i.id === selectedConversation.participants.find(p => p !== currentUserId));
+                                return (
+                                    <>
+                                        <Avatar>
+                                            <AvatarImage src={otherParticipant?.avatarUrl} data-ai-hint="person" />
+                                            <AvatarFallback>{otherParticipant?.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <h3 className="font-semibold">{otherParticipant?.name}</h3>
+                                            <p className="text-xs text-muted-foreground">Active now</p>
+                                        </div>
+                                    </>
+                                );
+                            })()}
                         </div>
                         <ScrollArea className="flex-1 p-4">
                             <div className="space-y-4">
-                                {selectedMessages.map(msg => (
-                                    <div key={msg.id} className={cn(
-                                        "flex items-end gap-2",
-                                        msg.senderId === currentUserId ? 'justify-end' : 'justify-start'
-                                    )}>
-                                        {msg.senderId !== currentUserId && (
-                                             <Avatar className="h-8 w-8">
-                                                <AvatarImage src={instructors.find(i => i.id === msg.senderId)?.avatarUrl} data-ai-hint="person" />
-                                                <AvatarFallback>{instructors.find(i => i.id === msg.senderId)?.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                        )}
-                                        <div className={cn(
-                                            "max-w-xs lg:max-w-md p-3 rounded-lg",
-                                            msg.senderId === currentUserId ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'
+                                {selectedMessages.map(msg => {
+                                    const sender = msg.senderId === currentUserId ? null : instructors.find(i => i.id === msg.senderId);
+                                    return (
+                                        <div key={msg.id} className={cn(
+                                            "flex items-end gap-2",
+                                            msg.senderId === currentUserId ? 'justify-end' : 'justify-start'
                                         )}>
-                                            <p className="text-sm">{msg.content}</p>
+                                            {sender && (
+                                                <Avatar className="h-8 w-8">
+                                                    <AvatarImage src={sender.avatarUrl} data-ai-hint="person" />
+                                                    <AvatarFallback>{sender.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                            )}
+                                            <div className={cn(
+                                                "max-w-xs lg:max-w-md p-3 rounded-lg",
+                                                msg.senderId === currentUserId ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none'
+                                            )}>
+                                                <p className="text-sm">{msg.content}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </ScrollArea>
                         <div className="p-4 border-t">
