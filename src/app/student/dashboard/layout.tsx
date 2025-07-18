@@ -36,8 +36,8 @@ export default function StudentDashboardLayout({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Rewards">
-                  <Link href="#"><Award /><span>Rewards</span></Link>
+                <SidebarMenuButton asChild tooltip="Rewards (Coming Soon)" disabled>
+                  <Link href="/student/dashboard/rewards"><Award /><span>Rewards</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>

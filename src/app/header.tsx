@@ -18,6 +18,7 @@ import {
 import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -30,7 +31,7 @@ const studentDashboardLinks = [
     { href: "/student/dashboard/my-courses", label: "My Courses", icon: BookCopy },
     { href: "/student/dashboard/calendar", label: "My Calendar", icon: Calendar },
     { href: "/student/dashboard/chat", label: "Chat", icon: MessageSquare },
-    { href: "/student/dashboard/rewards", label: "Rewards", icon: Award },
+    { href: "/student/dashboard/rewards", label: "Rewards", icon: Award, disabled: true },
     { href: "/student/dashboard/profile", label: "My Profile", icon: User },
 ];
 
@@ -114,22 +115,25 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              ) : ( // Default to student if not an instructor
+              ) : isStudent ? (
                 <>
                   <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
                   {studentDashboardLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      onClick={() => setIsSheetOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                      onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
+                      className={cn(
+                        "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
+                        link.disabled && "opacity-50 pointer-events-none"
+                      )}
                     >
                       <link.icon className="h-5 w-5" />
                       <span>{link.label}</span>
                     </Link>
                   ))}
                 </>
-              )}
+              ) : null }
                <div className="my-2 border-b"></div>
                 <button
                   onClick={() => {
