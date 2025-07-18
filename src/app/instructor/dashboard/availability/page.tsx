@@ -1,3 +1,4 @@
+
 // src/app/instructor/dashboard/availability/page.tsx
 "use client";
 
@@ -91,8 +92,6 @@ export default function AvailabilityPage() {
         const storedAppointments = localStorage.getItem('appointments');
         if (storedAppointments) {
             setAppointments(JSON.parse(storedAppointments));
-        } else {
-            setAppointments([]); // Default to empty array if nothing is in storage
         }
         setIsClient(true);
     }
@@ -124,7 +123,9 @@ export default function AvailabilityPage() {
 
   const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
     try {
+      // This is the key fix: parse the date/time string with its original source timezone.
       const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
+      // Then format that absolute time into the target timezone.
       return formatTz(sourceDateTime, "eeee, MMM d 'at' p", { timeZone: targetTimezone });
     } catch (error) {
       console.error("Error formatting date-time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
@@ -134,6 +135,7 @@ export default function AvailabilityPage() {
 
   const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
     try {
+      // Same fix as above for just the time part.
       const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
       return formatTz(sourceDateTime, 'p', { timeZone: targetTimezone });
     } catch (error) {
