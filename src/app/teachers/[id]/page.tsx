@@ -150,21 +150,21 @@ export default function TeacherProfilePage() {
           <div className="lg:col-span-2 space-y-12">
             <Card>
               <CardContent className="pt-8">
-                <div className="flex flex-col sm:flex-row items-start gap-6">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                   <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg">
                     <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
                     <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
                   </Avatar>
-                  <div className="flex-1">
+                  <div className="flex-1 text-center sm:text-left">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
-                    <div className="flex items-center gap-4 mt-2">
+                    <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
                         <div className="flex items-center gap-1 text-amber-400">
                             <Star className="w-5 h-5 fill-current" />
                             <span className="font-bold text-foreground text-lg">{instructor.rating}</span>
                             <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
                         </div>
                     </div>
-                    <div className="flex flex-wrap gap-2 mt-4">
+                    <div className="flex flex-wrap gap-2 justify-center sm:justify-start mt-4">
                       {instructor.subjects.map((subject) => (
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
