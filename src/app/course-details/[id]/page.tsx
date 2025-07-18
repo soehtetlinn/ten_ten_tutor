@@ -23,6 +23,7 @@ export default function PublicCourseDetailPage() {
   const { toast } = useToast();
   const id = params.id as string;
   const [user, setUser] = useState<User | null>(null);
+  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -31,6 +32,12 @@ export default function PublicCourseDetailPage() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        const type = localStorage.getItem(`userType_${currentUser.uid}`);
+        setUserType(type === 'instructor' ? 'instructor' : 'student');
+      } else {
+        setUserType(null);
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -61,6 +68,7 @@ export default function PublicCourseDetailPage() {
 
   const handleEnroll = () => {
     if (!course) return;
+    
     if (!user) {
         toast({
             title: "Please log in",
@@ -70,6 +78,16 @@ export default function PublicCourseDetailPage() {
         router.push('/student/login');
         return;
     }
+
+    if (userType === 'instructor') {
+        toast({
+            title: "Action Not Allowed",
+            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
+            variant: "destructive"
+        });
+        return;
+    }
+
 
     setIsEnrolling(true);
 
