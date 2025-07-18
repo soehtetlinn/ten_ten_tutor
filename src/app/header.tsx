@@ -114,7 +114,7 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              ) : isStudent ? (
+              ) : ( // Use else to ensure only one block is rendered
                 <>
                   <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
                   {studentDashboardLinks.map((link) => (
@@ -129,7 +129,7 @@ const MobileNav = ({
                     </Link>
                   ))}
                 </>
-              ) : null}
+              )}
                <div className="my-2 border-b"></div>
                 <button
                   onClick={() => {
