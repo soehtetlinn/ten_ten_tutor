@@ -21,7 +21,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
             <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
           </Avatar>
         </Link>
-        <div className="flex-grow">
+        <div className="flex-grow min-w-0">
            <h3 className="font-bold text-lg font-headline leading-tight">
             <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
           </h3>
