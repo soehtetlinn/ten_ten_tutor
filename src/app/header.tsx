@@ -99,10 +99,10 @@ const MobileNav = ({
             </div>
           ) : isLoggedIn ? (
             <>
-              {isStudent && (
+              {isInstructor && (
                 <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                  {studentDashboardLinks.map((link) => (
+                  <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                  {instructorDashboardLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -115,10 +115,10 @@ const MobileNav = ({
                   ))}
                 </>
               )}
-              {isInstructor && (
+              {isStudent && (
                 <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
-                  {instructorDashboardLinks.map((link) => (
+                  <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                  {studentDashboardLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
