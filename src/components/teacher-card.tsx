@@ -32,7 +32,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
           </div>
            <div className="flex flex-wrap gap-1 mt-2">
               {instructor.subjects.slice(0,2).map((subject) => (
-                  <Badge key={subject} variant="secondary" className="text-xs">{subject}</Badge>
+                  <Badge key={subject} variant="secondary" className="text-xs whitespace-normal text-left">{subject}</Badge>
               ))}
           </div>
           <Button asChild size="sm" className="mt-3 w-full">
@@ -63,7 +63,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
           <p className="text-sm text-muted-foreground line-clamp-3 mt-2">{instructor.bio}</p>
           <div className="flex flex-wrap gap-2 justify-center mt-4">
               {instructor.subjects.slice(0,3).map((subject) => (
-                  <Badge key={subject} variant="secondary">{subject}</Badge>
+                  <Badge key={subject} variant="secondary" className="whitespace-normal text-left">{subject}</Badge>
               ))}
           </div>
         </CardContent>
