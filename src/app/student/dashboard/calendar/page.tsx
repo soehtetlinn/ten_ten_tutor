@@ -6,22 +6,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format, startOfDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, compareAsc } from 'date-fns';
-import { format as formatTz, toZonedTime } from 'date-fns-tz';
-import { Clock, BookOpen, ChevronLeft, ChevronRight, Video } from 'lucide-react';
+import { format, startOfDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, compareAsc, parseISO } from 'date-fns';
+import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
+import { Clock, BookOpen, ChevronLeft, ChevronRight, Video, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getCourseById } from '@/lib/courseService';
 import type { Course } from '@/lib/types';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
-// Mock data for student's booked sessions
-// In a real app, this would be fetched from the database for the logged-in student
-const mockAppointments = [
-    { id: 1, courseId: '1', date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', status: 'confirmed' },
-    { id: 2, courseId: '2', date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '09:00', status: 'confirmed' },
-    { id: 3, courseId: '2', date: format(addDays(new Date(), 2), 'yyyy-MM-dd'), time: '11:00', status: 'confirmed' },
-    { id: 4, courseId: '1', date: format(addDays(new Date(), 5), 'yyyy-MM-dd'), time: '10:00', status: 'confirmed' },
-];
+type RawAppointment = {
+    id: number;
+    courseId: string;
+    courseTitle: string;
+    studentName: string;
+    studentAvatar: string;
+    date: string;
+    time: string;
+    status: 'pending' | 'confirmed' | 'declined';
+}
 
 type Appointment = {
     id: number;
@@ -66,27 +70,49 @@ export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [displayTimezone, setDisplayTimezone] = useState<string>('Asia/Yangon');
   const [isClient, setIsClient] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+        setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
     setIsClient(true);
     async function fetchAppointments() {
+        if (typeof window === 'undefined') return;
+
         setIsLoading(true);
+        const rawAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]');
+        const confirmedAppointments = rawAppointments.filter(a => a.status === 'confirmed');
+
         const detailedAppointments = await Promise.all(
-            mockAppointments.map(async (appt) => {
+            confirmedAppointments.map(async (appt) => {
                 const course = await getCourseById(appt.courseId);
+                if (!course) return null;
                 return {
                     ...appt,
-                    course: course!,
+                    course: course,
                     dateTime: parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date()),
                 }
             })
         );
-        setAppointments(detailedAppointments.filter(a => a.course));
+        setAppointments(detailedAppointments.filter((a): a is Appointment => a !== null));
         setIsLoading(false);
     }
+    
+    // Fetch on initial load
     fetchAppointments();
+
+    // Re-fetch when window gets focus to catch updates from other tabs
+    window.addEventListener('focus', fetchAppointments);
+    return () => {
+        window.removeEventListener('focus', fetchAppointments);
+    }
   }, []);
 
   const weekStart = startOfWeek(currentDate);
@@ -109,22 +135,25 @@ export default function CalendarPage() {
 
   const getAppointmentForSlot = (slotDateTime: Date) => {
     return appointments.find(appt => {
-      const apptDateTimeInSystemTz = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date())
-      const apptDateTimeInTargetTz = toZonedTime(apptDateTimeInSystemTz, 'Asia/Yangon');
-      return isEqual(apptDateTimeInTargetTz, slotDateTime);
+      const apptDateTimeAsDate = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
+      // Instructor saves in their timezone, so we assume it's Yangon for now.
+      const apptDateTimeInSystemTz = fromZonedTime(apptDateTimeAsDate, 'Asia/Yangon');
+      return isEqual(apptDateTimeInSystemTz, slotDateTime);
     });
   }
 
   if (!isClient || isLoading) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold font-headline">My Calendar</h1>
-          <p className="text-muted-foreground mt-1">
-            Here are your upcoming classes.
-          </p>
-        </div>
-        <Card><CardHeader><CardTitle>Loading Calendar...</CardTitle></CardHeader><CardContent><p>Please wait.</p></CardContent></Card>
+      <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>
+    );
+  }
+  
+  if (!user) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-2xl font-semibold">Please Log In</h2>
+        <p className="mt-2 text-muted-foreground">You need to be logged in to view your calendar.</p>
+        <Button asChild className="mt-4"><Link href="/student/login">Go to Login</Link></Button>
       </div>
     );
   }

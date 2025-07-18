@@ -16,6 +16,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import type { Course, TimeRange } from '@/lib/types';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+
 
 type SessionBooking = {
     [sessionId: number]: {
@@ -116,6 +119,7 @@ export default function EnrolledCoursePage() {
   const { toast } = useToast();
   
   const [course, setCourse] = useState<Course | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   // State for the calendar in the dialog
@@ -132,6 +136,13 @@ export default function EnrolledCoursePage() {
 
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const availableDays = useMemo(() => {
     if (!course?.instructor) return [];
@@ -178,23 +189,80 @@ export default function EnrolledCoursePage() {
     return Array.from({ length: 48 }, (_, i) => addMinutes(start, i * 30));
   }, [displayTimezone, isClient]);
 
-  const availableSlots = date && course?.instructor ? calculateAvailableSlots(date, course.instructor) : [];
+  const availableSlots = useMemo(() => {
+    if (!date || !course?.instructor) return [];
+    return calculateAvailableSlots(date, course.instructor);
+  }, [date, course?.instructor])
   
 
   // Load booked sessions from localStorage on mount
   useEffect(() => {
-    if (typeof window !== 'undefined' && id) {
-        const storedBookings = localStorage.getItem(`bookings_${id}`);
-        if (storedBookings) {
-            const parsedBookings = JSON.parse(storedBookings);
-            // Dates need to be parsed from string
-            for (const key in parsedBookings) {
-                parsedBookings[key].date = parseISO(parsedBookings[key].date);
+    if (typeof window !== 'undefined' && id && user) {
+        const checkAppointments = () => {
+            const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+            const courseAppointments = appointments.filter(a => a.courseId === id);
+            
+            const newBookings: SessionBooking = {};
+            
+            // This is a simplification. In a real app, you would associate an appointment with a session index.
+            // For now, we find the first session that matches the appointment date/time.
+            courseAppointments.forEach(appt => {
+                const sessionIndex = course.sessionPlan.findIndex(s => {
+                    const booking = bookedSessions[course.sessionPlan.indexOf(s)];
+                    if (!booking) return false;
+                    return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time;
+                });
+
+                // A bit of a hack: Since we don't store session index on appointment, we search for it.
+                // A better approach would be to store sessionIndex when creating the appointment.
+                // For this demo, we'll find the first unbooked session and assume it's the one.
+                let targetSessionIndex = -1;
+                for (let i = 0; i < course.sessionPlan.length; i++) {
+                    if (!bookedSessions[i] || (format(bookedSessions[i].date, 'yyyy-MM-dd') === appt.date && bookedSessions[i].time === appt.time)) {
+                       const bookingForSession = bookedSessions[i];
+                       if (!bookingForSession || bookingForSession.status !== 'confirmed') {
+                         targetSessionIndex = i;
+                         break;
+                       }
+                    }
+                }
+
+                const matchedSession = Object.entries(bookedSessions).find(([_, booking]) => {
+                  return format(booking.date, 'yyyy-MM-dd') === appt.date && booking.time === appt.time
+                });
+
+
+                if(matchedSession) {
+                    const [sessionId] = matchedSession;
+                    newBookings[parseInt(sessionId)] = {
+                        date: parseISO(format(parse(appt.date, 'yyyy-MM-dd', new Date()), 'yyyy-MM-dd') + 'T' + appt.time),
+                        time: appt.time,
+                        status: appt.status as 'pending' | 'confirmed'
+                    };
+                }
+            });
+
+            const storedBookings = localStorage.getItem(`bookings_${id}`);
+            if (storedBookings) {
+                const parsedBookings = JSON.parse(storedBookings);
+                // Dates need to be parsed from string
+                for (const key in parsedBookings) {
+                    parsedBookings[key].date = parseISO(parsedBookings[key].date);
+                    if (!newBookings[key as any]) {
+                       newBookings[key as any] = parsedBookings[key];
+                    }
+                }
             }
-            setBookedSessions(parsedBookings);
-        }
+
+            setBookedSessions(newBookings);
+        };
+        checkAppointments();
+
+        // Check for updates periodically, e.g., when the window is focused
+        window.addEventListener('focus', checkAppointments);
+        return () => window.removeEventListener('focus', checkAppointments);
     }
-  }, [id]);
+  }, [id, user, course?.sessionPlan]);
 
   useEffect(() => {
     setIsClient(true);
@@ -219,19 +287,17 @@ export default function EnrolledCoursePage() {
 
   const handleBookSession = (sessionId: number) => {
       if (date && selectedTime && course) {
-          // Update this component's state
           const newBooking = { date, time: selectedTime, status: 'pending' as const };
           const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
           setBookedSessions(newBookedSessions);
           localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookedSessions));
 
-          // Add to the global appointments list for the instructor
           const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
           const newAppointment: Appointment = {
-            id: Date.now(), // Use timestamp for a unique ID
+            id: Date.now(),
             courseId: course.id,
             courseTitle: course.title,
-            studentName: 'Aye Chan', // Mock student name for now
+            studentName: 'Aye Chan', 
             studentAvatar: 'https://placehold.co/100x100.png',
             date: format(date, 'yyyy-MM-dd'),
             time: selectedTime,
@@ -244,21 +310,27 @@ export default function EnrolledCoursePage() {
               title: "Request Sent!", 
               description: `Your request for Session ${sessionId + 1} has been sent to the instructor for approval.`
           });
-          setOpenDialog(null); // Close the dialog
-          setDate(new Date()); // Reset calendar for next booking
+          setOpenDialog(null);
+          setDate(new Date());
           setSelectedTime(null);
       }
   }
 
   const handleCancelRequest = (sessionId: number) => {
+      const bookingToCancel = bookedSessions[sessionId];
+      if (!bookingToCancel) return;
+
       const newBookings = {...bookedSessions};
       delete newBookings[sessionId];
       setBookedSessions(newBookings);
       localStorage.setItem(`bookings_${id}`, JSON.stringify(newBookings));
 
-      // Also remove from global appointments list if needed
-      // This part is complex without a proper backend, so we'll omit for now
-      // to avoid accidentally deleting other students' requests.
+      // Remove from global appointments list
+      let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+      allAppointments = allAppointments.filter(appt => 
+          !(appt.courseId === id && appt.date === format(bookingToCancel.date, 'yyyy-MM-dd') && appt.time === bookingToCancel.time)
+      );
+      localStorage.setItem('appointments', JSON.stringify(allAppointments));
 
       toast({
           title: "Booking Request Cancelled",
@@ -348,26 +420,25 @@ export default function EnrolledCoursePage() {
                                 {booking ? (
                                     <div className="space-y-2 text-center sm:text-right">
                                         {booking.status === 'confirmed' ? (
-                                            <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
-                                                <CheckCircle size={16}/>
-                                                <span>Booked: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                            <div className="flex flex-col gap-2 items-center sm:items-end">
+                                                <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
+                                                    <CheckCircle size={16}/>
+                                                    <span>Booked: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                                </div>
+                                                <Button size="sm" variant="default" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
                                             </div>
                                         ) : (
-                                            <div className="flex items-center justify-center sm:justify-end gap-2 text-amber-500 font-semibold text-sm p-2 rounded-md bg-amber-500/10">
-                                                <Clock size={16}/>
-                                                <span>Pending: {format(booking.date, 'MMM d')}, {booking.time}</span>
-                                            </div>
-                                        )}
-                                        <div className="flex gap-2">
-                                            {booking.status === 'confirmed' ? (
-                                                <Button size="sm" variant="outline" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
-                                            ) : (
-                                                <div className="flex gap-2 w-full">
+                                            <div className="flex flex-col gap-2 items-center sm:items-end">
+                                                <div className="flex items-center justify-center sm:justify-end gap-2 text-amber-500 font-semibold text-sm p-2 rounded-md bg-amber-500/10">
+                                                    <Clock size={16}/>
+                                                    <span>Pending: {format(booking.date, 'MMM d')}, {booking.time}</span>
+                                                </div>
+                                                 <div className="flex gap-2 w-full">
                                                     <Button size="sm" variant="outline" className="w-full"><Pencil size={16} className="mr-2"/>Reschedule</Button>
                                                     <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel</Button>
                                                 </div>
-                                            )}
-                                        </div>
+                                            </div>
+                                        )}
                                     </div>
                                 ) : (
                                     <Dialog open={openDialog === index} onOpenChange={(isOpen) => setOpenDialog(isOpen ? index : null)}>
