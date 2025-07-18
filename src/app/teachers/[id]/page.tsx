@@ -144,18 +144,18 @@ export default function TeacherProfilePage() {
 
   return (
     <div className="bg-secondary/50">
-      <div className="container max-w-screen-xl py-12 md:py-20">
+      <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column - Main Content */}
           <div className="lg:col-span-2 space-y-12">
             <Card>
               <CardContent className="pt-8">
-                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg flex-shrink-0">
                     <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
                     <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
                   </Avatar>
-                  <div className="flex-1 text-center sm:text-left">
+                  <div className="flex-1">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
                         <div className="flex items-center gap-1 text-amber-400">
@@ -169,7 +169,7 @@ export default function TeacherProfilePage() {
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
                     </div>
-                     <div className="flex flex-col sm:flex-row gap-4 mt-6">
+                     <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
                         <Dialog>
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
@@ -330,7 +330,7 @@ export default function TeacherProfilePage() {
 function TeacherProfileSkeleton() {
   return (
     <div className="bg-secondary/50 animate-pulse">
-      <div className="container max-w-screen-xl py-12 md:py-20">
+      <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-12">
