@@ -39,6 +39,7 @@ type Appointment = {
     date: string;
     time: string;
     status: 'pending' | 'confirmed' | 'declined';
+    studentTimezone: string;
 }
 
 
@@ -235,7 +236,7 @@ export default function EnrolledCoursePage() {
           const booking = storedBookings[sessionId];
           if (format(parseISO(booking.date), 'yyyy-MM-dd') === appt.date && booking.time === appt.time) {
             newBookings[parseInt(sessionId)] = {
-              date: parseISO(booking.date),
+              date: fromZonedTime(`${appt.date} ${appt.time}`, appt.studentTimezone),
               time: booking.time,
               status: appt.status as 'pending' | 'confirmed'
             };
@@ -312,7 +313,8 @@ export default function EnrolledCoursePage() {
             studentAvatar: student.avatarUrl || 'https://placehold.co/100x100.png',
             date: format(studentDateTime, 'yyyy-MM-dd'),
             time: selectedTime.time,
-            status: 'pending'
+            status: 'pending',
+            studentTimezone: displayTimezone,
           };
           allAppointments.push(newAppointment);
           localStorage.setItem('appointments', JSON.stringify(allAppointments));

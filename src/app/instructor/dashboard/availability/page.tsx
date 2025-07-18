@@ -64,6 +64,9 @@ type Appointment = {
     date: string;
     time: string;
     status: 'pending' | 'confirmed' | 'declined';
+    // This new field will hold the student's timezone when they booked.
+    // This is crucial for creating the correct initial Date object.
+    studentTimezone: string;
 }
 
 
@@ -118,6 +121,32 @@ export default function AvailabilityPage() {
     });
     return () => unsubscribe();
   }, []);
+
+  // This function takes a stored date string and time string (from the student's perspective),
+  // the student's original timezone, and the target display timezone for the instructor.
+  const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
+    try {
+      // 1. Create an absolute Date object from the student's booking information.
+      const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
+      
+      // 2. Format that absolute Date object into the instructor's target display timezone.
+      return formatTz(sourceDateTime, "eeee, MMM d 'at' p", { timeZone: targetTimezone });
+    } catch (error) {
+        console.error("Error formatting date-time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
+        return "Invalid date";
+    }
+  }
+
+  // This function is similar, but only for time.
+  const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, sourceTimezone: string, targetTimezone: string) => {
+     try {
+      const sourceDateTime = fromZonedTime(`${dateStr} ${timeStr}`, sourceTimezone);
+      return formatTz(sourceDateTime, 'p', { timeZone: targetTimezone });
+    } catch (error) {
+        console.error("Error formatting time:", { dateStr, timeStr, sourceTimezone, targetTimezone }, error);
+        return "Invalid time";
+    }
+  }
 
   const handleAppointmentAction = (appointmentId: number, newStatus: 'confirmed' | 'declined') => {
       let updatedAppointments = [...appointments];
@@ -274,24 +303,26 @@ export default function AvailabilityPage() {
   
   const pendingAppointments = useMemo(() => appointments
     .filter(a => a.status === 'pending')
-    .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
+    .sort((a,b) => compareAsc(fromZonedTime(`${a.date} ${a.time}`, a.studentTimezone), fromZonedTime(`${b.date} ${b.time}`, b.studentTimezone))),
     [appointments]
   );
   
   const upcomingAppointments = useMemo(() => appointments
-    .filter(a => a.status === 'confirmed' && parseISO(`${a.date}T00:00:00`) >= startOfDay(new Date()) )
-    .sort((a,b) => compareAsc(parse(`${a.date} ${a.time}`, 'yyyy-MM-dd HH:mm', new Date()), parse(`${b.date} ${b.time}`, 'yyyy-MM-dd HH:mm', new Date()))),
+    .filter(a => a.status === 'confirmed' && fromZonedTime(`${a.date} ${a.time}`, a.studentTimezone) >= startOfDay(new Date()) )
+    .sort((a,b) => compareAsc(fromZonedTime(`${a.date} ${a.time}`, a.studentTimezone), fromZonedTime(`${b.date} ${b.time}`, b.studentTimezone))),
     [appointments]
   );
   
   const [calendarDate, setCalendarDate] = useState<Date | undefined>(new Date());
-  const bookedDays = useMemo(() => upcomingAppointments.map(a => parseISO(`${a.date}T00:00:00`)), [upcomingAppointments]);
+  const bookedDays = useMemo(() => upcomingAppointments.map(a => toZonedTime(fromZonedTime(`${a.date} ${a.time}`, a.studentTimezone), displayTimezone)), [upcomingAppointments, displayTimezone]);
   
   const appointmentsOnSelectedDate = useMemo(() => {
     if (!calendarDate) return [];
-    const dateKey = format(calendarDate, 'yyyy-MM-dd');
-    return upcomingAppointments.filter(a => a.date === dateKey);
-  }, [calendarDate, upcomingAppointments]);
+    return upcomingAppointments.filter(a => {
+        const appointmentDateInDisplayTimezone = toZonedTime(fromZonedTime(`${a.date} ${a.time}`, a.studentTimezone), displayTimezone);
+        return format(appointmentDateInDisplayTimezone, 'yyyy-MM-dd') === format(calendarDate, 'yyyy-MM-dd');
+    });
+  }, [calendarDate, upcomingAppointments, displayTimezone]);
 
   if (!isClient || isLoading) {
     return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -305,21 +336,6 @@ export default function AvailabilityPage() {
         <Button asChild className="mt-4"><Link href="/instructor/login">Go to Login</Link></Button>
       </div>
     );
-  }
-
-  // This function takes a stored date string and time string (assumed to be UTC-based)
-  // and formats them correctly for the target display timezone.
-  const getDateTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-    // 1. Create a date object by parsing the string as if it's in UTC.
-    const utcDate = parse(`${dateStr}T${timeStr}:00Z`, "yyyy-MM-dd'T'HH:mm:ss'Z'", new Date());
-    // 2. Format the date object into the target timezone.
-    return formatTz(utcDate, "eeee, MMM d 'at' p", { timeZone: targetTimezone });
-  }
-
-  // This function is similar, but only for time.
-  const getTimeInDisplayTimezone = (dateStr: string, timeStr: string, targetTimezone: string) => {
-    const utcDate = parse(`${dateStr}T${timeStr}:00Z`, "yyyy-MM-dd'T'HH:mm:ss'Z'", new Date());
-    return formatTz(utcDate, 'p', { timeZone: targetTimezone });
   }
 
   return (
@@ -362,7 +378,7 @@ export default function AvailabilityPage() {
                                             <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                                 {appt.courseTitle}
                                             </Link>
-                                            <p className="text-sm text-muted-foreground">{getDateTimeInDisplayTimezone(appt.date, appt.time, displayTimezone)}</p>
+                                            <p className="text-sm text-muted-foreground">{getDateTimeInDisplayTimezone(appt.date, appt.time, appt.studentTimezone, displayTimezone)}</p>
                                         </div>
                                             <Button size="icon" variant="ghost" className="h-8 w-8 mt-1"><Video size={16}/></Button>
                                     </div>
@@ -405,7 +421,7 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{getTimeInDisplayTimezone(appt.date, appt.time, displayTimezone)}</p>
+                                        <p className="text-sm text-muted-foreground">{getTimeInDisplayTimezone(appt.date, appt.time, appt.studentTimezone, displayTimezone)}</p>
                                     </div>
                                 </div>
                             ))
@@ -435,7 +451,7 @@ export default function AvailabilityPage() {
                                           <p className="text-sm text-muted-foreground">{appt.courseTitle}</p>
                                       </div>
                                   </div>
-                                  <p className="text-sm text-center font-medium py-1">{getDateTimeInDisplayTimezone(appt.date, appt.time, displayTimezone)}</p>
+                                  <p className="text-sm text-center font-medium py-1">{getDateTimeInDisplayTimezone(appt.date, appt.time, appt.studentTimezone, displayTimezone)}</p>
                                    <div className="flex flex-wrap gap-2">
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'confirmed')}><Check size={16} className="text-green-500"/></Button>
                                       <Button size="sm" variant="outline" className="flex-1" onClick={() => handleAppointmentAction(appt.id, 'declined')}><X size={16} className="text-destructive"/></Button>
