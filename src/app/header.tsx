@@ -230,7 +230,11 @@ export default function Header() {
                   </Link>
                 ))}
                 
-                {isLoggedIn && isStudent && (
+                {isAuthLoading ? (
+                    <div className="flex justify-center items-center pt-8">
+                       <Loader2 className="h-6 w-6 animate-spin" />
+                    </div>
+                ) : isLoggedIn && isStudent ? (
                     <>
                         <div className="my-2 border-b"></div>
                         <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
@@ -246,8 +250,7 @@ export default function Header() {
                             </Link>
                         ))}
                     </>
-                )}
-                 {isLoggedIn && isInstructor && (
+                ) : isLoggedIn && isInstructor ? (
                     <>
                         <div className="my-2 border-b"></div>
                         <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
@@ -263,7 +266,7 @@ export default function Header() {
                             </Link>
                         ))}
                     </>
-                )}
+                ) : null}
               </nav>
             </SheetContent>
           </Sheet>
