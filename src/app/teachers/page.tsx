@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllInstructors } from '@/lib/instructorService';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function BrowseTeachersPage() {
     const [instructors, setInstructors] = useState<Instructor[]>([]);
@@ -55,41 +56,45 @@ export default function BrowseTeachersPage() {
                 <p className="mt-4 text-lg text-muted-foreground">Find an expert to guide you on your learning journey.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-4 rounded-lg bg-card border">
-                <Input
-                    placeholder="Search for instructors..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="md:col-span-1"
-                />
-                <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Filter by subject" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Subjects</SelectItem>
-                        {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-                <Select value={rating} onValueChange={setRating} disabled={isLoading}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Filter by rating" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Any Rating</SelectItem>
-                        <SelectItem value="4.5">4.5 Stars & Up</SelectItem>
-                        <SelectItem value="4.0">4.0 Stars & Up</SelectItem>
-                        <SelectItem value="3.5">3.5 Stars & Up</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
+            <Card className="mb-8">
+              <CardContent className="p-4 md:p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <Input
+                        placeholder="Search for instructors..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="sm:col-span-2 lg:col-span-1"
+                    />
+                    <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Filter by subject" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">All Subjects</SelectItem>
+                            {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Select value={rating} onValueChange={setRating} disabled={isLoading}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Filter by rating" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Any Rating</SelectItem>
+                            <SelectItem value="4.5">4.5 Stars & Up</SelectItem>
+                            <SelectItem value="4.0">4.0 Stars & Up</SelectItem>
+                            <SelectItem value="3.5">3.5 Stars & Up</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+              </CardContent>
+            </Card>
 
             {isLoading ? (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
                     {[...Array(8)].map((_, i) => <TeacherSkeleton key={i} />)}
                 </div>
             ) : filteredInstructors.length > 0 ? (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
                     {filteredInstructors.map((instructor) => (
                         <TeacherCard key={instructor.id} instructor={instructor} />
                     ))}
