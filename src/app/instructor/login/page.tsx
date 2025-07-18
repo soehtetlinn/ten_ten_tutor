@@ -40,8 +40,11 @@ export default function InstructorLoginPage() {
     setIsLoading(true);
     
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
       
+      // Set a flag in localStorage to indicate user type
+      localStorage.setItem(`userType_${userCredential.user.uid}`, 'instructor');
+
       toast({
         title: "Login Successful!",
         description: "Welcome back to your dashboard.",

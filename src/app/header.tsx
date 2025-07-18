@@ -42,19 +42,6 @@ const instructorDashboardLinks = [
     { href: "/instructor/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
-// A simple (and not very secure) way to guess the user type from email.
-// In a real app, this would be a custom claim in the Firebase token.
-function getUserTypeFromEmail(email: string | null): 'student' | 'instructor' | null {
-    if (!email) return null;
-    // For this app, we'll assume instructor emails are from a specific domain
-    // or we can use another heuristic. A simple placeholder logic:
-    if (email.includes('instructor')) { // This is just a demo placeholder
-        return 'instructor';
-    }
-    return 'student';
-}
-
-
 export default function Header() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
