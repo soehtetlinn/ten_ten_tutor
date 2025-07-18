@@ -417,7 +417,7 @@ export default function AvailabilityPage() {
                         {upcomingAppointments.length > 0 ? (
                             <div className="space-y-4">
                                 {upcomingAppointments.map(appt => {
-                                    const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+                                    const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
                                     return (
                                         <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                             <Avatar className="h-10 w-10 mt-1">
@@ -429,7 +429,7 @@ export default function AvailabilityPage() {
                                                 <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                                   {appt.courseTitle}
                                                 </Link>
-                                                <p className="text-sm text-muted-foreground">{format(apptDateTime, 'eeee, MMM d')} at {formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
+                                                <p className="text-sm text-muted-foreground">{formatTz(toZonedTime(apptDateTime, settingsTimezone), 'eeee, MMM d \'at\' p', { timeZone: appointmentsTimezone })}</p>
                                             </div>
                                              <Button size="icon" variant="ghost" className="h-8 w-8 mt-1"><Video size={16}/></Button>
                                         </div>
@@ -472,7 +472,7 @@ export default function AvailabilityPage() {
                         <h4 className="font-semibold text-center">{calendarDate ? format(calendarDate, 'eeee, MMM d') : 'Select a date'}</h4>
                         {appointmentsOnSelectedDate.length > 0 ? (
                            appointmentsOnSelectedDate.map(appt => {
-                                const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, settingsTimezone);
+                                const apptDateTime = parse(`${appt.date} ${appt.time}`, 'yyyy-MM-dd HH:mm', new Date());
                                 return (
                                 <div key={appt.id} className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
                                     <Avatar className="h-10 w-10 mt-1">
@@ -484,7 +484,7 @@ export default function AvailabilityPage() {
                                         <Link href={`/instructor/courses/${appt.courseId}/edit`} className="text-sm text-primary hover:underline">
                                           {appt.courseTitle}
                                         </Link>
-                                        <p className="text-sm text-muted-foreground">{formatTz(apptDateTime, 'p', { timeZone: appointmentsTimezone })}</p>
+                                        <p className="text-sm text-muted-foreground">{formatTz(toZonedTime(apptDateTime, settingsTimezone), 'p', { timeZone: appointmentsTimezone })}</p>
                                     </div>
                                 </div>
                             )})
