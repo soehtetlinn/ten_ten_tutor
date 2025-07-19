@@ -81,3 +81,22 @@ export type Message = {
     content: string;
     timestamp: string;
 }
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  date: string; // ISO string e.g., "2024-09-21T14:00:00Z"
+  type: 'Virtual' | 'In-Person';
+  cost: 'Free' | 'Paid';
+  price?: number; // Optional price for paid events
+  location?: string; // Full address for in-person events
+  virtualLink?: string; // Link for virtual events
+  host: {
+    name: string;
+    id?: string; // Optional if the host is a registered instructor/org
+  };
+  category: 'Education' | 'Study Abroad' | 'Test Prep' | 'Career' | 'Self Development' | 'Networking';
+  relatedCourses?: string[]; // Array of course IDs
+};

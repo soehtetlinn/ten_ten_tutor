@@ -8,7 +8,7 @@ The application is configured to fetch data dynamically from a Firebase Firestor
 
 ## Firestore Data Structure Guide
 
-You must create two collections in your Firestore database: `instructors` and `courses`. The application's code expects the documents within these collections to have the following exact structure.
+You must create three collections in your Firestore database: `instructors`, `courses`, and `events`. The application's code expects the documents within these collections to have the following exact structure.
 
 ---
 
@@ -55,3 +55,28 @@ Each document in this collection represents one course.
 | `sessionPlan`     | array   | Yes       | An array of maps, where each map represents a session.                     | `[ { "title": "...", "description": "..." } ]`         |
 | `testimonials`    | array   | Yes       | An array of maps, where each map is a student testimonial. Can be empty.   | `[ { "quote": "...", "studentName": "..." } ]`         |
 | `instructor`      | map     | Yes       | **Crucial:** A map containing a reference to the instructor.               | `{ "id": "jtk", "name": "JTK", "avatarUrl": "..." }` |
+
+---
+
+### 3. `events` collection
+
+Each document in this collection represents one event.
+
+**Collection ID:** `events`
+
+#### Document Fields:
+
+| Field Name     | Type    | Required? | Description                                                                   | Example Value                                       |
+| :------------- | :------ | :-------- | :---------------------------------------------------------------------------- | :-------------------------------------------------- |
+| `title`         | string  | Yes       | The title of the event.                                                       | `Study in the USA Seminar`                         |
+| `description`   | string  | Yes       | A detailed description of the event.                                          | `Learn all about applying to US universities...`      |
+| `imageUrl`      | string  | Yes       | A public URL for the event's main image.                                      | `https://placehold.co/600x400.png`                     |
+| `date`          | timestamp | Yes       | The start date and time of the event.                                         | `September 21, 2024 at 2:00:00 PM UTC+6:30`           |
+| `type`          | string  | Yes       | The format of the event. Must be `Virtual` or `In-Person`.                    | `Virtual`                                           |
+| `cost`          | string  | Yes       | The cost of the event. Must be `Free` or `Paid`.                              | `Free`                                              |
+| `price`         | number  | No        | The price in USD if the event is `Paid`.                                      | `10`                                                |
+| `location`      | string  | No        | The full address for `In-Person` events.                                      | `123 Main St, Yangon, Myanmar`                      |
+| `virtualLink`   | string  | No        | The meeting link for `Virtual` events.                                        | `https://meet.google.com/xyz-abc-def`               |
+| `host`          | map     | Yes       | An object containing the host's name and optional ID.                         | `{ "name": "EducationUSA", "id": "org_123" }`        |
+| `category`      | string  | Yes       | The event category.                                                           | `Study Abroad`                                      |
+| `relatedCourses`| array   | No        | An array of course IDs for promotion.                                         | `["course_id_1", "course_id_2"]`                    |
