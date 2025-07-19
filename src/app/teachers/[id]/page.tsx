@@ -171,11 +171,22 @@ export default function TeacherProfilePage() {
                       ))}
                     </div>
                      <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
-                        <Button size="lg" className="w-full sm:w-auto" asChild>
-                            <Link href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" target="_blank" rel="noopener noreferrer">
-                                Book a Session
-                            </Link>
-                        </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-2 sm:p-4">
+                               <DialogHeader className="p-4 pb-0">
+                                 <DialogTitle>Book a session with {instructor.name}</DialogTitle>
+                                 <DialogDescription>
+                                   Select a time on the calendar below.
+                                 </DialogDescription>
+                               </DialogHeader>
+                               <div className="flex-grow">
+                                  <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" style={{border: 0}} width="100%" height="100%" frameBorder="0"></iframe>
+                               </div>
+                            </DialogContent>
+                        </Dialog>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
