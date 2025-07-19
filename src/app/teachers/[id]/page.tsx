@@ -175,16 +175,42 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-2 sm:p-4 bg-secondary">
-                               <DialogHeader className="p-4 pb-0">
-                                 <DialogTitle>Book a session with {instructor.name}</DialogTitle>
-                                 <DialogDescription>
-                                   Select a time on the calendar below.
-                                 </DialogDescription>
-                               </DialogHeader>
-                               <div className="flex-grow">
-                                  <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" style={{border: 0}} width="100%" height="100%" frameBorder="0"></iframe>
-                               </div>
+                             <DialogContent className="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle>Book a session with {instructor.name}</DialogTitle>
+                                    <DialogDescription>Select an available date and time below.</DialogDescription>
+                                </DialogHeader>
+                                <div className="flex flex-col items-center">
+                                    <Calendar
+                                        mode="single"
+                                        selected={date}
+                                        onSelect={handleDateSelect}
+                                        disabled={(d) => d < today}
+                                        modifiers={{ available: availableDays }}
+                                        modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))" } }}
+                                        className="rounded-md border"
+                                    />
+                                    {date && (
+                                    <div className="mt-4 w-full">
+                                        <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
+                                        {availableSlots.length > 0 ? (
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {availableSlots.map(time => (
+                                            <Button 
+                                                key={time} 
+                                                variant={selectedTime === time ? "default" : "outline"}
+                                                onClick={() => setSelectedTime(time)}
+                                            >
+                                                {time}
+                                            </Button>
+                                            ))}
+                                        </div>
+                                        ) : (
+                                        <p className="text-center text-sm text-muted-foreground py-2">No available slots. Please select another day.</p>
+                                        )}
+                                    </div>
+                                    )}
+                                </div>
                             </DialogContent>
                         </Dialog>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
