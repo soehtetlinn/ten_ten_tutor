@@ -175,7 +175,7 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-2 sm:p-4">
+                            <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-2 sm:p-4 bg-background">
                                <DialogHeader className="p-4 pb-0">
                                  <DialogTitle>Book a session with {instructor.name}</DialogTitle>
                                  <DialogDescription>
