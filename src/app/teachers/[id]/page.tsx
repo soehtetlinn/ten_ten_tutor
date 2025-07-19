@@ -16,6 +16,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
 import { format, startOfDay, parseISO, getDay, addDays, startOfWeek, parse, addMinutes } from 'date-fns';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import Link from 'next/link';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -170,56 +171,11 @@ export default function TeacherProfilePage() {
                       ))}
                     </div>
                      <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Book a Session with {instructor.name}</DialogTitle>
-                                    <DialogDescription>
-                                        Select an available date and time.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="flex flex-col items-center">
-                                    <Calendar
-                                    mode="single"
-                                    selected={date}
-                                    onSelect={handleDateSelect}
-                                    disabled={(d) => d < today}
-                                    modifiers={{ available: availableDays }}
-                                    modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))", borderRadius: 'var(--radius)' } }}
-                                    className="rounded-md border p-0"
-                                    />
-                                    
-                                    {date && (
-                                    <div className="mt-4 w-full">
-                                        <h4 className="text-center font-semibold mb-2">Available times on {format(date, 'PPP')}</h4>
-                                        {availableSlots.length > 0 ? (
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {availableSlots.map(time => (
-                                            <Button 
-                                                key={time} 
-                                                variant={selectedTime === time ? "default" : "outline"}
-                                                onClick={() => setSelectedTime(time)}
-                                            >
-                                                {time}
-                                            </Button>
-                                            ))}
-                                        </div>
-                                        ) : (
-                                        <p className="text-center text-sm text-muted-foreground">No available slots on this day.</p>
-                                        )}
-                                    </div>
-                                    )}
-                                    
-                                    <Button size="lg" className="w-full mt-6" disabled={!selectedTime}>
-                                        Confirm Booking
-                                    </Button>
-                                    <p className="text-xs text-muted-foreground mt-2 text-center">You won't be charged yet</p>
-                                </div>
-                            </DialogContent>
-                        </Dialog>
+                        <Button size="lg" className="w-full sm:w-auto" asChild>
+                            <Link href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" target="_blank" rel="noopener noreferrer">
+                                Book a Session
+                            </Link>
+                        </Button>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
