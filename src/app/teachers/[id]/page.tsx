@@ -2,7 +2,7 @@
 // src/app/teachers/[id]/page.tsx
 'use client';
 import { useState, useMemo, useEffect } from 'react';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getInstructorById } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
@@ -13,9 +13,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
+import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useToast } from '@/hooks/use-toast';
+import { getStudentById } from '@/lib/studentService';
 
 
 const CalendlyEmbed = () => {
@@ -44,10 +48,26 @@ const CalendlyEmbed = () => {
 export default function TeacherProfilePage() {
   const params = useParams();
   const id = params.id as string;
+  const router = useRouter();
+  const { toast } = useToast();
+
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+  const [user, setUser] = useState<User | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+      setUser(currentUser);
+      if(currentUser) {
+        const subscriptions = JSON.parse(localStorage.getItem(`instructor_subscriptions_${currentUser.uid}`) || '[]');
+        setIsSubscribed(subscriptions.includes(id));
+      }
+    });
+    return () => unsubscribe();
+  }, [id]);
+
   useEffect(() => {
     if (!id) return;
     async function fetchData() {
@@ -62,6 +82,39 @@ export default function TeacherProfilePage() {
     }
     fetchData();
   }, [id]);
+
+  const handleSubscription = async () => {
+    if (!user) {
+      toast({ title: "Please Log In", description: "You need to be logged in to subscribe to an instructor.", variant: "destructive" });
+      router.push('/student/login');
+      return;
+    }
+
+    const student = await getStudentById(user.uid);
+    if (!student?.fcmToken) {
+        toast({
+            title: "Enable Notifications First",
+            description: "Please enable push notifications in your settings before subscribing.",
+            variant: "destructive",
+            action: <Button onClick={() => router.push('/notifications')}>Go to Settings</Button>
+        });
+        return;
+    }
+
+    const storageKey = `instructor_subscriptions_${user.uid}`;
+    let subscriptions = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    
+    if (isSubscribed) {
+      subscriptions = subscriptions.filter((subId: string) => subId !== id);
+      toast({ title: "Unsubscribed", description: `You will no longer receive notifications from ${instructor?.name}.` });
+    } else {
+      subscriptions.push(id);
+      toast({ title: "Subscribed!", description: `You'll be notified when ${instructor?.name} publishes a new course.` });
+    }
+    
+    localStorage.setItem(storageKey, JSON.stringify(subscriptions));
+    setIsSubscribed(!isSubscribed);
+  }
 
   
   if (isLoading) {
@@ -114,6 +167,10 @@ export default function TeacherProfilePage() {
                                 <CalendlyEmbed />
                             </DialogContent>
                         </Dialog>
+                         <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={handleSubscription}>
+                            {isSubscribed ? <BellRing className="mr-2 h-4 w-4" /> : <Bell className="mr-2 h-4 w-4" />}
+                            {isSubscribed ? "Subscribed" : "Notify Me"}
+                        </Button>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
