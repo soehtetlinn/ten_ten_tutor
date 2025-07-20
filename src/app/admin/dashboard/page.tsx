@@ -1,3 +1,4 @@
+
 // src/app/admin/dashboard/page.tsx
 "use client";
 
@@ -105,7 +106,7 @@ export default function AdminDashboardPage() {
         <Card className="md:col-span-2">
            <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Test Notifications</CardTitle>
+              <CardTitle className="font-headline">Developer: Test Push Notifications</CardTitle>
               <Bell className="h-6 w-6 text-muted-foreground" />
             </div>
             <CardDescription>Send a test push notification to your own account (if you are logged in as a student and have enabled notifications).</CardDescription>
