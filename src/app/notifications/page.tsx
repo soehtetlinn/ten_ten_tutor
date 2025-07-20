@@ -1,15 +1,21 @@
 // src/app/notifications/page.tsx
 'use client'
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { CheckCircle, PartyPopper, Bell, Settings, ArrowLeft } from 'lucide-react';
+import { CheckCircle, PartyPopper, Bell, Settings, ArrowLeft, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth, messaging } from "@/lib/firebase";
+import { getToken } from "firebase/messaging";
+import { useToast } from '@/hooks/use-toast';
+import { updateStudentProfile } from '@/lib/studentService';
+import { getStudentById } from '@/lib/studentService';
 
 const mockNotifications = [
     {
@@ -45,9 +51,88 @@ const mockNotifications = [
 ];
 
 export default function NotificationsPage() {
-    // In a real app, these states would be managed via user settings
+    const [user, setUser] = useState<User | null>(null);
     const [emailNotifications, setEmailNotifications] = useState(true);
     const [pushNotifications, setPushNotifications] = useState(false);
+    const [isPushLoading, setIsPushLoading] = useState(false);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+            setUser(currentUser);
+            if (currentUser) {
+                const student = await getStudentById(currentUser.uid);
+                // Check if a token already exists to set the initial switch state
+                if (student?.fcmToken) {
+                    setPushNotifications(true);
+                }
+            }
+        });
+        return () => unsubscribe();
+    }, []);
+
+    const handlePushNotificationToggle = async (checked: boolean) => {
+        if (!user || !messaging) {
+            toast({
+                title: 'Error',
+                description: 'Could not initialize notifications. Please try again later.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        setIsPushLoading(true);
+
+        if (checked) {
+            // Request permission and get token
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    const fcmToken = await getToken(messaging, {
+                        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+                    });
+
+                    if (fcmToken) {
+                        await updateStudentProfile(user.uid, { fcmToken });
+                        setPushNotifications(true);
+                        toast({
+                            title: 'Notifications Enabled',
+                            description: 'You will now receive push notifications.',
+                        });
+                    } else {
+                         toast({
+                            title: 'Token Error',
+                            description: 'Could not get notification token. Please ensure your browser supports push notifications.',
+                            variant: 'destructive',
+                        });
+                    }
+                } else {
+                     toast({
+                        title: 'Permission Denied',
+                        description: 'You have denied notification permissions. Please enable them in your browser settings if you change your mind.',
+                        variant: 'destructive',
+                    });
+                }
+            } catch (error) {
+                console.error('Error getting notification token:', error);
+                toast({
+                    title: 'Error',
+                    description: 'An error occurred while enabling notifications.',
+                    variant: 'destructive',
+                });
+            }
+        } else {
+            // Logic to disable notifications (e.g., remove token from Firestore)
+            await updateStudentProfile(user.uid, { fcmToken: '' }); // Clear the token
+            setPushNotifications(false);
+            toast({
+                title: 'Notifications Disabled',
+                description: 'You will no longer receive push notifications.',
+            });
+        }
+        setIsPushLoading(false);
+    };
+
 
     return (
         <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
@@ -113,11 +198,16 @@ export default function NotificationsPage() {
                                 </div>
                                 <div className="flex items-center justify-between space-x-2 p-3 rounded-lg border">
                                     <Label htmlFor="push-notifications" className="font-medium">Push Notifications</Label>
-                                    <Switch
-                                        id="push-notifications"
-                                        checked={pushNotifications}
-                                        onCheckedChange={setPushNotifications}
-                                    />
+                                    {isPushLoading ? (
+                                        <Loader2 className="h-5 w-5 animate-spin" />
+                                    ) : (
+                                        <Switch
+                                            id="push-notifications"
+                                            checked={pushNotifications}
+                                            onCheckedChange={handlePushNotificationToggle}
+                                            disabled={!user}
+                                        />
+                                    )}
                                 </div>
                                 <p className="text-xs text-muted-foreground pt-2">
                                     Push notifications require you to enable them in your browser settings first.
