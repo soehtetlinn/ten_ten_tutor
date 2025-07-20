@@ -225,45 +225,47 @@ export default function Header() {
                     </Link>
                 </Button>
 
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost">
-                      My Account
-                      <ChevronDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {isInstructor && (
+                <div className="hidden md:block">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost">
+                        My Account
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {isInstructor && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/instructor/dashboard">
+                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                            <span>Instructor Dashboard</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      {isStudent && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/student/dashboard">
+                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                            <span>Student Dashboard</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem asChild>
-                        <Link href="/instructor/dashboard">
-                          <LayoutDashboard className="mr-2 h-4 w-4" />
-                          <span>Instructor Dashboard</span>
+                        <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
+                          <User className="mr-2 h-4 w-4" />
+                          <span>My Profile</span>
                         </Link>
                       </DropdownMenuItem>
-                    )}
-                    {isStudent && (
-                      <DropdownMenuItem asChild>
-                        <Link href="/student/dashboard">
-                          <LayoutDashboard className="mr-2 h-4 w-4" />
-                          <span>Student Dashboard</span>
-                        </Link>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span>Log Out</span>
                       </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem asChild>
-                       <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
-                        <User className="mr-2 h-4 w-4" />
-                        <span>My Profile</span>
-                      </Link>
-                    </DropdownMenuItem>
-                     <DropdownMenuSeparator />
-                     <DropdownMenuItem onClick={handleLogout}>
-                        <LogOut className="mr-2 h-4 w-4" />
-                        <span>Log Out</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
             </div>
         );
     }
