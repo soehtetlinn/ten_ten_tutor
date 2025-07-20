@@ -2,16 +2,37 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import serviceAccount from '@/config/serviceAccountKey.json';
 
-// Cast the imported JSON to the correct ServiceAccount type.
-const serviceAccountCert = serviceAccount as ServiceAccount;
+// This function will now assemble the credentials from environment variables
+function getServiceAccountCredentials(): ServiceAccount {
+    if (
+        !process.env.FIREBASE_PROJECT_ID ||
+        !process.env.FIREBASE_PRIVATE_KEY ||
+        !process.env.FIREBASE_CLIENT_EMAIL
+    ) {
+        throw new Error("Firebase admin credentials are not set in environment variables.");
+    }
+    
+    // The key here is to replace the `\\n` placeholder from the .env file with actual newlines
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
+
+    return {
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        privateKey: privateKey,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    };
+}
+
 
 // Initialize app lazily
 function getAdminApp(): App {
   if (getApps().length > 0) {
     return getApps()[0];
   }
+
+  // Assemble credentials at runtime
+  const serviceAccountCert = getServiceAccountCredentials();
+
   return initializeApp({
     credential: cert(serviceAccountCert),
   });
