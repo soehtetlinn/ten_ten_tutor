@@ -29,7 +29,8 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 const messaging = (async () => {
     if (typeof window !== 'undefined' && await isSupported()) {
-        return getMessaging(app);
+        const messagingInstance = getMessaging(app);
+        return messagingInstance;
     }
     return null;
 })();
