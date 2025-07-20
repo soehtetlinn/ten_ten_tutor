@@ -72,7 +72,6 @@ export async function getCoursesByInstructor(instructorId: string): Promise<Cour
     return courseList;
 }
 
-// The data from the form won't have the full instructor object, so we pass it separately.
 export async function createCourse(courseData: Partial<Course>, instructor: Instructor) {
     const docData = {
         ...courseData,
@@ -84,7 +83,10 @@ export async function createCourse(courseData: Partial<Course>, instructor: Inst
         imageUrl: `https://placehold.co/600x400.png`,
         testimonials: [],
         tags: Array.isArray(courseData.tags) ? courseData.tags.map(tag => tag.trim()) : [],
+        learningObjectives: courseData.learningObjectives || '',
     };
+
+    delete docData.instructorId; // This is now part of the instructor object
 
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
