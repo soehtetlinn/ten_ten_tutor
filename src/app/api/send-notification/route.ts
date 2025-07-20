@@ -1,4 +1,3 @@
-
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
