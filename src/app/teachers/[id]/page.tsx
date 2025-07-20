@@ -81,7 +81,7 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                             <DialogContent className="max-w-4xl w-full p-0">
+                             <DialogContent className="max-w-4xl w-full p-0 bg-white">
                                 <div className="aspect-[4/3]">
                                   <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" style={{border: 0}} width="100%" height="100%" frameBorder="0"></iframe>
                                 </div>
