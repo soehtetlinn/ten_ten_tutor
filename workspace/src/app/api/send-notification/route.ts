@@ -3,24 +3,19 @@ import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 
-// This function will now assemble the credentials from environment variables
+// This function will now assemble the credentials from a Base64 encoded environment variable
 function getServiceAccountCredentials(): ServiceAccount {
-    if (
-        !process.env.FIREBASE_PROJECT_ID ||
-        !process.env.FIREBASE_PRIVATE_KEY ||
-        !process.env.FIREBASE_CLIENT_EMAIL
-    ) {
-        throw new Error("Firebase admin credentials are not set in environment variables.");
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
+        throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set.");
     }
     
-    // The key here is to replace the `\\n` placeholder from the .env file with actual newlines
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
+    // Decode the Base64 string to get the original JSON string
+    const decodedServiceAccount = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8');
+    
+    // Parse the JSON string into an object
+    const serviceAccountJson = JSON.parse(decodedServiceAccount);
 
-    return {
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        privateKey: privateKey,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    };
+    return serviceAccountJson as ServiceAccount;
 }
 
 
@@ -30,7 +25,7 @@ function getAdminApp(): App {
     return getApps()[0];
   }
 
-  // Assemble credentials at runtime
+  // Assemble credentials at runtime from the decoded Base64 string
   const serviceAccountCert = getServiceAccountCredentials();
 
   return initializeApp({
@@ -69,7 +64,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Error sending message:', error);
     // Provide a more specific error message if available
-    const errorMessage = error.errorInfo ? error.errorInfo.message : error.message;
+    const errorMessage = error.message || "An unknown error occurred";
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }
