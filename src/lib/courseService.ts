@@ -73,10 +73,9 @@ export async function getCoursesByInstructor(instructorId: string): Promise<Cour
 }
 
 // The data from the form won't have the full instructor object, so we pass it separately.
-export async function createCourse(courseData: Omit<Course, 'id' | 'instructor' | 'imageUrl' | 'testimonials'>, instructor: Instructor) {
-    const docData: Omit<Course, 'id' | 'instructor'> & { instructor: { id: string; name: string; avatarUrl: string; }; testimonials: any[]; } = {
+export async function createCourse(courseData: Partial<Course>, instructor: Instructor) {
+    const docData = {
         ...courseData,
-        instructorId: instructor.id, // Ensure instructorId is explicitly set
         instructor: {
             id: instructor.id,
             name: instructor.name,
