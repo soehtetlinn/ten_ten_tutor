@@ -17,38 +17,8 @@ import { useToast } from '@/hooks/use-toast';
 import { updateStudentProfile } from '@/lib/studentService';
 import { getStudentById } from '@/lib/studentService';
 
-const mockNotifications = [
-    {
-        id: 1,
-        avatar: "https://placehold.co/100x100.png",
-        title: "Booking confirmed!",
-        description: "Your session with Dr. Aung Kyaw for SAT Math is confirmed for tomorrow at 10 AM.",
-        time: "5m ago",
-        read: false,
-        icon: CheckCircle,
-        iconClass: "text-green-500"
-    },
-    {
-        id: 2,
-        avatar: "https://placehold.co/100x100.png",
-        title: "New course available",
-        description: "Ma Thida just published a new course: 'Advanced IELTS Speaking'.",
-        time: "2h ago",
-        read: false,
-        icon: PartyPopper,
-        iconClass: "text-amber-500"
-    },
-    {
-        id: 3,
-        avatar: "https://placehold.co/100x100.png",
-        title: "Welcome to Ten-Ten Tutor!",
-        description: "Complete your profile to get personalized course recommendations.",
-        time: "1d ago",
-        read: true,
-        icon: Bell,
-        iconClass: "text-primary"
-    }
-];
+// Mock notifications are removed for a real-world scenario.
+const mockNotifications: any[] = [];
 
 export default function NotificationsPage() {
     const [user, setUser] = useState<User | null>(null);
@@ -153,32 +123,43 @@ export default function NotificationsPage() {
                             <CardHeader>
                                 <CardTitle>Recent Activity</CardTitle>
                             </CardHeader>
-                            <CardContent className="divide-y">
-                                {mockNotifications.map(notif => (
-                                    <div key={notif.id} className={cn("flex items-start gap-4 py-4", !notif.read && "bg-secondary/30 -mx-6 px-6")}>
-                                        <div className="relative">
-                                             <Avatar className="h-10 w-10">
-                                                <AvatarImage src={notif.avatar} />
-                                                <AvatarFallback><CheckCircle /></AvatarFallback>
-                                            </Avatar>
-                                            <div className={cn("absolute -bottom-1 -right-1 rounded-full p-1 bg-background", notif.iconClass)}>
-                                               <notif.icon className="h-4 w-4 text-white" />
+                            <CardContent>
+                                {mockNotifications.length > 0 ? (
+                                    <div className="divide-y">
+                                    {mockNotifications.map(notif => (
+                                        <div key={notif.id} className={cn("flex items-start gap-4 py-4", !notif.read && "bg-secondary/30 -mx-6 px-6")}>
+                                            <div className="relative">
+                                                <Avatar className="h-10 w-10">
+                                                    <AvatarImage src={notif.avatar} />
+                                                    <AvatarFallback><CheckCircle /></AvatarFallback>
+                                                </Avatar>
+                                                <div className={cn("absolute -bottom-1 -right-1 rounded-full p-1 bg-background", notif.iconClass)}>
+                                                <notif.icon className="h-4 w-4 text-white" />
+                                                </div>
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="font-semibold">{notif.title}</p>
+                                                <p className="text-sm text-muted-foreground">{notif.description}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-muted-foreground">{notif.time}</p>
+                                                {!notif.read && <div className="mt-1 w-2.5 h-2.5 rounded-full bg-primary ml-auto"></div>}
                                             </div>
                                         </div>
-                                        <div className="flex-1">
-                                            <p className="font-semibold">{notif.title}</p>
-                                            <p className="text-sm text-muted-foreground">{notif.description}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs text-muted-foreground">{notif.time}</p>
-                                            {!notif.read && <div className="mt-1 w-2.5 h-2.5 rounded-full bg-primary ml-auto"></div>}
-                                        </div>
+                                    ))}
                                     </div>
-                                ))}
+                                ) : (
+                                    <div className="text-center py-12 text-muted-foreground">
+                                        <Bell className="mx-auto h-12 w-12 mb-4" />
+                                        <p>You have no new notifications.</p>
+                                    </div>
+                                )}
                             </CardContent>
-                             <CardFooter>
-                                <Button variant="outline" className="w-full">Load More</Button>
-                            </CardFooter>
+                             {mockNotifications.length > 0 && (
+                                <CardFooter>
+                                    <Button variant="outline" className="w-full">Load More</Button>
+                                </CardFooter>
+                            )}
                         </Card>
                     </div>
                     <div className="md:col-span-1">

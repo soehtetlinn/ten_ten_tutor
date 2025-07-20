@@ -2,7 +2,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
-import { getMessaging } from "firebase/messaging";
+import { getMessaging, isSupported } from "firebase/messaging";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -17,10 +17,8 @@ const firebaseConfig = {
 // Initialize Firebase
 let app;
 if (!getApps().length) {
-    // A simple check to see if the project ID is placeholder text.
-    // Firebase itself will throw a more specific error if the config is invalid.
     if (!firebaseConfig.projectId) {
-       console.error("Firebase project ID is not set. Please update your .env.local file with the correct Firebase configuration.");
+       console.error("Firebase project ID is not set. Please update your .env file with the correct Firebase configuration.");
     }
     app = initializeApp(firebaseConfig);
 } else {
@@ -29,6 +27,12 @@ if (!getApps().length) {
 
 const db = getFirestore(app);
 const auth = getAuth(app);
-const messaging = typeof window !== 'undefined' ? getMessaging(app) : null;
+const messaging = (async () => {
+    if (typeof window !== 'undefined' && await isSupported()) {
+        return getMessaging(app);
+    }
+    return null;
+})();
+
 
 export { app, db, auth, messaging };

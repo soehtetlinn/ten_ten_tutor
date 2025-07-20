@@ -1,33 +1,32 @@
 // public/firebase-messaging-sw.js
-// This file needs to be in the public directory
+self.importScripts('/firebase-config.js');
 
-import { initializeApp } from "firebase/app";
-import { getMessaging, onBackgroundMessage } from "firebase/messaging/sw";
+if (self.firebaseConfig) {
+  self.importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+  self.importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-// IMPORTANT: Replace with your project's config
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
-};
+  firebase.initializeApp(self.firebaseConfig);
 
-const app = initializeApp(firebaseConfig);
-const messaging = getMessaging(app);
+  if (firebase.messaging.isSupported()) {
+    const messaging = firebase.messaging();
+    console.log("Firebase aaging Service Worker is set up");
 
-onBackgroundMessage(messaging, (payload) => {
-  console.log(
-    "[firebase-messaging-sw.js] Received background message ",
-    payload
-  );
+    messaging.onBackgroundMessage((payload) => {
+      console.log(
+        '[firebase-messaging-sw.js] Received background message ',
+        payload
+      );
+      // Customize notification here
+      const notificationTitle = payload.notification.title;
+      const notificationOptions = {
+        body: payload.notification.body,
+        icon: '/icon-192x192.png'
+      };
 
-  const notificationTitle = payload.notification.title;
-  const notificationOptions = {
-    body: payload.notification.body,
-    icon: "/icon-192x192.png", // Make sure you have an icon in your public folder
-  };
-
-  self.registration.showNotification(notificationTitle, notificationOptions);
-});
+      self.registration.showNotification(notificationTitle,
+        notificationOptions);
+    });
+  }
+} else {
+    console.error("Firebase config not found in firebase-config.js. Service worker not initialized.");
+}
