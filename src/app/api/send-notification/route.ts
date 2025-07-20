@@ -1,31 +1,26 @@
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { getFirestore } from 'firebase-admin/firestore';
 import serviceAccount from '@/config/serviceAccountKey.json';
 
-// Cast the imported JSON to the correct type for the `cert` function.
-const serviceAccountCert = {
-  projectId: serviceAccount.project_id,
-  privateKey: serviceAccount.private_key,
-  clientEmail: serviceAccount.client_email,
-}
+// Cast the imported JSON to the correct ServiceAccount type.
+const serviceAccountCert = serviceAccount as ServiceAccount;
 
-let adminApp: App;
-if (!getApps().length) {
-  adminApp = initializeApp({
+// Initialize app lazily
+function getAdminApp(): App {
+  if (getApps().length > 0) {
+    return getApps()[0];
+  }
+  return initializeApp({
     credential: cert(serviceAccountCert),
   });
-} else {
-  adminApp = getApps()[0];
 }
-
-
-const db = getFirestore(adminApp);
 
 export async function POST(request: Request) {
   try {
+    const adminApp = getAdminApp(); // Initialize only when the API is called
     const { fcmToken, title, body } = await request.json();
 
     if (!fcmToken) {
@@ -46,14 +41,16 @@ export async function POST(request: Request) {
       },
     };
 
-    const response = await getMessaging().send(message);
+    const response = await getMessaging(adminApp).send(message);
     console.log('Successfully sent message:', response);
 
     return NextResponse.json({ success: true, messageId: response });
 
   } catch (error: any) {
     console.error('Error sending message:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    // Provide a more specific error message if available
+    const errorMessage = error.errorInfo ? error.errorInfo.message : error.message;
+    return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }
 
