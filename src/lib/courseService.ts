@@ -3,6 +3,7 @@ import { db } from './firebase';
 import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc } from 'firebase/firestore';
 import type { Course, CourseDocument, Instructor } from './types';
 import { getInstructorById } from './instructorService';
+import { sendNewCourseNotification } from './notificationService';
 
 // Helper to convert Firestore doc to Course type
 async function docToCourse(doc: any): Promise<Course> {
@@ -72,7 +73,8 @@ export async function getCoursesByInstructor(instructorId: string): Promise<Cour
     return courseList;
 }
 
-export async function createCourse(courseData: Partial<Course>, instructor: Instructor) {
+// The type for courseData now includes instructorId
+export async function createCourse(courseData: Partial<Course> & { instructorId?: string }, instructor: Instructor) {
     const docData = {
         ...courseData,
         instructor: {
@@ -83,13 +85,18 @@ export async function createCourse(courseData: Partial<Course>, instructor: Inst
         imageUrl: `https://placehold.co/600x400.png`,
         testimonials: [],
         tags: Array.isArray(courseData.tags) ? courseData.tags.map(tag => tag.trim()) : [],
+        // Ensure learningObjectives is not undefined
         learningObjectives: courseData.learningObjectives || '',
     };
-
-    delete docData.instructorId; // This is now part of the instructor object
-
+    
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
+
+    // After successfully creating the course, send notifications
+    // This is a "fire-and-forget" call; we don't need to wait for it to complete
+    // to return the course ID to the user.
+    sendNewCourseNotification(instructor.id, docData.title!, docRef.id);
+
     return docRef.id;
 }
 

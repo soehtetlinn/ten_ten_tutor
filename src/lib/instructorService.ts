@@ -57,6 +57,7 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
         weeklyAvailability: {},
         dateOverrides: {},
         timezone: 'Asia/Yangon',
+        subscribers: [], // Initialize with an empty array
     };
 
     // Use setDoc with the provided uid to ensure the document ID matches the auth ID

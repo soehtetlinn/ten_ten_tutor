@@ -2,7 +2,6 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { getFirestore } from 'firebase-admin/firestore';
 import serviceAccount from '@/config/serviceAccountKey.json';
 
 // Cast the imported JSON to the correct ServiceAccount type.
@@ -21,7 +20,7 @@ function getAdminApp(): App {
 export async function POST(request: Request) {
   try {
     const adminApp = getAdminApp(); // Initialize only when the API is called
-    const { fcmToken, title, body } = await request.json();
+    const { fcmToken, title, body, link } = await request.json();
 
     if (!fcmToken) {
       return NextResponse.json({ success: false, error: 'No FCM token provided.' }, { status: 400 });
@@ -36,7 +35,7 @@ export async function POST(request: Request) {
       webpush: {
         fcmOptions: {
           // This link will be opened when the user clicks the notification.
-          link: `${new URL(request.url).origin}/notifications`,
+          link: `${new URL(request.url).origin}${link || '/notifications'}`,
         },
       },
     };

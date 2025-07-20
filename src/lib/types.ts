@@ -50,6 +50,7 @@ export type Instructor = {
   introVideoUrl?: string;
   funFact?: string;
   googleCalendarUrl?: string;
+  subscribers?: string[]; // Array of student UIDs
 };
 
 export type Course = {
