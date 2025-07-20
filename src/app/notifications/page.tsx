@@ -17,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import { updateStudentProfile } from '@/lib/studentService';
 import { getStudentById } from '@/lib/studentService';
 
-// Mock notifications are removed for a real-world scenario.
 const mockNotifications: any[] = [];
 
 export default function NotificationsPage() {
@@ -42,10 +41,11 @@ export default function NotificationsPage() {
     }, []);
 
     const handlePushNotificationToggle = async (checked: boolean) => {
-        if (!user || !messaging) {
+        const messagingInstance = await messaging;
+        if (!user || !messagingInstance) {
             toast({
                 title: 'Error',
-                description: 'Could not initialize notifications. Please try again later.',
+                description: 'Could not initialize notifications. Your browser may not be supported.',
                 variant: 'destructive',
             });
             return;
@@ -58,7 +58,7 @@ export default function NotificationsPage() {
             try {
                 const permission = await Notification.requestPermission();
                 if (permission === 'granted') {
-                    const fcmToken = await getToken(messaging, {
+                    const fcmToken = await getToken(messagingInstance, {
                         vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
                     });
 
@@ -72,7 +72,7 @@ export default function NotificationsPage() {
                     } else {
                          toast({
                             title: 'Token Error',
-                            description: 'Could not get notification token. Please ensure your browser supports push notifications.',
+                            description: 'Could not get notification token. Please ensure your browser supports push notifications and try refreshing.',
                             variant: 'destructive',
                         });
                     }
@@ -87,7 +87,7 @@ export default function NotificationsPage() {
                 console.error('Error getting notification token:', error);
                 toast({
                     title: 'Error',
-                    description: 'An error occurred while enabling notifications.',
+                    description: 'An error occurred while enabling notifications. Please check your Firebase VAPID key and configuration.',
                     variant: 'destructive',
                 });
             }

@@ -1,32 +1,41 @@
-// public/firebase-messaging-sw.js
-self.importScripts('/firebase-config.js');
+// /public/firebase-messaging-sw.js
+// This file needs to be in the public directory
 
-if (self.firebaseConfig) {
-  self.importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-  self.importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+// IMPORTANT: Import the Firebase scripts before you use them
+importScripts("https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js");
 
-  firebase.initializeApp(self.firebaseConfig);
+// ** ACTION REQUIRED **
+// You must replace these values with your project's own configuration.
+// Get this from your Firebase project settings (the gear icon -> Project settings -> General tab -> Your apps -> Web app).
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_AUTH_DOMAIN",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_STORAGE_BUCKET",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID",
+};
 
-  if (firebase.messaging.isSupported()) {
-    const messaging = firebase.messaging();
-    console.log("Firebase aaging Service Worker is set up");
 
-    messaging.onBackgroundMessage((payload) => {
-      console.log(
-        '[firebase-messaging-sw.js] Received background message ',
-        payload
-      );
-      // Customize notification here
-      const notificationTitle = payload.notification.title;
-      const notificationOptions = {
-        body: payload.notification.body,
-        icon: '/icon-192x192.png'
-      };
+// Initialize the Firebase app in the service worker with the configuration
+firebase.initializeApp(firebaseConfig);
 
-      self.registration.showNotification(notificationTitle,
-        notificationOptions);
-    });
-  }
-} else {
-    console.error("Firebase config not found in firebase-config.js. Service worker not initialized.");
-}
+// Retrieve an instance of Firebase Messaging so that it can handle background messages.
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  console.log(
+    "[firebase-messaging-sw.js] Received background message ",
+    payload
+  );
+  
+  // Customize notification here
+  const notificationTitle = payload.notification.title;
+  const notificationOptions = {
+    body: payload.notification.body,
+    icon: "/icon-192x192.png", // Make sure you have an icon file here
+  };
+
+  self.registration.showNotification(notificationTitle, notificationOptions);
+});
