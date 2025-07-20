@@ -1,3 +1,4 @@
+
 // src/app/teachers/[id]/page.tsx
 'use client';
 import { useState, useMemo, useEffect } from 'react';
@@ -33,7 +34,7 @@ const CalendlyEmbed = () => {
   return (
     <div
       className="calendly-inline-widget"
-      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=221f26"
+      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=221f26&text_color=e8e0eb&primary_color=6e44c5"
       style={{ minWidth: '320px', height: '700px' }}
     ></div>
   );
