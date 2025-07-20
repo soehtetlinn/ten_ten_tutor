@@ -15,6 +15,29 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
+const CalendlyEmbed = () => {
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://assets.calendly.com/assets/external/widget.js';
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Clean up the script when the component unmounts
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  return (
+    <div
+      className="calendly-inline-widget"
+      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=f5eef5&text_color=ffffff"
+      style={{ minWidth: '320px', height: '700px' }}
+    ></div>
+  );
+};
+
+
 export default function TeacherProfilePage() {
   const params = useParams();
   const id = params.id as string;
@@ -81,10 +104,8 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                             <DialogContent className="max-w-full w-full h-full sm:max-w-4xl sm:h-auto sm:max-h-[90vh] p-0 bg-white">
-                                <div className="w-full h-full">
-                                  <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" style={{border: 0}} width="100%" height="100%" frameBorder="0"></iframe>
-                                </div>
+                             <DialogContent className="max-w-4xl w-full p-0 bg-secondary/20">
+                                <CalendlyEmbed />
                             </DialogContent>
                         </Dialog>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
