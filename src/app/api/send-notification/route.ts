@@ -3,25 +3,19 @@ import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { getFirestore } from 'firebase-admin/firestore';
+import serviceAccount from '@/config/serviceAccountKey.json';
 
-// IMPORTANT: To use this, you must create a service account for your Firebase project
-// and set the environment variables.
-// 1. Go to Firebase Console > Project Settings > Service accounts.
-// 2. Click "Generate new private key" and save the JSON file securely.
-// 3. Set the following environment variables in your .env.local file:
-//    FIREBASE_PRIVATE_KEY: The "private_key" value from the JSON file (replace \n with \\n).
-//    FIREBASE_CLIENT_EMAIL: The "client_email" value from the JSON file.
-
-const serviceAccount = {
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-};
+// Cast the imported JSON to the correct type for the `cert` function.
+const serviceAccountCert = {
+  projectId: serviceAccount.project_id,
+  privateKey: serviceAccount.private_key,
+  clientEmail: serviceAccount.client_email,
+}
 
 let adminApp: App;
 if (!getApps().length) {
   adminApp = initializeApp({
-    credential: cert(serviceAccount),
+    credential: cert(serviceAccountCert),
   });
 } else {
   adminApp = getApps()[0];
@@ -31,10 +25,6 @@ if (!getApps().length) {
 const db = getFirestore(adminApp);
 
 export async function POST(request: Request) {
-  if (!process.env.FIREBASE_PRIVATE_KEY || !process.env.FIREBASE_CLIENT_EMAIL) {
-    return NextResponse.json({ success: false, error: 'Firebase Admin SDK credentials are not set.' }, { status: 500 });
-  }
-
   try {
     const { fcmToken, title, body } = await request.json();
 
