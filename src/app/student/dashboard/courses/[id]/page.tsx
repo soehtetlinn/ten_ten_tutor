@@ -76,22 +76,25 @@ function calculateAvailableSlots(
   const allSlots: { time: string; date: Date }[] = [];
 
   // Consider a 3-day window for the instructor to account for timezone differences
-  const dateWindow = [
+  // The dates are in the student's timezone here.
+  const dateWindowInStudentTz = [
     sub(studentSelectedDate, { days: 1 }),
     studentSelectedDate,
     add(studentSelectedDate, { days: 1 }),
   ];
 
-  for (const date of dateWindow) {
-    const instructorDateKey = format(toZonedTime(date, instructorTimezone), 'yyyy-MM-dd');
-    const dayOfWeek = daysOfWeek[getDay(toZonedTime(date, instructorTimezone))];
+  for (const dateInStudentTz of dateWindowInStudentTz) {
+    // Convert the student's date to the instructor's timezone to find the correct day
+    const dateInInstructorTz = toZonedTime(dateInStudentTz, instructorTimezone);
+    const instructorDateKey = format(dateInInstructorTz, 'yyyy-MM-dd');
+    const dayOfWeek = daysOfWeek[getDay(dateInInstructorTz)];
 
     const override = instructor.dateOverrides?.[instructorDateKey];
     let effectiveRanges: TimeRange[] = [];
 
     if (override) {
         if (override.isUnavailable) continue;
-        effectiveRanges = (override.timeRanges && override.timeRanges.length > 0)
+        effectiveRanges = override.timeRanges && override.timeRanges.length > 0
             ? override.timeRanges
             : instructor.weeklyAvailability?.[dayOfWeek] || [];
     } else {
@@ -108,7 +111,10 @@ function calculateAvailableSlots(
             let currentSlotTime = instructorStartDateTime;
 
             while (isBefore(currentSlotTime, instructorEndDateTime)) {
+                // Convert the absolute time of the slot back to the student's timezone
                 const studentTime = toZonedTime(currentSlotTime, studentTimezone);
+                
+                // Only add the slot if it falls on the date the student actually selected
                 if (format(studentTime, 'yyyy-MM-dd') === format(studentSelectedDate, 'yyyy-MM-dd')) {
                     allSlots.push({
                       time: format(studentTime, 'HH:mm'),
