@@ -20,6 +20,7 @@ import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { ScrollArea } from "./ui/scroll-area";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -98,8 +99,8 @@ const MobileNav = ({
           <span className="sr-only">Toggle Menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="pr-0">
-        <SheetHeader className="p-6 text-left">
+      <SheetContent side="left" className="pr-0 flex flex-col">
+        <SheetHeader className="p-6 text-left flex-shrink-0">
           <SheetTitle>
             <Link href="/" onClick={() => setIsSheetOpen(false)}>
               <div className="flex items-center space-x-2">
@@ -109,80 +110,82 @@ const MobileNav = ({
             </Link>
           </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setIsSheetOpen(false)}
-              className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-            >
-              {link.label}
-            </Link>
-          ))}
-          
-          <div className="my-2 border-b"></div>
-
-          {isAuthLoading ? (
-            <div className="flex justify-center items-center pt-8">
-              <Loader2 className="h-6 w-6 animate-spin" />
-            </div>
-          ) : isLoggedIn ? (
-            <>
-              {isInstructor ? (
-                <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
-                  {instructorDashboardLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setIsSheetOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                    >
-                      <link.icon className="h-5 w-5" />
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                </>
-              ) : isStudent ? (
-                <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                  {studentDashboardLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
-                      className={cn(
-                        "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
-                        link.disabled && "opacity-50 pointer-events-none"
-                      )}
-                    >
-                      <link.icon className="h-5 w-5" />
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                </>
-              ) : null }
-               <div className="my-2 border-b"></div>
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setIsSheetOpen(false);
-                  }}
-                  className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+        <ScrollArea className="flex-grow">
+            <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
+            {navLinks.map((link) => (
+                <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setIsSheetOpen(false)}
+                className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
                 >
-                  <LogOut className="h-5 w-5" />
-                  <span>Log Out</span>
-                </button>
-            </>
-          ) : (
-            <>
-              {/* Show login/signup if not logged in */}
-               <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
-               <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
-            </>
-          )}
-        </nav>
+                {link.label}
+                </Link>
+            ))}
+            
+            <div className="my-2 border-b"></div>
+
+            {isAuthLoading ? (
+                <div className="flex justify-center items-center pt-8">
+                <Loader2 className="h-6 w-6 animate-spin" />
+                </div>
+            ) : isLoggedIn ? (
+                <>
+                {isInstructor ? (
+                    <>
+                    <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                    {instructorDashboardLinks.map((link) => (
+                        <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setIsSheetOpen(false)}
+                        className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                        >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                        </Link>
+                    ))}
+                    </>
+                ) : isStudent ? (
+                    <>
+                    <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                    {studentDashboardLinks.map((link) => (
+                        <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
+                        className={cn(
+                            "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
+                            link.disabled && "opacity-50 pointer-events-none"
+                        )}
+                        >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                        </Link>
+                    ))}
+                    </>
+                ) : null }
+                <div className="my-2 border-b"></div>
+                    <button
+                    onClick={() => {
+                        handleLogout();
+                        setIsSheetOpen(false);
+                    }}
+                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+                    >
+                    <LogOut className="h-5 w-5" />
+                    <span>Log Out</span>
+                    </button>
+                </>
+            ) : (
+                <>
+                {/* Show login/signup if not logged in */}
+                <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
+                <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
+                </>
+            )}
+            </nav>
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );
