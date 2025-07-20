@@ -72,9 +72,11 @@ export async function getCoursesByInstructor(instructorId: string): Promise<Cour
     return courseList;
 }
 
+// The data from the form won't have the full instructor object, so we pass it separately.
 export async function createCourse(courseData: Omit<Course, 'id' | 'instructor' | 'imageUrl' | 'testimonials'>, instructor: Instructor) {
-    const docData = {
+    const docData: Omit<Course, 'id' | 'instructor'> & { instructor: { id: string; name: string; avatarUrl: string; }; testimonials: any[]; } = {
         ...courseData,
+        instructorId: instructor.id, // Ensure instructorId is explicitly set
         instructor: {
             id: instructor.id,
             name: instructor.name,
@@ -82,11 +84,8 @@ export async function createCourse(courseData: Omit<Course, 'id' | 'instructor' 
         },
         imageUrl: `https://placehold.co/600x400.png`,
         testimonials: [],
-        tags: courseData.tags.map(tag => tag.trim()),
+        tags: Array.isArray(courseData.tags) ? courseData.tags.map(tag => tag.trim()) : [],
     };
-    
-    // The instructorId field is not needed in the document itself, it's derived from the instructor object.
-    delete (docData as any).instructorId;
 
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
