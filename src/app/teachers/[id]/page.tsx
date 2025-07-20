@@ -162,21 +162,21 @@ export default function TeacherProfilePage() {
                  </Card>
             )}
 
-            {hasCalendarUrl && (
-              <Card>
-                  <CardHeader><CardTitle className="font-headline">Availability Preview</CardTitle></CardHeader>
-                  <CardContent>
-                      <div className="aspect-video w-full">
-                          <iframe
-                              src={instructor.googleCalendarUrl}
-                              className="w-full h-full rounded-lg"
-                              style={{ border: 0 }}
-                              loading="lazy"
-                          ></iframe>
-                      </div>
-                  </CardContent>
-              </Card>
-            )}
+            <Card>
+                <CardHeader><CardTitle className="font-headline">Availability Preview</CardTitle></CardHeader>
+                <CardContent>
+                    <div className="aspect-video w-full">
+                        <iframe src="https://calendar.google.com/calendar/embed?src=happyvirusandbacteria%40gmail.com&ctz=America%2FIndiana%2FIndianapolis"
+                            className="w-full h-full rounded-lg"
+                            style={{ border: 0 }}
+                            width="800"
+                            height="600"
+                            frameBorder="0"
+                            scrolling="no">
+                        </iframe>
+                    </div>
+                </CardContent>
+            </Card>
             
             {instructorCourses.length > 0 && (
                 <Card>
