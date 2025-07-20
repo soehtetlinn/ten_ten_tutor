@@ -36,7 +36,7 @@ export async function createStudent(uid: string, data: { name: string; email: st
 export async function updateStudentProfile(id: string, data: Partial<Omit<Student, 'id' | 'email'>>) {
     const studentDocRef = doc(db, 'students', id);
     // This allows us to update the fcmToken without overwriting other fields
-    const updateData = { ...data };
+    const updateData: { [key: string]: any } = { ...data };
     if ('fcmToken' in data) {
         updateData.fcmToken = data.fcmToken;
     }
