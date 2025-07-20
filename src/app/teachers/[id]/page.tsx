@@ -14,6 +14,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+
 
 const CalendlyEmbed = () => {
   useEffect(() => {
@@ -31,7 +33,7 @@ const CalendlyEmbed = () => {
   return (
     <div
       className="calendly-inline-widget"
-      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=f5eef5&text_color=ffffff"
+      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=221f26"
       style={{ minWidth: '320px', height: '700px' }}
     ></div>
   );
@@ -104,7 +106,10 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                             <DialogContent className="max-w-4xl w-full p-0 bg-secondary/20">
+                             <DialogContent className={cn(
+                                "p-0 w-full h-full max-w-full sm:w-auto sm:h-auto sm:max-w-4xl sm:rounded-lg",
+                                "bg-card"
+                             )}>
                                 <CalendlyEmbed />
                             </DialogContent>
                         </Dialog>
