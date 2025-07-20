@@ -27,6 +27,7 @@ const profileFormSchema = z.object({
   languages: z.string().optional(),
   introVideoUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
   funFact: z.string().optional(),
+  googleCalendarUrl: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -49,6 +50,7 @@ export default function SettingsPage() {
       languages: "",
       introVideoUrl: "",
       funFact: "",
+      googleCalendarUrl: "",
     },
   });
 
@@ -66,6 +68,7 @@ export default function SettingsPage() {
           languages: fetchedInstructor.languages?.join(", ") || "",
           introVideoUrl: fetchedInstructor.introVideoUrl || "",
           funFact: fetchedInstructor.funFact || "",
+          googleCalendarUrl: fetchedInstructor.googleCalendarUrl || "",
         });
       } else {
         setInstructor(null);
@@ -259,6 +262,18 @@ export default function SettingsPage() {
                             <FormLabel>Intro Video URL</FormLabel>
                             <FormControl><Input placeholder="https://youtube.com/watch?v=..." {...field} /></FormControl>
                              <FormDescription>A short video is a great way for students to meet you. (YouTube, Vimeo, etc.)</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="googleCalendarUrl"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Public Google Calendar URL</FormLabel>
+                            <FormControl><Input placeholder="Paste the public URL to your Google Calendar" {...field} /></FormControl>
+                             <FormDescription>Share a read-only view of your availability. Make sure the calendar is set to "public".</FormDescription>
                             <FormMessage />
                         </FormItem>
                         )}

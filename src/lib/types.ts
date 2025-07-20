@@ -48,6 +48,7 @@ export type Instructor = {
   languages?: string[];
   introVideoUrl?: string;
   funFact?: string;
+  googleCalendarUrl?: string;
 };
 
 export type Course = {

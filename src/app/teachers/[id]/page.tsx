@@ -5,60 +5,15 @@ import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { getInstructorById } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
-import { Instructor, Course, TimeRange } from '@/lib/types';
+import { Instructor, Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Calendar } from '@/components/ui/calendar';
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
-import { format, startOfDay, parseISO, getDay, addDays, startOfWeek, parse, addMinutes } from 'date-fns';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import Link from 'next/link';
-
-const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-function calculateAvailableSlots(date: Date, instructor: Instructor): string[] {
-    if (!instructor?.weeklyAvailability) return [];
-    
-    const settingsTimezone = instructor.timezone || 'Asia/Yangon';
-    const dateKey = format(date, 'yyyy-MM-dd');
-    const dayOfWeek = daysOfWeek[getDay(date)];
-    
-    const override = instructor.dateOverrides?.[dateKey];
-
-    let effectiveRanges: TimeRange[] = [];
-
-    if (override) {
-        if (override.isUnavailable) {
-            return []; // Completely unavailable
-        }
-        if (override.timeRanges && override.timeRanges.length > 0) {
-            effectiveRanges = override.timeRanges;
-        } else {
-             effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
-        }
-    } else {
-        effectiveRanges = instructor.weeklyAvailability[dayOfWeek] || [];
-    }
-    
-    if (effectiveRanges.length === 0) return [];
-    
-    const allSlots: string[] = [];
-    effectiveRanges.forEach(range => {
-        let currentTime = parse(range.from, 'HH:mm', date);
-        const endTime = parse(range.to, 'HH:mm', date);
-
-        while (currentTime < endTime) {
-            allSlots.push(format(currentTime, 'HH:mm'));
-            currentTime = addMinutes(currentTime, 30);
-        }
-    });
-    
-    return allSlots.sort();
-}
 
 export default function TeacherProfilePage() {
   const params = useParams();
@@ -66,9 +21,6 @@ export default function TeacherProfilePage() {
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
-  const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
   
   useEffect(() => {
     if (!id) return;
@@ -85,53 +37,6 @@ export default function TeacherProfilePage() {
     fetchData();
   }, [id]);
 
-  const today = startOfDay(new Date());
-
-  const availableDays = useMemo(() => {
-    if (!instructor) return [];
-    const days = new Set<string>();
-    const today = startOfDay(new Date());
-
-    // Add days from weekly availability for the next 4 weeks
-    if (instructor.weeklyAvailability) {
-        for (const dayName in instructor.weeklyAvailability) {
-            const dayIndex = daysOfWeek.indexOf(dayName);
-            if (dayIndex !== -1) {
-                for (let i=0; i<4; i++) {
-                    let d = startOfWeek(addDays(today, i * 7));
-                    d = addDays(d, dayIndex);
-                    if (d >= today) {
-                        days.add(format(d, 'yyyy-MM-dd'));
-                    }
-                }
-            }
-        }
-    }
-    
-    // Process overrides
-    if (instructor.dateOverrides) {
-        for (const dateKey in instructor.dateOverrides) {
-            if (parseISO(dateKey) >= today) {
-                if (instructor.dateOverrides[dateKey].isUnavailable) {
-                    days.delete(dateKey); // Remove if marked unavailable
-                } else if (instructor.dateOverrides[dateKey].timeRanges && instructor.dateOverrides[dateKey].timeRanges!.length > 0) {
-                    days.add(dateKey); // Add if has specific availability
-                }
-            }
-        }
-    }
-    return Array.from(days).map(d => parseISO(d));
-  }, [instructor]);
-  
-  const availableSlots = useMemo(() => {
-    if (!date || !instructor) return [];
-    return calculateAvailableSlots(date, instructor);
-  }, [date, instructor]);
-
-  const handleDateSelect = (selectedDate: Date | undefined) => {
-    setDate(selectedDate);
-    setSelectedTime(null);
-  };
   
   if (isLoading) {
     return <TeacherProfileSkeleton />;
@@ -142,6 +47,7 @@ export default function TeacherProfilePage() {
   }
   
   const hasTeachingDetails = instructor.teachingStyle || (instructor.languages && instructor.languages.length > 0) || instructor.funFact;
+  const hasCalendarUrl = instructor.googleCalendarUrl && instructor.googleCalendarUrl.trim() !== '';
 
   return (
     <div className="bg-secondary/50">
@@ -175,41 +81,9 @@ export default function TeacherProfilePage() {
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
                             </DialogTrigger>
-                             <DialogContent className="sm:max-w-md">
-                                <DialogHeader>
-                                    <DialogTitle>Book a session with {instructor.name}</DialogTitle>
-                                    <DialogDescription>Select an available date and time below.</DialogDescription>
-                                </DialogHeader>
-                                <div className="flex flex-col items-center">
-                                    <Calendar
-                                        mode="single"
-                                        selected={date}
-                                        onSelect={handleDateSelect}
-                                        disabled={(d) => d < today}
-                                        modifiers={{ available: availableDays }}
-                                        modifiersStyles={{ available: { border: "2px solid hsl(var(--primary))" } }}
-                                        className="rounded-md border"
-                                    />
-                                    {date && (
-                                    <div className="mt-4 w-full">
-                                        <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
-                                        {availableSlots.length > 0 ? (
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {availableSlots.map(time => (
-                                            <Button 
-                                                key={time} 
-                                                variant={selectedTime === time ? "default" : "outline"}
-                                                onClick={() => setSelectedTime(time)}
-                                            >
-                                                {time}
-                                            </Button>
-                                            ))}
-                                        </div>
-                                        ) : (
-                                        <p className="text-center text-sm text-muted-foreground py-2">No available slots. Please select another day.</p>
-                                        )}
-                                    </div>
-                                    )}
+                             <DialogContent className="max-w-4xl w-full p-0">
+                                <div className="aspect-[4/3]">
+                                  <iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0Eg63uBPy-H1kGxqvgWSvUCiAVoiorauwRUWRn62ON_jzesKvyJbJlmJiWA8oUGB5bXak0kCwM?gv=true" style={{border: 0}} width="100%" height="100%" frameBorder="0"></iframe>
                                 </div>
                             </DialogContent>
                         </Dialog>
@@ -261,6 +135,22 @@ export default function TeacherProfilePage() {
                  </Card>
             )}
 
+            {hasCalendarUrl && (
+              <Card>
+                  <CardHeader><CardTitle className="font-headline">Availability Preview</CardTitle></CardHeader>
+                  <CardContent>
+                      <div className="aspect-video w-full">
+                          <iframe
+                              src={instructor.googleCalendarUrl}
+                              className="w-full h-full rounded-lg"
+                              style={{ border: 0 }}
+                              loading="lazy"
+                          ></iframe>
+                      </div>
+                  </CardContent>
+              </Card>
+            )}
+            
             {instructorCourses.length > 0 && (
                 <Card>
                     <CardHeader><CardTitle className="font-headline">Courses by {instructor.name}</CardTitle></CardHeader>
