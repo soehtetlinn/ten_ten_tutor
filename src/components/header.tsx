@@ -14,10 +14,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, CheckCircle } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -42,6 +44,33 @@ const instructorDashboardLinks = [
     { href: "/instructor/dashboard/availability", label: "My Availability", icon: Calendar },
     { href: "/instructor/dashboard/earnings", label: "My Earnings", icon: DollarSign },
     { href: "/instructor/dashboard/settings", label: "Settings", icon: Settings },
+];
+
+const mockNotifications = [
+    {
+        id: 1,
+        avatar: "https://placehold.co/100x100.png",
+        title: "Booking confirmed!",
+        description: "Your session with Dr. Aung Kyaw for SAT Math is confirmed for tomorrow at 10 AM.",
+        time: "5m ago",
+        read: false,
+    },
+    {
+        id: 2,
+        avatar: "https://placehold.co/100x100.png",
+        title: "New course available",
+        description: "Ma Thida just published a new course: 'Advanced IELTS Speaking'.",
+        time: "2h ago",
+        read: false,
+    },
+    {
+        id: 3,
+        avatar: "https://placehold.co/100x100.png",
+        title: "Welcome to Ten-Ten Tutor!",
+        description: "Complete your profile to get personalized course recommendations.",
+        time: "1d ago",
+        read: true,
+    }
 ];
 
 const MobileNav = ({ 
@@ -205,46 +234,88 @@ export default function Header() {
     }
     
     if (isLoggedIn) {
+        const unreadCount = mockNotifications.filter(n => !n.read).length;
         return (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost">
-                  My Account
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {isInstructor && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/instructor/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Instructor Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {isStudent && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/student/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Student Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                   <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-                 <DropdownMenuSeparator />
-                 <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log Out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center gap-2">
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button variant="ghost" size="icon" className="relative">
+                            <Bell />
+                            {unreadCount > 0 && (
+                                <span className="absolute top-1 right-1 flex h-3 w-3">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                                </span>
+                            )}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-80 p-0">
+                       <div className="p-4 border-b">
+                            <h3 className="font-semibold">Notifications</h3>
+                       </div>
+                       <div className="divide-y">
+                        {mockNotifications.map(notif => (
+                            <div key={notif.id} className={cn("flex items-start gap-3 p-4", !notif.read && "bg-secondary/50")}>
+                                <Avatar className="h-8 w-8 mt-1">
+                                    <AvatarImage src={notif.avatar} />
+                                    <AvatarFallback><CheckCircle /></AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1">
+                                    <p className="font-medium text-sm">{notif.title}</p>
+                                    <p className="text-xs text-muted-foreground">{notif.description}</p>
+                                </div>
+                                <p className="text-xs text-muted-foreground">{notif.time}</p>
+                            </div>
+                        ))}
+                       </div>
+                       <div className="p-2 text-center border-t">
+                            <Button variant="link" size="sm" asChild>
+                                <Link href="#">View all notifications</Link>
+                            </Button>
+                       </div>
+                    </PopoverContent>
+                </Popover>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost">
+                      My Account
+                      <ChevronDown className="ml-2 h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {isInstructor && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/instructor/dashboard">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          <span>Instructor Dashboard</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    {isStudent && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/student/dashboard">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          <span>Student Dashboard</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem asChild>
+                       <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
+                        <User className="mr-2 h-4 w-4" />
+                        <span>My Profile</span>
+                      </Link>
+                    </DropdownMenuItem>
+                     <DropdownMenuSeparator />
+                     <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Log Out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         );
     }
 
