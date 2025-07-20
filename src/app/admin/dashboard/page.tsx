@@ -13,13 +13,20 @@ import { useState, useEffect } from "react";
 
 export default function AdminDashboardPage() {
   const { toast } = useToast();
+  const [user, setUser] = useState(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const handleSendTestNotification = async () => {
     // This is a simplified example. In a real app, you'd have a UI
     // to select a user and send them a specific notification.
     // For now, we'll try to send to the currently logged-in admin user,
     // assuming they are also a "student" for testing purposes.
-    const user = auth.currentUser;
     if (!user) {
       toast({ title: "Error", description: "You must be logged in to send a notification.", variant: "destructive" });
       return;
