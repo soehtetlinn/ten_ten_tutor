@@ -1,6 +1,6 @@
 // src/lib/courseService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache, deleteDoc } from 'firebase/firestore';
 import type { Course, CourseDocument, Instructor } from './types';
 import { getInstructorById } from './instructorService';
 import { sendNewCourseNotification } from './notificationService';
@@ -123,4 +123,10 @@ export async function updateCourse(courseId: string, courseData: Partial<Omit<Co
     }
 
     await updateDoc(courseDocRef, updateData);
+}
+
+
+export async function deleteCourse(id: string): Promise<void> {
+  const courseDocRef = doc(db, 'courses', id);
+  await deleteDoc(courseDocRef);
 }

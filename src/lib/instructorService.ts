@@ -1,6 +1,6 @@
 // src/lib/instructorService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import type { Instructor } from './types';
 
 // This is an async function to mimic a real API call.
@@ -62,4 +62,13 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
 
     // Use setDoc with the provided uid to ensure the document ID matches the auth ID
     await setDoc(instructorDocRef, newInstructorData);
+}
+
+export async function deleteInstructor(id: string): Promise<void> {
+    // Note: This only deletes the Firestore document.
+    // It does not delete the Firebase Auth user. That should be handled separately
+    // if you need to fully remove the user's login credentials.
+    // We also don't yet handle deleting an instructor's courses, which would need to be addressed in a real app.
+    const instructorDocRef = doc(db, 'instructors', id);
+    await deleteDoc(instructorDocRef);
 }
