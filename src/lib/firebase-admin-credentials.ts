@@ -1,12 +1,10 @@
 // src/lib/firebase-admin-credentials.ts
 
-// IMPORTANT: This file is now a placeholder. The service account credentials
-// are read from the FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable
+// IMPORTANT: This file is no longer used by the notification API.
+// It is being kept as a placeholder. The service account credentials
+// are now read from the FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable
 // in the API route for security and to prevent parsing errors during deployment.
 
-// You should still replace this with your actual service account JSON for
-// reference or for use in other server-side scripts if needed, but the
-// primary notification API will not use this file directly anymore.
 export const serviceAccount = {
   "type": "service_account",
   "project_id": "your-project-id",

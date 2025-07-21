@@ -1,9 +1,11 @@
+
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert, type ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 
-// This function now decodes the Base64 environment variable to get the credentials.
+// This function decodes the Base64 environment variable to get the credentials.
+// This is the robust way to handle multi-line private keys in hosting environments.
 function getServiceAccount(): ServiceAccount {
   const serviceAccountBase64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
 
@@ -11,11 +13,16 @@ function getServiceAccount(): ServiceAccount {
     throw new Error('Firebase service account credentials are not set in the environment variables.');
   }
 
-  const decodedServiceAccount = Buffer.from(serviceAccountBase64, 'base64').toString('utf8');
-  return JSON.parse(decodedServiceAccount);
+  try {
+    const decodedServiceAccount = Buffer.from(serviceAccountBase64, 'base64').toString('utf8');
+    return JSON.parse(decodedServiceAccount);
+  } catch (e: any) {
+    throw new Error(`Failed to parse Firebase service account credentials: ${e.message}`);
+  }
 }
 
 // Initialize app lazily
+let adminApp: App;
 function getAdminApp(): App {
   if (getApps().length > 0) {
     return getApps()[0];
@@ -23,14 +30,15 @@ function getAdminApp(): App {
   
   const serviceAccount = getServiceAccount();
 
-  return initializeApp({
+  adminApp = initializeApp({
     credential: cert(serviceAccount),
   });
+  return adminApp;
 }
 
 export async function POST(request: Request) {
   try {
-    const adminApp = getAdminApp();
+    getAdminApp(); // Ensure app is initialized
     const { fcmToken, title, body, link } = await request.json();
 
     if (!fcmToken) {
