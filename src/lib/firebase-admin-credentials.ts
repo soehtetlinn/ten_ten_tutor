@@ -1,15 +1,16 @@
 // src/lib/firebase-admin-credentials.ts
 
-// IMPORTANT: This file is no longer used by the notification API.
-// It is being kept as a placeholder. The service account credentials
-// are now read from the FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable
-// in the API route for security and to prevent parsing errors during deployment.
+// This file securely stores the service account credentials for server-side use.
+// It is not exposed to the client.
+// The private key is formatted with escaped newlines to prevent parsing errors.
 
+// IMPORTANT: The values here are placeholders. You must replace them with your actual
+// Firebase service account credentials from the JSON file you downloaded.
 export const serviceAccount = {
   "type": "service_account",
   "project_id": "your-project-id",
   "private_key_id": "your-private-key-id",
-  "private_key": "-----BEGIN PRIVATE KEY-----\nYOUR_PRIVATE_KEY_HERE\n-----END PRIVATE KEY-----\n",
+  "private_key": "-----BEGIN PRIVATE KEY-----\\nYOUR_PRIVATE_KEY_HERE\\n-----END PRIVATE KEY-----\\n",
   "client_email": "firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccount.com",
   "client_id": "your-client-id",
   "auth_uri": "https://accounts.google.com/o/oauth2/auth",

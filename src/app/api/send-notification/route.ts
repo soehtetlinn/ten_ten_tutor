@@ -1,38 +1,21 @@
-
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, App, cert, type ServiceAccount } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-
-// This function decodes the Base64 environment variable to get the credentials.
-// This is the robust way to handle multi-line private keys in hosting environments.
-function getServiceAccount(): ServiceAccount {
-  const serviceAccountBase64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
-
-  if (!serviceAccountBase64) {
-    throw new Error('Firebase service account credentials are not set in the environment variables.');
-  }
-
-  try {
-    const decodedServiceAccount = Buffer.from(serviceAccountBase64, 'base64').toString('utf8');
-    return JSON.parse(decodedServiceAccount);
-  } catch (e: any) {
-    throw new Error(`Failed to parse Firebase service account credentials: ${e.message}`);
-  }
-}
+import { serviceAccount } from '@/lib/firebase-admin-credentials';
 
 // Initialize app lazily
 let adminApp: App;
 function getAdminApp(): App {
   if (getApps().length > 0) {
-    return getApps()[0];
+    const existingApp = getApps().find(app => app.name === 'firebase-admin-app');
+    if (existingApp) return existingApp;
   }
   
-  const serviceAccount = getServiceAccount();
-
+  // Use the imported service account credentials
   adminApp = initializeApp({
     credential: cert(serviceAccount),
-  });
+  }, 'firebase-admin-app'); // Give the admin app a unique name
   return adminApp;
 }
 
@@ -66,6 +49,10 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Error sending message:', error);
     const errorMessage = error.message || "An unknown error occurred";
+    // Provide a more specific error message if it's a known credentials issue
+    if (error.code === 'app/invalid-credential' || (error.message && error.message.includes('private key'))) {
+        return NextResponse.json({ success: false, error: `Firebase Admin credentials error: ${errorMessage}` }, { status: 500 });
+    }
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }
