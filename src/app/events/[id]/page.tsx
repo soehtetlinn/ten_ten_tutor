@@ -5,17 +5,20 @@ import { useState, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import { getEventById } from '@/lib/eventService';
-import type { Event } from '@/lib/types';
+import { getCoursesByIds } from '@/lib/courseService';
+import type { Event, Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar, MapPin, Tag, User, Ticket, Link as LinkIcon, ExternalLink } from 'lucide-react';
+import { Calendar, MapPin, Tag, User, Ticket, Link as LinkIcon, ExternalLink, BookOpen } from 'lucide-react';
 import { format } from 'date-fns';
+import CourseCard from '@/components/course-card';
 
 export default function EventDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const [event, setEvent] = useState<Event | null>(null);
+  const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +27,13 @@ export default function EventDetailPage() {
     async function fetchData() {
       setIsLoading(true);
       const fetchedEvent = await getEventById(id);
-      setEvent(fetchedEvent);
+      if (fetchedEvent) {
+        setEvent(fetchedEvent);
+        if (fetchedEvent.relatedCourses && fetchedEvent.relatedCourses.length > 0) {
+            const fetchedCourses = await getCoursesByIds(fetchedEvent.relatedCourses);
+            setRelatedCourses(fetchedCourses);
+        }
+      }
       setIsLoading(false);
     }
     fetchData();
@@ -70,7 +79,16 @@ export default function EventDetailPage() {
                 </CardContent>
             </Card>
 
-            {/* Related Courses will be added later */}
+            {relatedCourses.length > 0 && (
+                <Card>
+                    <CardHeader><CardTitle className="font-headline flex items-center gap-2"><BookOpen/> Related Courses</CardTitle></CardHeader>
+                    <CardContent className="grid sm:grid-cols-2 gap-6">
+                       {relatedCourses.map(course => (
+                           <CourseCard key={course.id} course={course}/>
+                       ))}
+                    </CardContent>
+                </Card>
+            )}
           </div>
 
           {/* Right Column (Sticky) */}

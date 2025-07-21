@@ -1,6 +1,6 @@
 // src/lib/courseService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache } from 'firebase/firestore';
 import type { Course, CourseDocument, Instructor } from './types';
 import { getInstructorById } from './instructorService';
 import { sendNewCourseNotification } from './notificationService';
@@ -62,6 +62,16 @@ export async function getCourseById(id: string): Promise<Course | null> {
   } else {
     return null;
   }
+}
+
+export async function getCoursesByIds(ids: string[]): Promise<Course[]> {
+  if (!ids || ids.length === 0) {
+    return [];
+  }
+  const q = query(collection(db, 'courses'), where('__name__', 'in', ids));
+  const querySnapshot = await getDocs(q);
+  const courses = await Promise.all(querySnapshot.docs.map(docToCourse));
+  return courses;
 }
 
 export async function getCoursesByInstructor(instructorId: string): Promise<Course[]> {
