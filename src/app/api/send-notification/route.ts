@@ -1,16 +1,28 @@
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { serviceAccount } from '@/lib/firebase-admin-credentials';
+
+// This function now decodes the Base64 environment variable to get the credentials.
+function getServiceAccount(): ServiceAccount {
+  const serviceAccountBase64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
+
+  if (!serviceAccountBase64) {
+    throw new Error('Firebase service account credentials are not set in the environment variables.');
+  }
+
+  const decodedServiceAccount = Buffer.from(serviceAccountBase64, 'base64').toString('utf8');
+  return JSON.parse(decodedServiceAccount);
+}
 
 // Initialize app lazily
 function getAdminApp(): App {
   if (getApps().length > 0) {
     return getApps()[0];
   }
+  
+  const serviceAccount = getServiceAccount();
 
-  // Use the imported service account credentials
   return initializeApp({
     credential: cert(serviceAccount),
   });
@@ -18,11 +30,6 @@ function getAdminApp(): App {
 
 export async function POST(request: Request) {
   try {
-    // Ensure the serviceAccount object is not a placeholder
-    if (serviceAccount.project_id === "your-project-id") {
-       return NextResponse.json({ success: false, error: 'Firebase Admin credentials are not configured. Please update src/lib/firebase-admin-credentials.ts.' }, { status: 500 });
-    }
-
     const adminApp = getAdminApp();
     const { fcmToken, title, body, link } = await request.json();
 
@@ -50,10 +57,6 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Error sending message:', error);
-    // Check for a specific authentication error
-    if (error.code === 'auth/invalid-credential' || error.message.includes('credential')) {
-       return NextResponse.json({ success: false, error: 'Firebase Admin authentication failed. Please check your service account credentials in src/lib/firebase-admin-credentials.ts.' }, { status: 500 });
-    }
     const errorMessage = error.message || "An unknown error occurred";
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }

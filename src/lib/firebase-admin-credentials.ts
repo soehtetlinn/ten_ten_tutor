@@ -1,11 +1,12 @@
 // src/lib/firebase-admin-credentials.ts
 
-// This file securely stores the service account credentials for server-side use.
-// It is bundled with the server-side code and is not exposed to the client.
+// IMPORTANT: This file is now a placeholder. The service account credentials
+// are read from the FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable
+// in the API route for security and to prevent parsing errors during deployment.
 
-// IMPORTANT: This object is populated with the placeholder credentials.
-// You should replace these with your actual Firebase service account JSON.
-// You can get this from Firebase Console > Project Settings > Service accounts > Generate new private key.
+// You should still replace this with your actual service account JSON for
+// reference or for use in other server-side scripts if needed, but the
+// primary notification API will not use this file directly anymore.
 export const serviceAccount = {
   "type": "service_account",
   "project_id": "your-project-id",
