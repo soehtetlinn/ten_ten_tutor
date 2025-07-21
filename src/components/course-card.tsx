@@ -1,3 +1,4 @@
+
 import type { Course } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -13,6 +14,8 @@ interface CourseCardProps {
 export default function CourseCard({ course }: CourseCardProps) {
   const instructorName = course.instructor?.name || 'Instructor';
   const instructorAvatar = course.instructor?.avatarUrl || '';
+  const firstTag = course.tags && course.tags.length > 0 ? course.tags[0].toLowerCase() : 'course';
+  const category = course.category ? course.category.toLowerCase() : 'general';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
@@ -24,11 +27,11 @@ export default function CourseCard({ course }: CourseCardProps) {
             width={600}
             height={400}
             className="w-full h-48 object-cover"
-            data-ai-hint={`${course.category.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+            data-ai-hint={`${category} ${firstTag}`}
           />
         </Link>
         <div className="p-6">
-            <Badge variant="secondary" className="mb-2">{course.category}</Badge>
+            {course.category && <Badge variant="secondary" className="mb-2">{course.category}</Badge>}
             <CardTitle className="font-headline text-xl leading-tight">
                 <Link href={`/course-details/${course.id}`}>{course.title}</Link>
             </CardTitle>
@@ -36,7 +39,7 @@ export default function CourseCard({ course }: CourseCardProps) {
       </CardHeader>
       <CardContent className="flex-grow">
         <div className="flex flex-wrap gap-1 mb-4">
-            {course.tags.slice(0, 3).map(tag => (
+            {course.tags?.slice(0, 3).map(tag => (
                 <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
                     <Badge variant="outline"># {tag}</Badge>
                 </Link>
