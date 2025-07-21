@@ -5,10 +5,10 @@ import { getMessaging } from 'firebase-admin/messaging';
 
 // This function will now assemble the credentials from a Base64 encoded environment variable
 function getServiceAccountCredentials(): ServiceAccount {
-    const encodedServiceAccount = process.env.NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_BASE64;
+    const encodedServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
     
     if (!encodedServiceAccount) {
-        throw new Error("NEXT_PUBLIC_FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set.");
+        throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set.");
     }
     
     // Decode the Base64 string to get the original JSON string
