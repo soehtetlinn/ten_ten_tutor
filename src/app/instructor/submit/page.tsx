@@ -14,11 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
 import { getInstructorById } from "@/lib/instructorService";
-import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { generateCourseDescription } from "@/ai/flows/generate-course-description";
-import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
@@ -39,8 +37,8 @@ const courseFormSchema = z.object({
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
+  tags: z.string().min(3, "Please add at least one tag."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
-  learningObjectives: z.string().optional(), // For AI generation
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -75,7 +73,6 @@ const categories = {
 
 export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -119,6 +116,7 @@ export default function SubmitCoursePage() {
       priceUSD: 0,
       priceMMK: 0,
       description: "",
+      tags: "",
       sessionPlan: [{ title: "", description: "" }],
     },
   });
@@ -130,28 +128,6 @@ export default function SubmitCoursePage() {
   
   const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
 
-  const handleGenerateDescription = async () => {
-    setIsGeneratingDesc(true);
-    const { title, sessionPlan, learningObjectives, department } = form.getValues();
-    const courseOutline = sessionPlan.map(s => `- ${s.title}: ${s.description}`).join('\n');
-    
-    try {
-      const result = await generateCourseDescription({
-        courseTitle: title,
-        courseOutline: courseOutline,
-        targetAudience: "Burmese teens and working adults",
-        learningObjectives: learningObjectives || `Learn about ${department}`,
-      });
-      form.setValue("description", result.courseDescription, { shouldValidate: true });
-      toast({ title: "Description Generated!", description: "The AI-generated description has been added." });
-    } catch (error) {
-      console.error("AI Error:", error);
-      toast({ title: "Generation Failed", description: "Could not generate description.", variant: "destructive" });
-    } finally {
-      setIsGeneratingDesc(false);
-    }
-  };
-
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
     if (!instructor) {
@@ -161,12 +137,9 @@ export default function SubmitCoursePage() {
     }
 
     try {
-        // Generate tags from description before submitting
-        const tagsResult = await suggestCourseTags({ courseDescription: data.description });
-        
         const courseDataForApi = {
             ...data,
-            tags: tagsResult.tags,
+            tags: data.tags.split(',').map(tag => tag.trim()), // Convert comma-separated string to array
             instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
@@ -203,7 +176,6 @@ export default function SubmitCoursePage() {
         </div>
     );
   }
-
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
@@ -345,28 +317,22 @@ export default function SubmitCoursePage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Course Details</CardTitle>
-                    <CardDescription>Provide a compelling description for your course.</CardDescription>
+                    <CardDescription>Provide a compelling description and tags for your course.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="learningObjectives" render={({ field }) => (
+                    <FormField control={form.control} name="description" render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Learning Objectives (Optional)</FormLabel>
-                            <FormControl><Textarea placeholder="List what students will be able to do after the course. This helps the AI write a better description." {...field} /></FormControl>
-                            <FormDescription>Used for AI generation. Not displayed on the course page.</FormDescription>
+                            <FormLabel>Course Description</FormLabel>
+                            <FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
-                    
-                    <FormField control={form.control} name="description" render={({ field }) => (
+
+                    <FormField control={form.control} name="tags" render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="flex items-center justify-between">
-                                <span>Course Description</span>
-                                <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGeneratingDesc}>
-                                    {isGeneratingDesc ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                                    Generate with AI
-                                </Button>
-                            </FormLabel>
-                            <FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl>
+                            <FormLabel>Tags</FormLabel>
+                            <FormControl><Input placeholder="e.g., SAT, Math, Advanced" {...field} /></FormControl>
+                            <FormDescription>Separate tags with a comma. These help students find your course.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )} />
