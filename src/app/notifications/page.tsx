@@ -19,9 +19,8 @@ import { getStudentById } from '@/lib/studentService';
 
 const mockNotifications: any[] = [];
 
-// Your VAPID key should be placed here.
-// This key is safe to be exposed on the client-side.
-const VAPID_KEY = "BOlQLATPHeEkF0sZu8Y2Zn1WidQYJTHL4NrUgLtg8WcBW6F9p2GzE_2iHp1be8s984rbplBpz_KoBRBT6xUlLts";
+// Your VAPID key is now loaded from environment variables
+const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
 
 
 export default function NotificationsPage() {
@@ -63,11 +62,11 @@ export default function NotificationsPage() {
             try {
                 const permission = await Notification.requestPermission();
                 if (permission === 'granted') {
-                    if (!VAPID_KEY) {
-                        console.error("VAPID key is missing.");
+                    if (!VAPID_KEY || VAPID_KEY.includes("your-vapid-key")) {
+                        console.error("VAPID key is missing from .env.local file.");
                          toast({
                             title: 'Configuration Error',
-                            description: 'The VAPID key for push notifications is not set.',
+                            description: 'The VAPID key for push notifications is not set in your .env.local file.',
                             variant: 'destructive',
                         });
                         setIsPushLoading(false);
