@@ -18,6 +18,11 @@ function getAdminApp(): App {
 
 export async function POST(request: Request) {
   try {
+    // Ensure the serviceAccount object is not a placeholder
+    if (serviceAccount.project_id === "your-project-id") {
+       return NextResponse.json({ success: false, error: 'Firebase Admin credentials are not configured. Please update src/lib/firebase-admin-credentials.ts.' }, { status: 500 });
+    }
+
     const adminApp = getAdminApp();
     const { fcmToken, title, body, link } = await request.json();
 
