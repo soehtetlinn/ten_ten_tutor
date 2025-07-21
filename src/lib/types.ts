@@ -63,7 +63,9 @@ export type Course = {
   priceUSD: number;
   priceMMK: number;
   format: '1-on-1 Course' | 'Tutoring Bundle' | 'Group Course';
-  subject: string;
+  category: string; // New: Replaces subject
+  department: string; // New
+  subjectLvl: string; // New
   tags: string[];
   sessionPlan: { title: string; description: string }[];
   description: string;

@@ -99,6 +99,9 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         learningObjectives: courseData.learningObjectives || '',
     };
     
+    // Remove the old subject field if it exists
+    delete (docData as any).subject;
+
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
 

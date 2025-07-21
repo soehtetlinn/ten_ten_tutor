@@ -124,7 +124,7 @@ export default function AdminCoursesPage() {
                 </CardHeader>
                 <CardContent className="pt-4 flex-grow">
                   <div className="flex justify-between items-start">
-                      <Badge variant="secondary">{course.subject}</Badge>
+                      <Badge variant="secondary">{course.category}</Badge>
                       <p className="text-xs text-muted-foreground">by {course.instructor.name}</p>
                   </div>
                   <h3 className="font-bold font-headline text-lg mt-2">{course.title}</h3>

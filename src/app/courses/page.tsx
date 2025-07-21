@@ -22,20 +22,20 @@ export default function BrowseCoursesPage() {
 
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
-  const [subject, setSubject] = useState('all');
+  const [category, setCategory] = useState('all');
   const [format, setFormat] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
   // State for applied filters
   const [appliedFilters, setAppliedFilters] = useState({
     searchTerm: '',
-    subject: 'all',
+    category: 'all',
     format: 'all',
     sortBy: 'newest',
     tag: initialTag,
   });
 
-  const [allSubjects, setAllSubjects] = useState<string[]>([]);
+  const [allCategories, setAllCategories] = useState<string[]>([]);
   const [allFormats, setAllFormats] = useState<string[]>([]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function BrowseCoursesPage() {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
           setCourses(fetchedCourses);
-          setAllSubjects([...new Set(fetchedCourses.map(c => c.subject))]);
+          setAllCategories([...new Set(fetchedCourses.map(c => c.category))]);
           setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
         } else {
           setCourses([]);
@@ -68,19 +68,19 @@ export default function BrowseCoursesPage() {
   const handleApplyFilters = () => {
     // When applying manual filters, clear any tag filter from the URL
     router.push(pathname);
-    setAppliedFilters({ searchTerm, subject, format, sortBy, tag: '' });
+    setAppliedFilters({ searchTerm, category, format, sortBy, tag: '' });
   };
 
   const handleClearFilters = () => {
     setSearchTerm('');
-    setSubject('all');
+    setCategory('all');
     setFormat('all');
     setSortBy('newest');
     // Also clear the URL tag param if it exists
     if(initialTag) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
-        subject: 'all',
+        category: 'all',
         format: 'all',
         sortBy: 'newest',
         tag: '',
@@ -92,7 +92,7 @@ export default function BrowseCoursesPage() {
       return (
         (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
-        (appliedFilters.subject === 'all' || course.subject === appliedFilters.subject) &&
+        (appliedFilters.category === 'all' || course.category === appliedFilters.category) &&
         (appliedFilters.format === 'all' || course.format === appliedFilters.format) &&
         (appliedFilters.tag === '' || course.tags.includes(appliedFilters.tag))
       );
@@ -149,13 +149,13 @@ export default function BrowseCoursesPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="lg:col-span-2"
                 />
-                <Select value={subject} onValueChange={setSubject} disabled={isLoading || allSubjects.length === 0}>
+                <Select value={category} onValueChange={setCategory} disabled={isLoading || allCategories.length === 0}>
                 <SelectTrigger>
-                    <SelectValue placeholder="All Subjects" />
+                    <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Subjects</SelectItem>
-                    {allSubjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {allCategories.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
                 </Select>
                 <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>

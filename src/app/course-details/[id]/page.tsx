@@ -54,7 +54,7 @@ export default function PublicCourseDetailPage() {
         // Fetch related courses
         const allCourses = await getAllCourses();
         const related = allCourses
-          .filter(c => c.subject === fetchedCourse.subject && c.id !== fetchedCourse.id)
+          .filter(c => c.category === fetchedCourse.category && c.id !== fetchedCourse.id)
           .slice(0, 2);
         setRelatedCourses(related);
       } else {
@@ -145,7 +145,7 @@ export default function PublicCourseDetailPage() {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-8">
             <div>
-              <p className="text-primary font-semibold mb-2">{course.subject}</p>
+              <p className="text-primary font-semibold mb-2">{course.category} &gt; {course.department}</p>
               <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
               <p className="mt-4 text-lg text-muted-foreground">{course.subtitle}</p>
               <div className="flex flex-wrap gap-2 mt-4">
@@ -163,7 +163,7 @@ export default function PublicCourseDetailPage() {
               width={800}
               height={450}
               className="w-full rounded-lg shadow-lg"
-              data-ai-hint={`${course.subject.toLowerCase()} ${course.tags?.[0]?.toLowerCase() ?? 'course'}`}
+              data-ai-hint={`${course.category.toLowerCase()} ${course.tags?.[0]?.toLowerCase() ?? 'course'}`}
             />
             
             <Card>

@@ -28,11 +28,12 @@ const sessionPlanSchema = z.object({
   description: z.string().min(1, "Session description is required."),
 });
 
-// We no longer need instructorId here as it will be derived from the logged-in user.
 const courseFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
-  subject: z.string().min(2, "Subject is required."),
+  category: z.string().min(1, "Category is required."),
+  department: z.string().min(1, "Department is required."),
+  subjectLvl: z.string().min(1, "Subject/Level is required."),
   format: z.enum(['1-on-1 Course', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
@@ -43,6 +44,34 @@ const courseFormSchema = z.object({
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
+
+const categories = {
+    'Academic': {
+        departments: ['History', 'Social Science', 'Physical Science'],
+        subjectLvlLabel: 'Subject',
+        subjectLvlOptions: ['World History', 'US History', 'Psychology', 'Sociology', 'Physics', 'Chemistry', 'Biology']
+    },
+    'Test Prep': {
+        departments: ['SAT', 'GED', 'IGCSE', 'IELTS'],
+        subjectLvlLabel: 'Subject',
+        subjectLvlOptions: ['Math', 'Reading & Writing', 'Science Section', 'Speaking', 'Listening']
+    },
+    'Career': {
+        departments: ['Coding', 'Content Writing', 'Graphic Designing'],
+        subjectLvlLabel: 'Level',
+        subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced']
+    },
+    'Self-Development': {
+        departments: ['Mindfulness', 'Public Relations', 'Social Skills'],
+        subjectLvlLabel: 'Subject',
+        subjectLvlOptions: ['Meditation Basics', 'Crisis Communication', 'Networking Skills']
+    },
+    'Language': {
+        departments: ['English', 'Chinese', 'Japanese'],
+        subjectLvlLabel: 'Level',
+        subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced']
+    }
+};
 
 export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,7 +93,6 @@ export default function SubmitCoursePage() {
         if (fetchedInstructor) {
           setInstructor(fetchedInstructor);
         } else {
-          // This case might happen if the Firestore profile isn't created yet.
           toast({
             title: "Profile Not Found",
             description: "We couldn't find your instructor profile. Please complete it before creating a course.",
@@ -86,7 +114,9 @@ export default function SubmitCoursePage() {
     defaultValues: {
       title: "",
       subtitle: "",
-      subject: "",
+      category: "",
+      department: "",
+      subjectLvl: "",
       priceUSD: 0,
       priceMMK: 0,
       description: "",
@@ -99,10 +129,12 @@ export default function SubmitCoursePage() {
     control: form.control,
     name: "sessionPlan",
   });
+  
+  const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
 
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
-    const { title, subject, sessionPlan, learningObjectives } = form.getValues();
+    const { title, sessionPlan, learningObjectives, department } = form.getValues();
     const courseOutline = sessionPlan.map(s => `- ${s.title}: ${s.description}`).join('\n');
     
     try {
@@ -110,7 +142,7 @@ export default function SubmitCoursePage() {
         courseTitle: title,
         courseOutline: courseOutline,
         targetAudience: "Burmese teens and working adults",
-        learningObjectives: learningObjectives || "Not specified",
+        learningObjectives: learningObjectives || `Learn about ${department}`,
       });
       form.setValue("description", result.courseDescription, { shouldValidate: true });
       toast({ title: "Description Generated!", description: "The AI-generated description has been added." });
@@ -153,8 +185,8 @@ export default function SubmitCoursePage() {
     try {
         const courseDataForApi = {
             ...data,
-            tags: data.tags.split(','), // Convert string to array
-            instructorId: instructor.id, // Add the instructorId
+            tags: data.tags.split(',').map(tag => tag.trim()),
+            instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
         
@@ -217,14 +249,50 @@ export default function SubmitCoursePage() {
                             <FormMessage />
                         </FormItem>
                     )} />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField control={form.control} name="subject" render={({ field }) => (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <FormField control={form.control} name="category" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Subject</FormLabel>
-                                <FormControl><Input placeholder="e.g., Test Prep, Language" {...field} /></FormControl>
+                                <FormLabel>Category</FormLabel>
+                                <Select onValueChange={(value) => {
+                                    field.onChange(value);
+                                    form.setValue('department', '');
+                                    form.setValue('subjectLvl', '');
+                                }} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {Object.keys(categories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                             </FormItem>
                         )} />
+                        <FormField control={form.control} name="department" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Department</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {selectedCategory && categories[selectedCategory].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="subjectLvl" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>{selectedCategory ? categories[selectedCategory].subjectLvlLabel : 'Subject/Level'}</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {selectedCategory && categories[selectedCategory].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormField control={form.control} name="format" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Format</FormLabel>
@@ -239,8 +307,6 @@ export default function SubmitCoursePage() {
                                 <FormMessage />
                             </FormItem>
                         )} />
-                    </div>
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Price (USD)</FormLabel>

@@ -24,7 +24,7 @@ export default function EnrolledCourseCard({ course, progress }: EnrolledCourseC
             width={600}
             height={400}
             className="w-full h-40 object-cover"
-            data-ai-hint={`${course.subject.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+            data-ai-hint={`${course.category.toLowerCase()} ${course.tags[0].toLowerCase()}`}
           />
         </Link>
         <div className="p-6 pb-2">

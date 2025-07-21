@@ -24,11 +24,11 @@ export default function CourseCard({ course }: CourseCardProps) {
             width={600}
             height={400}
             className="w-full h-48 object-cover"
-            data-ai-hint={`${course.subject.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+            data-ai-hint={`${course.category.toLowerCase()} ${course.tags[0].toLowerCase()}`}
           />
         </Link>
         <div className="p-6">
-            <Badge variant="secondary" className="mb-2">{course.subject}</Badge>
+            <Badge variant="secondary" className="mb-2">{course.category}</Badge>
             <CardTitle className="font-headline text-xl leading-tight">
                 <Link href={`/course-details/${course.id}`}>{course.title}</Link>
             </CardTitle>
