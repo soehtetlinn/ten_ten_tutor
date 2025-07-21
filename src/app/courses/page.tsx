@@ -18,21 +18,20 @@ export default function BrowseCoursesPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialTag = searchParams.get('tag') || '';
-
+  
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState('all');
-  const [format, setFormat] = useState('all');
+  const [category, setCategory] = useState(searchParams.get('category') || 'all');
+  const [format, setFormat] = useState(searchParams.get('format') || 'all');
   const [sortBy, setSortBy] = useState('newest');
 
   // State for applied filters
   const [appliedFilters, setAppliedFilters] = useState({
     searchTerm: '',
-    category: 'all',
-    format: 'all',
+    category: searchParams.get('category') || 'all',
+    format: searchParams.get('format') || 'all',
     sortBy: 'newest',
-    tag: initialTag,
+    tag: searchParams.get('tag') || '',
   });
 
   const [allCategories, setAllCategories] = useState<string[]>([]);
@@ -62,8 +61,11 @@ export default function BrowseCoursesPage() {
   
   // Effect to update filters when URL search param changes
   useEffect(() => {
-      setAppliedFilters(prev => ({...prev, tag: initialTag}));
-  }, [initialTag]);
+      const tag = searchParams.get('tag') || '';
+      const category = searchParams.get('category') || 'all';
+      const format = searchParams.get('format') || 'all';
+      setAppliedFilters(prev => ({...prev, tag, category, format}));
+  }, [searchParams]);
 
   const handleApplyFilters = () => {
     // When applying manual filters, clear any tag filter from the URL
@@ -77,7 +79,7 @@ export default function BrowseCoursesPage() {
     setFormat('all');
     setSortBy('newest');
     // Also clear the URL tag param if it exists
-    if(initialTag) router.push(pathname);
+    if(searchParams.get('tag')) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
         category: 'all',
@@ -155,7 +157,7 @@ export default function BrowseCoursesPage() {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    {allCategories.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    {allCategories.map((s, index) => <SelectItem key={`${s}-${index}`} value={s}>{s}</SelectItem>)}
                 </SelectContent>
                 </Select>
                 <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
@@ -164,7 +166,7 @@ export default function BrowseCoursesPage() {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Formats</SelectItem>
-                    {allFormats.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                    {allFormats.map((f, index) => <SelectItem key={`${f}-${index}`} value={f}>{f}</SelectItem>)}
                 </SelectContent>
                 </Select>
                  <Select value={sortBy} onValueChange={setSortBy}>
