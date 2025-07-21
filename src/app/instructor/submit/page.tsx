@@ -1,3 +1,4 @@
+
 // src/app/instructor/submit/page.tsx
 "use client";
 
@@ -38,7 +39,6 @@ const courseFormSchema = z.object({
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
-  tags: z.string().min(3, "Please add at least one tag."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   learningObjectives: z.string().optional(), // For AI generation
 });
@@ -76,7 +76,6 @@ const categories = {
 export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
-  const [isGeneratingTags, setIsGeneratingTags] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,7 +119,6 @@ export default function SubmitCoursePage() {
       priceUSD: 0,
       priceMMK: 0,
       description: "",
-      tags: "",
       sessionPlan: [{ title: "", description: "" }],
     },
   });
@@ -154,26 +152,6 @@ export default function SubmitCoursePage() {
     }
   };
 
-  const handleSuggestTags = async () => {
-    setIsGeneratingTags(true);
-    const description = form.getValues("description");
-    if (!description) {
-        toast({ title: "Cannot Suggest Tags", description: "Please write or generate a description first.", variant: "destructive" });
-        setIsGeneratingTags(false);
-        return;
-    }
-    try {
-      const result = await suggestCourseTags({ courseDescription: description });
-      form.setValue("tags", result.tags.join(", "), { shouldValidate: true });
-      toast({ title: "Tags Suggested!", description: "The AI-suggested tags have been added." });
-    } catch (error) {
-      console.error("AI Error:", error);
-      toast({ title: "Suggestion Failed", description: "Could not suggest tags.", variant: "destructive" });
-    } finally {
-      setIsGeneratingTags(false);
-    }
-  };
-
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
     if (!instructor) {
@@ -183,9 +161,12 @@ export default function SubmitCoursePage() {
     }
 
     try {
+        // Generate tags from description before submitting
+        const tagsResult = await suggestCourseTags({ courseDescription: data.description });
+        
         const courseDataForApi = {
             ...data,
-            tags: data.tags.split(',').map(tag => tag.trim()),
+            tags: tagsResult.tags,
             instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
@@ -364,7 +345,7 @@ export default function SubmitCoursePage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Course Details</CardTitle>
-                    <CardDescription>Provide a compelling description and tags for your course.</CardDescription>
+                    <CardDescription>Provide a compelling description for your course.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <FormField control={form.control} name="learningObjectives" render={({ field }) => (
@@ -386,21 +367,6 @@ export default function SubmitCoursePage() {
                                 </Button>
                             </FormLabel>
                             <FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
-
-                    <FormField control={form.control} name="tags" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel className="flex items-center justify-between">
-                                <span>Tags</span>
-                                <Button type="button" variant="outline" size="sm" onClick={handleSuggestTags} disabled={isGeneratingTags}>
-                                    {isGeneratingTags ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                                    Suggest with AI
-                                </Button>
-                            </FormLabel>
-                            <FormControl><Input placeholder="e.g., SAT, Math, Advanced" {...field} /></FormControl>
-                            <FormDescription>Separate tags with a comma. These help students find your course.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )} />
