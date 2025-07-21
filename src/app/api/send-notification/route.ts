@@ -2,69 +2,49 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
 
-const secretManagerClient = new SecretManagerServiceClient();
-
-async function getServiceAccount() {
-  // IMPORTANT: Replace 'your-project-id' with your actual Google Cloud Project ID if it's not set as an env var.
-  // You can find this in your Firebase project settings.
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-
-  if (!projectId) {
-    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.');
-  }
-
-  const secretName = `projects/${projectId}/secrets/FIREBASE_ADMIN_SDK_CONFIG/versions/latest`;
-  
-  try {
-    const [version] = await secretManagerClient.accessSecretVersion({
-      name: secretName,
-    });
-    const payload = version.payload?.data?.toString('utf8');
-    if (!payload) {
-      throw new Error('Secret payload is empty');
+// Function to safely parse the private key from environment variables
+const getSafePrivateKey = () => {
+    const key = process.env.FIREBASE_PRIVATE_KEY;
+    if (!key) {
+        throw new Error("FIREBASE_PRIVATE_KEY environment variable is not set.");
     }
-    return JSON.parse(payload);
-  } catch (error) {
-    console.error('Failed to access secret from Secret Manager:', error);
-    // In a real production environment, you might want to throw the error
-    // to prevent the app from starting without credentials.
-    // For this context, we return null and let the API route handle the failure.
-    return null;
-  }
+    // In many environments (like Vercel or when using .env files), 
+    // newlines in the private key are escaped. We need to un-escape them.
+    return key.replace(/\\n/g, '\n');
 }
 
-// Initialize app lazily
-let adminApp: App;
-async function getAdminApp(): Promise<App | null> {
+// Build the service account object directly from environment variables
+const serviceAccount = {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: getSafePrivateKey(),
+};
+
+// Initialize app lazily to avoid running it multiple times
+function getAdminApp(): App {
   // Use a unique name for the admin app to avoid conflicts.
-  const appName = 'firebase-admin-app-notifications';
+  const appName = 'firebase-admin-app-notifications-api';
   
   const existingApp = getApps().find(app => app.name === appName);
   if (existingApp) {
     return existingApp;
   }
-  
-  const serviceAccount = await getServiceAccount();
-  if (!serviceAccount) {
-    console.error("Could not retrieve service account from Secret Manager.");
-    return null;
-  }
 
-  // Initialize the app with the fetched credentials
-  adminApp = initializeApp({
-    credential: cert(serviceAccount),
+  // Validate that all required service account properties are present
+  if (!serviceAccount.projectId || !serviceAccount.clientEmail || !serviceAccount.privateKey) {
+      throw new Error("Firebase Admin SDK service account credentials are not fully set in environment variables.");
+  }
+  
+  // Initialize the app with the constructed credentials
+  return initializeApp({
+    credential: cert(serviceAccount as any),
   }, appName); 
-  return adminApp;
 }
 
 export async function POST(request: Request) {
   try {
-    const adminApp = await getAdminApp(); 
-    if (!adminApp) {
-        return NextResponse.json({ success: false, error: 'Firebase Admin initialization failed. Could not retrieve credentials from Secret Manager.' }, { status: 500 });
-    }
+    const adminApp = getAdminApp(); 
     
     const { fcmToken, title, body, link } = await request.json();
 
