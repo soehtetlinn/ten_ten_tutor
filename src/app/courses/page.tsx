@@ -10,10 +10,15 @@ import { Button } from '@/components/ui/button';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
 import { Search, X } from 'lucide-react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
 export default function BrowseCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const initialTag = searchParams.get('tag') || '';
 
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
@@ -27,6 +32,7 @@ export default function BrowseCoursesPage() {
     subject: 'all',
     format: 'all',
     sortBy: 'newest',
+    tag: initialTag,
   });
 
   const [allSubjects, setAllSubjects] = useState<string[]>([]);
@@ -53,9 +59,16 @@ export default function BrowseCoursesPage() {
     }
     fetchCourses();
   }, []);
+  
+  // Effect to update filters when URL search param changes
+  useEffect(() => {
+      setAppliedFilters(prev => ({...prev, tag: initialTag}));
+  }, [initialTag]);
 
   const handleApplyFilters = () => {
-    setAppliedFilters({ searchTerm, subject, format, sortBy });
+    // When applying manual filters, clear any tag filter from the URL
+    router.push(pathname);
+    setAppliedFilters({ searchTerm, subject, format, sortBy, tag: '' });
   };
 
   const handleClearFilters = () => {
@@ -63,11 +76,14 @@ export default function BrowseCoursesPage() {
     setSubject('all');
     setFormat('all');
     setSortBy('newest');
+    // Also clear the URL tag param if it exists
+    if(initialTag) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
         subject: 'all',
         format: 'all',
         sortBy: 'newest',
+        tag: '',
     });
   }
 
@@ -77,7 +93,8 @@ export default function BrowseCoursesPage() {
         (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
         (appliedFilters.subject === 'all' || course.subject === appliedFilters.subject) &&
-        (appliedFilters.format === 'all' || course.format === appliedFilters.format)
+        (appliedFilters.format === 'all' || course.format === appliedFilters.format) &&
+        (appliedFilters.tag === '' || course.tags.includes(appliedFilters.tag))
       );
     });
 
@@ -115,6 +132,12 @@ export default function BrowseCoursesPage() {
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore Our Courses</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect learning path to achieve your goals.</p>
+        {appliedFilters.tag && (
+            <div className="mt-4 inline-flex items-center gap-2">
+                <span className="text-muted-foreground">Showing courses tagged:</span>
+                <Badge>{appliedFilters.tag}</Badge>
+            </div>
+        )}
       </div>
 
       <Card className="mb-8">

@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { Badge } from '@/components/ui/badge';
 
 
 export default function PublicCourseDetailPage() {
@@ -147,6 +148,13 @@ export default function PublicCourseDetailPage() {
               <p className="text-primary font-semibold mb-2">{course.subject}</p>
               <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
               <p className="mt-4 text-lg text-muted-foreground">{course.subtitle}</p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                  {course.tags.map(tag => (
+                      <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
+                          <Badge variant="outline"># {tag}</Badge>
+                      </Link>
+                  ))}
+              </div>
             </div>
 
             <Image
