@@ -2,18 +2,42 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { serviceAccount } from '@/lib/firebase-admin-credentials';
+
+// Function to safely parse the private key
+const getSafePrivateKey = () => {
+    const key = process.env.FIREBASE_PRIVATE_KEY;
+    if (!key) {
+        throw new Error("FIREBASE_PRIVATE_KEY environment variable is not set.");
+    }
+    // Replace the escaped newlines with actual newlines
+    return key.replace(/\\n/g, '\n');
+}
+
+// Build the service account object from environment variables
+const serviceAccount = {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: getSafePrivateKey(),
+};
 
 // Initialize app lazily
 function getAdminApp(): App {
-  if (getApps().length > 0) {
-    return getApps()[0];
+  // Use a unique name for the admin app to avoid conflicts
+  const appName = 'firebase-admin-app-notifications-api';
+  const existingApp = getApps().find(app => app.name === appName);
+  if (existingApp) {
+    return existingApp;
   }
 
-  // Use the imported service account credentials
+  // Validate that all required service account properties are present
+  if (!serviceAccount.projectId || !serviceAccount.clientEmail || !serviceAccount.privateKey) {
+      throw new Error("Firebase Admin SDK service account credentials are not fully set in environment variables.");
+  }
+
+  // Initialize the app with the constructed credentials
   return initializeApp({
-    credential: cert(serviceAccount),
-  });
+    credential: cert(serviceAccount as any),
+  }, appName); 
 }
 
 export async function POST(request: Request) {
