@@ -2,11 +2,7 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { serviceAccountBase64 } from '@/lib/firebase-admin-credentials';
-
-// Decode the Base64 string to a buffer, then parse it as JSON
-const serviceAccountJson = Buffer.from(serviceAccountBase64, 'base64').toString('utf-8');
-const serviceAccount = JSON.parse(serviceAccountJson);
+import { serviceAccount } from '@/lib/firebase-admin-credentials';
 
 // Initialize app lazily
 let adminApp: App;
@@ -16,9 +12,17 @@ function getAdminApp(): App {
     if (existingApp) return existingApp;
   }
   
-  // Use the decoded service account credentials
+  // Reconstruct the private key from the single-line content
+  const privateKey = `-----BEGIN PRIVATE KEY-----\n${serviceAccount.private_key_content}\n-----END PRIVATE KEY-----\n`;
+
+  const credentials = {
+    ...serviceAccount,
+    private_key: privateKey,
+  };
+
+  // Initialize the app with the reconstructed credentials
   adminApp = initializeApp({
-    credential: cert(serviceAccount),
+    credential: cert(credentials),
   }, 'firebase-admin-app'); // Give the admin app a unique name
   return adminApp;
 }
@@ -52,11 +56,11 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Error sending message:', error);
-    const errorMessage = error.message || "An unknown error occurred";
     // Provide a more specific error message if it's a known credentials issue
     if (error.code === 'app/invalid-credential' || (error.message && error.message.includes('private key'))) {
-        return NextResponse.json({ success: false, error: `Firebase Admin credentials error: ${errorMessage}` }, { status: 500 });
+        return NextResponse.json({ success: false, error: `Firebase Admin credentials error: ${error.message}` }, { status: 500 });
     }
+    const errorMessage = error.message || "An unknown error occurred";
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }

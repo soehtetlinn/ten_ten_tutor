@@ -19,6 +19,11 @@ import { getStudentById } from '@/lib/studentService';
 
 const mockNotifications: any[] = [];
 
+// Your VAPID key should be placed here.
+// This key is safe to be exposed on the client-side.
+const VAPID_KEY = "BOlQLATPHeEkF0sZu8Y2Zn1WidQYJTHL4NrUgLtg8WcBW6F9p2GzE_2iHp1be8s984rbplBpz_KoBRBT6xUlLts";
+
+
 export default function NotificationsPage() {
     const [user, setUser] = useState<User | null>(null);
     const [emailNotifications, setEmailNotifications] = useState(true);
@@ -58,8 +63,18 @@ export default function NotificationsPage() {
             try {
                 const permission = await Notification.requestPermission();
                 if (permission === 'granted') {
+                    if (!VAPID_KEY) {
+                        console.error("VAPID key is missing.");
+                         toast({
+                            title: 'Configuration Error',
+                            description: 'The VAPID key for push notifications is not set.',
+                            variant: 'destructive',
+                        });
+                        setIsPushLoading(false);
+                        return;
+                    }
                     const fcmToken = await getToken(messagingInstance, {
-                        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+                        vapidKey: VAPID_KEY,
                     });
 
                     if (fcmToken) {
@@ -87,7 +102,7 @@ export default function NotificationsPage() {
                 console.error('Error getting notification token:', error);
                 toast({
                     title: 'Error',
-                    description: 'An error occurred while enabling notifications. Please check your Firebase VAPID key and configuration.',
+                    description: 'An error occurred while enabling notifications. Please check your VAPID key and configuration.',
                     variant: 'destructive',
                 });
             }
