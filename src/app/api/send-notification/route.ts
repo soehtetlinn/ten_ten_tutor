@@ -1,6 +1,6 @@
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert, type ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 
 // This function now decodes the Base64 environment variable to get the credentials.
