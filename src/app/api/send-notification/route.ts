@@ -2,34 +2,70 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { serviceAccount } from '@/lib/firebase-admin-credentials';
+import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
+
+const secretManagerClient = new SecretManagerServiceClient();
+
+async function getServiceAccount() {
+  // IMPORTANT: Replace 'your-project-id' with your actual Google Cloud Project ID if it's not set as an env var.
+  // You can find this in your Firebase project settings.
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+  if (!projectId) {
+    throw new Error('NEXT_PUBLIC_FIREBASE_PROJECT_ID environment variable is not set.');
+  }
+
+  const secretName = `projects/${projectId}/secrets/FIREBASE_ADMIN_SDK_CONFIG/versions/latest`;
+  
+  try {
+    const [version] = await secretManagerClient.accessSecretVersion({
+      name: secretName,
+    });
+    const payload = version.payload?.data?.toString('utf8');
+    if (!payload) {
+      throw new Error('Secret payload is empty');
+    }
+    return JSON.parse(payload);
+  } catch (error) {
+    console.error('Failed to access secret from Secret Manager:', error);
+    // In a real production environment, you might want to throw the error
+    // to prevent the app from starting without credentials.
+    // For this context, we return null and let the API route handle the failure.
+    return null;
+  }
+}
 
 // Initialize app lazily
 let adminApp: App;
-function getAdminApp(): App {
-  if (getApps().length > 0) {
-    const existingApp = getApps().find(app => app.name === 'firebase-admin-app');
-    if (existingApp) return existingApp;
+async function getAdminApp(): Promise<App | null> {
+  // Use a unique name for the admin app to avoid conflicts.
+  const appName = 'firebase-admin-app-notifications';
+  
+  const existingApp = getApps().find(app => app.name === appName);
+  if (existingApp) {
+    return existingApp;
   }
   
-  // Reconstruct the private key from the single-line content
-  const privateKey = `-----BEGIN PRIVATE KEY-----\n${serviceAccount.private_key_content}\n-----END PRIVATE KEY-----\n`;
+  const serviceAccount = await getServiceAccount();
+  if (!serviceAccount) {
+    console.error("Could not retrieve service account from Secret Manager.");
+    return null;
+  }
 
-  const credentials = {
-    ...serviceAccount,
-    private_key: privateKey,
-  };
-
-  // Initialize the app with the reconstructed credentials
+  // Initialize the app with the fetched credentials
   adminApp = initializeApp({
-    credential: cert(credentials),
-  }, 'firebase-admin-app'); // Give the admin app a unique name
+    credential: cert(serviceAccount),
+  }, appName); 
   return adminApp;
 }
 
 export async function POST(request: Request) {
   try {
-    getAdminApp(); // Ensure app is initialized
+    const adminApp = await getAdminApp(); 
+    if (!adminApp) {
+        return NextResponse.json({ success: false, error: 'Firebase Admin initialization failed. Could not retrieve credentials from Secret Manager.' }, { status: 500 });
+    }
+    
     const { fcmToken, title, body, link } = await request.json();
 
     if (!fcmToken) {
@@ -56,10 +92,6 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Error sending message:', error);
-    // Provide a more specific error message if it's a known credentials issue
-    if (error.code === 'app/invalid-credential' || (error.message && error.message.includes('private key'))) {
-        return NextResponse.json({ success: false, error: `Firebase Admin credentials error: ${error.message}` }, { status: 500 });
-    }
     const errorMessage = error.message || "An unknown error occurred";
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
