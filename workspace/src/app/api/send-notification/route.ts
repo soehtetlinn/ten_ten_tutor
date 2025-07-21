@@ -1,25 +1,8 @@
 // src/app/api/send-notification/route.ts
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-
-// This function will now assemble the credentials from a Base64 encoded environment variable
-function getServiceAccountCredentials(): ServiceAccount {
-    const encodedServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
-    
-    if (!encodedServiceAccount) {
-        throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 environment variable is not set.");
-    }
-    
-    // Decode the Base64 string to get the original JSON string
-    const decodedServiceAccount = Buffer.from(encodedServiceAccount, 'base64').toString('utf8');
-    
-    // Parse the JSON string into an object
-    const serviceAccountJson = JSON.parse(decodedServiceAccount);
-
-    return serviceAccountJson as ServiceAccount;
-}
-
+import { serviceAccount } from '@/lib/firebase-admin-credentials';
 
 // Initialize app lazily
 function getAdminApp(): App {
@@ -27,17 +10,15 @@ function getAdminApp(): App {
     return getApps()[0];
   }
 
-  // Assemble credentials at runtime from the decoded Base64 string
-  const serviceAccountCert = getServiceAccountCredentials();
-
+  // Use the imported service account credentials
   return initializeApp({
-    credential: cert(serviceAccountCert),
+    credential: cert(serviceAccount),
   });
 }
 
 export async function POST(request: Request) {
   try {
-    const adminApp = getAdminApp(); // Initialize only when the API is called
+    const adminApp = getAdminApp();
     const { fcmToken, title, body, link } = await request.json();
 
     if (!fcmToken) {
@@ -52,7 +33,6 @@ export async function POST(request: Request) {
       token: fcmToken,
       webpush: {
         fcmOptions: {
-          // This link will be opened when the user clicks the notification.
           link: `${new URL(request.url).origin}${link || '/notifications'}`,
         },
       },
@@ -65,13 +45,11 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Error sending message:', error);
-    // Provide a more specific error message if available
     const errorMessage = error.message || "An unknown error occurred";
     return NextResponse.json({ success: false, error: errorMessage }, { status: 500 });
   }
 }
 
-// A simple GET route to test if the endpoint is up
 export async function GET() {
     return NextResponse.json({ message: "Notification API is running. Use POST to send a notification."});
 }
