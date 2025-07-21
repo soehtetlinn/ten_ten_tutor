@@ -12,6 +12,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Search, X } from 'lucide-react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
+const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
+
 export default function BrowseCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,20 +23,19 @@ export default function BrowseCoursesPage() {
   
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
+  const [department, setDepartment] = useState(searchParams.get('department') || 'all');
   const [format, setFormat] = useState(searchParams.get('format') || 'all');
   const [sortBy, setSortBy] = useState('newest');
 
   // State for applied filters
   const [appliedFilters, setAppliedFilters] = useState({
     searchTerm: '',
-    category: searchParams.get('category') || 'all',
+    department: searchParams.get('department') || 'all',
     format: searchParams.get('format') || 'all',
     sortBy: 'newest',
     tag: searchParams.get('tag') || '',
   });
 
-  const [allCategories, setAllCategories] = useState<string[]>([]);
   const [allFormats, setAllFormats] = useState<string[]>([]);
 
   useEffect(() => {
@@ -44,7 +45,6 @@ export default function BrowseCoursesPage() {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
           setCourses(fetchedCourses);
-          setAllCategories([...new Set(fetchedCourses.map(c => c.category))]);
           setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
         } else {
           setCourses([]);
@@ -62,27 +62,27 @@ export default function BrowseCoursesPage() {
   // Effect to update filters when URL search param changes
   useEffect(() => {
       const tag = searchParams.get('tag') || '';
-      const category = searchParams.get('category') || 'all';
+      const department = searchParams.get('department') || 'all';
       const format = searchParams.get('format') || 'all';
-      setAppliedFilters(prev => ({...prev, tag, category, format}));
+      setAppliedFilters(prev => ({...prev, tag, department, format}));
   }, [searchParams]);
 
   const handleApplyFilters = () => {
     // When applying manual filters, clear any tag filter from the URL
     router.push(pathname);
-    setAppliedFilters({ searchTerm, category, format, sortBy, tag: '' });
+    setAppliedFilters({ searchTerm, department, format, sortBy, tag: '' });
   };
 
   const handleClearFilters = () => {
     setSearchTerm('');
-    setCategory('all');
+    setDepartment('all');
     setFormat('all');
     setSortBy('newest');
     // Also clear the URL tag param if it exists
     if(searchParams.get('tag')) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
-        category: 'all',
+        department: 'all',
         format: 'all',
         sortBy: 'newest',
         tag: '',
@@ -94,7 +94,7 @@ export default function BrowseCoursesPage() {
       return (
         (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
-        (appliedFilters.category === 'all' || course.category === appliedFilters.category) &&
+        (appliedFilters.department === 'all' || course.department === appliedFilters.department) &&
         (appliedFilters.format === 'all' || course.format === appliedFilters.format) &&
         (appliedFilters.tag === '' || course.tags.includes(appliedFilters.tag))
       );
@@ -151,13 +151,13 @@ export default function BrowseCoursesPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="lg:col-span-2"
                 />
-                <Select value={category} onValueChange={setCategory} disabled={isLoading || allCategories.length === 0}>
+                <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
                 <SelectTrigger>
-                    <SelectValue placeholder="All Categories" />
+                    <SelectValue placeholder="All Departments" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">All Categories</SelectItem>
-                    {allCategories.map((s, index) => <SelectItem key={`${s}-${index}`} value={s}>{s}</SelectItem>)}
+                    <SelectItem value="all">All Departments</SelectItem>
+                    {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
                 </SelectContent>
                 </Select>
                 <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
