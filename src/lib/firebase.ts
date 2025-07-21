@@ -17,8 +17,8 @@ const firebaseConfig = {
 // Initialize Firebase
 let app;
 if (!getApps().length) {
-    if (!firebaseConfig.projectId) {
-       console.error("Firebase project ID is not set. Please update your .env file with the correct Firebase configuration.");
+    if (!firebaseConfig.apiKey) {
+       throw new Error("Firebase API Key (NEXT_PUBLIC_FIREBASE_API_KEY) is not set. Please update your .env file with the correct Firebase configuration.");
     }
     app = initializeApp(firebaseConfig);
 } else {
