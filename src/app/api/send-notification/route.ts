@@ -2,7 +2,11 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import { serviceAccount } from '@/lib/firebase-admin-credentials';
+import { serviceAccountBase64 } from '@/lib/firebase-admin-credentials';
+
+// Decode the Base64 string to a buffer, then parse it as JSON
+const serviceAccountJson = Buffer.from(serviceAccountBase64, 'base64').toString('utf-8');
+const serviceAccount = JSON.parse(serviceAccountJson);
 
 // Initialize app lazily
 let adminApp: App;
@@ -12,7 +16,7 @@ function getAdminApp(): App {
     if (existingApp) return existingApp;
   }
   
-  // Use the imported service account credentials
+  // Use the decoded service account credentials
   adminApp = initializeApp({
     credential: cert(serviceAccount),
   }, 'firebase-admin-app'); // Give the admin app a unique name
