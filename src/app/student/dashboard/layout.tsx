@@ -1,6 +1,6 @@
 // src/app/student/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, User, BookCopy, MessageSquare, Award, Calendar, ArrowLeft } from "lucide-react";
+import { Home, User, BookCopy, MessageSquare, Award, Calendar, ArrowLeft, CalendarPlus } from "lucide-react";
 import Link from "next/link";
 
 export default function StudentDashboardLayout({
@@ -32,6 +32,11 @@ export default function StudentDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Chat">
                   <Link href="/student/dashboard/chat"><MessageSquare /><span>Chat</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Post an Event">
+                  <Link href="/events/new"><CalendarPlus /><span>Post an Event</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>

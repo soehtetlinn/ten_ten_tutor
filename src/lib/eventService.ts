@@ -1,32 +1,12 @@
 // src/lib/eventService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, Timestamp, addDoc } from 'firebase/firestore';
 import type { Event } from './types';
-import { events as mockEvents } from './mock-data'; // Import mock data
 
-// --- MOCK DATA IMPLEMENTATION ---
-// This is now commented out to use the live Firestore data.
-/*
-export async function getAllEvents(): Promise<Event[]> {
-  console.log("Using mock data for events.");
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  return Promise.resolve(mockEvents);
-}
-
-export async function getEventById(id: string): Promise<Event | null> {
-  console.log(`Using mock data to find event with ID: ${id}`);
-  await new Promise(resolve => setTimeout(resolve, 200));
-  const event = mockEvents.find(e => e.id === id) || null;
-  return Promise.resolve(event);
-}
-*/
-
-// --- FIRESTORE IMPLEMENTATION ---
 // Helper to convert Firestore doc to Event type
 function docToEvent(doc: any): Event {
   const data = doc.data();
-  // Convert Firestore Timestamp to ISO string
+  // Convert Firestore Timestamp to ISO string if it's a Timestamp object
   const date = data.date instanceof Timestamp ? data.date.toDate().toISOString() : data.date;
 
   return {
@@ -36,17 +16,14 @@ function docToEvent(doc: any): Event {
   } as Event;
 }
 
-
-// This block is now active and uses Firestore.
 export async function getAllEvents(): Promise<Event[]> {
   try {
     const eventsCol = collection(db, 'events');
     const eventSnapshot = await getDocs(eventsCol);
     const eventList = eventSnapshot.docs.map(docToEvent);
-    return eventList;
+    return eventList.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   } catch (error) {
     console.error("Error fetching events:", error);
-    // In case of error, return an empty array to prevent app crash
     return [];
   }
 }
@@ -68,4 +45,14 @@ export async function getEventById(id: string): Promise<Event | null> {
   }
 }
 
+export async function createEvent(eventData: Omit<Event, 'id'>): Promise<string> {
+  const eventDateTime = new Date(eventData.date);
+  const docData = {
+    ...eventData,
+    date: Timestamp.fromDate(eventDateTime),
+  };
 
+  const eventsCol = collection(db, 'events');
+  const docRef = await addDoc(eventsCol, docData);
+  return docRef.id;
+}

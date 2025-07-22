@@ -1,6 +1,6 @@
 // src/app/instructor/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, User, BookCopy, Calendar, DollarSign, Video, ArrowLeft, Settings } from "lucide-react";
+import { Home, User, BookCopy, Calendar, DollarSign, Video, ArrowLeft, Settings, CalendarPlus } from "lucide-react";
 import Link from "next/link";
 
 export default function InstructorDashboardLayout({
@@ -37,6 +37,11 @@ export default function InstructorDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Earnings">
                   <Link href="/instructor/dashboard/earnings"><DollarSign /><span>My Earnings</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Post an Event">
+                  <Link href="/events/new"><CalendarPlus /><span>Post an Event</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>

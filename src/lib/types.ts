@@ -63,12 +63,13 @@ export type Course = {
   priceUSD: number;
   priceMMK: number;
   format: '1-on-1 Course' | 'Tutoring Bundle' | 'Group Course';
-  category: string; // New: Replaces subject
-  department: string; // New
-  subjectLvl: string; // New
+  category: string; 
+  department: string; 
+  subjectLvl: string; 
   tags: string[];
   sessionPlan: { title: string; description: string }[];
   description: string;
+  whatYouWillLearn?: string[];
   testimonials: { quote: string; studentName: string; }[];
 };
 
@@ -100,8 +101,8 @@ export type Event = {
   virtualLink?: string; // Link for virtual events
   host: {
     name: string;
-    id?: string; // Optional if the host is a registered instructor/org
+    id?: string; // Optional if the host is a registered user
   };
-  category: 'Education' | 'Study Abroad' | 'Test Prep' | 'Career' | 'Self Development' | 'Networking';
+  category: string;
   relatedCourses?: string[]; // Array of course IDs
 };
