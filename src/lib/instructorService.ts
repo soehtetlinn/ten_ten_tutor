@@ -1,6 +1,6 @@
 // src/lib/instructorService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import type { Instructor } from './types';
 
 // This is an async function to mimic a real API call.
@@ -26,7 +26,7 @@ export async function getInstructorById(id: string): Promise<Instructor | null> 
   }
 }
 
-export async function updateInstructorProfile(id: string, data: Partial<Omit<Instructor, 'id' | 'email'>>) {
+export async function updateInstructorProfile(id: string, data: Partial<Omit<Instructor, 'id' | 'email'>> | { subscribers: any }) {
     const instructorDocRef = doc(db, 'instructors', id);
     await updateDoc(instructorDocRef, data);
 }
