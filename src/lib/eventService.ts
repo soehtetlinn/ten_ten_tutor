@@ -46,10 +46,9 @@ export async function getEventById(id: string): Promise<Event | null> {
 }
 
 export async function createEvent(eventData: Omit<Event, 'id'>): Promise<string> {
-  const eventDateTime = new Date(eventData.date);
   const docData = {
     ...eventData,
-    date: Timestamp.fromDate(eventDateTime),
+    date: Timestamp.fromDate(new Date(eventData.date)),
   };
 
   const eventsCol = collection(db, 'events');
