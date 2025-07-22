@@ -2,7 +2,24 @@
 import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
-import serviceAccountKey from '@/../service_key.json';
+
+// Function to safely parse the private key from environment variables
+const getSafePrivateKey = () => {
+    const key = process.env.FIREBASE_PRIVATE_KEY;
+    if (!key) {
+        throw new Error("FIREBASE_PRIVATE_KEY environment variable is not set.");
+    }
+    // In many environments (like Vercel, Netlify, etc.), newline characters in env vars are escaped.
+    // This line replaces the escaped `\\n` with actual newline characters `\n`.
+    return key.replace(/\\n/g, '\n');
+}
+
+// Build the service account object from environment variables
+const serviceAccount = {
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: getSafePrivateKey(),
+};
 
 // Initialize app lazily to avoid running it multiple times
 function getAdminApp(): App {
@@ -15,13 +32,13 @@ function getAdminApp(): App {
   }
 
   // Validate that all required service account properties are present
-  if (!serviceAccountKey.project_id || !serviceAccountKey.client_email || !serviceAccountKey.private_key) {
-      throw new Error("Firebase Admin SDK service account credentials are not fully set in service_key.json.");
+  if (!serviceAccount.projectId || !serviceAccount.clientEmail || !serviceAccount.privateKey) {
+      throw new Error("Firebase Admin SDK service account credentials are not fully set in environment variables.");
   }
   
   // Initialize the app with the constructed credentials
   return initializeApp({
-    credential: cert(serviceAccountKey as any),
+    credential: cert(serviceAccount as any),
   }, appName); 
 }
 
