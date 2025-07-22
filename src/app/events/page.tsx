@@ -10,7 +10,8 @@ import EventCard from '@/components/event-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, X } from 'lucide-react';
+import { Search, X, Calendar } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DiscoverEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -96,6 +97,12 @@ export default function DiscoverEventsPage() {
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Discover Events</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find educational seminars, networking meetups, and workshops.</p>
+        <Button asChild variant="outline" className="mt-6">
+            <Link href="/events/calendar">
+                <Calendar className="mr-2 h-4 w-4" />
+                View Calendar
+            </Link>
+        </Button>
       </div>
 
       <Card className="mb-8">
