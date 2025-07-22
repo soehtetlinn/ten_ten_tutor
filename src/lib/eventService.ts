@@ -5,9 +5,8 @@ import type { Event } from './types';
 import { events as mockEvents } from './mock-data'; // Import mock data
 
 // --- MOCK DATA IMPLEMENTATION ---
-// To switch back to Firestore, comment out or remove these mock functions
-// and uncomment the Firestore functions below.
-
+// This is now commented out to use the live Firestore data.
+/*
 export async function getAllEvents(): Promise<Event[]> {
   console.log("Using mock data for events.");
   // Simulate network delay
@@ -21,7 +20,7 @@ export async function getEventById(id: string): Promise<Event | null> {
   const event = mockEvents.find(e => e.id === id) || null;
   return Promise.resolve(event);
 }
-
+*/
 
 // --- FIRESTORE IMPLEMENTATION ---
 // Helper to convert Firestore doc to Event type
@@ -37,9 +36,8 @@ function docToEvent(doc: any): Event {
   } as Event;
 }
 
-/*
-// Uncomment this block to use Firestore instead of mock data
 
+// This block is now active and uses Firestore.
 export async function getAllEvents(): Promise<Event[]> {
   try {
     const eventsCol = collection(db, 'events');
@@ -69,4 +67,5 @@ export async function getEventById(id: string): Promise<Event | null> {
     return null;
   }
 }
-*/
+
+
