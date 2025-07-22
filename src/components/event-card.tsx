@@ -13,6 +13,7 @@ interface EventCardProps {
 }
 
 export default function EventCard({ event }: EventCardProps) {
+  const categoryHint = event.category ? `${event.category.toLowerCase()} event` : 'event';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
@@ -24,11 +25,11 @@ export default function EventCard({ event }: EventCardProps) {
             width={600}
             height={400}
             className="w-full h-48 object-cover"
-            data-ai-hint={`${event.category.toLowerCase()} event`}
+            data-ai-hint={categoryHint}
           />
         </Link>
         <div className="p-6">
-            <Badge variant="secondary" className="mb-2">{event.category}</Badge>
+            {event.category && <Badge variant="secondary" className="mb-2">{event.category}</Badge>}
             <CardTitle className="font-headline text-xl leading-tight">
                 <Link href={`/events/${event.id}`}>{event.title}</Link>
             </CardTitle>
