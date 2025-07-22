@@ -39,7 +39,7 @@ const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   avatarUrl: z.string().optional(),
   learningGoals: z.string().optional(),
-  timezone: z.string().optional(),
+  timezone: z.string(),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -58,7 +58,7 @@ export default function ProfilePage() {
       name: "",
       avatarUrl: "",
       learningGoals: "",
-      timezone: "",
+      timezone: "Asia/Yangon",
     },
   });
   
@@ -74,7 +74,7 @@ export default function ProfilePage() {
                     name: fetchedStudent.name,
                     avatarUrl: fetchedStudent.avatarUrl,
                     learningGoals: fetchedStudent.learningGoals || "",
-                    timezone: fetchedStudent.timezone || "",
+                    timezone: fetchedStudent.timezone || "Asia/Yangon",
                 });
                 setAvatarPreview(fetchedStudent.avatarUrl);
             }
@@ -217,7 +217,7 @@ export default function ProfilePage() {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>Timezone</FormLabel>
-                         <Select onValueChange={field.onChange} defaultValue={field.value}>
+                         <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl><SelectTrigger><SelectValue placeholder="Select your timezone" /></SelectTrigger></FormControl>
                             <SelectContent>
                                 {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}

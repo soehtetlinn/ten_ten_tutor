@@ -13,7 +13,7 @@ export type Student = {
   email: string;
   avatarUrl?: string;
   learningGoals?: string;
-  timezone?: string;
+  timezone: string;
   fcmToken?: string; // For Firebase Cloud Messaging
 }
 
