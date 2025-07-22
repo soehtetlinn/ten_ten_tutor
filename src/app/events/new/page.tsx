@@ -33,7 +33,7 @@ const eventFormSchema = z.object({
   time: z.string().min(1, "Please select a time."),
   eventType: z.enum(['Virtual', 'In-Person']),
   location: z.string().optional(),
-  virtualLink: z.string().url().optional(),
+  virtualLink: z.string().url().optional().or(z.literal('')),
   cost: z.enum(['Free', 'Paid']),
   price: z.coerce.number().optional(),
   hostedBy: z.enum(['Me', 'Someone Else']),
@@ -101,6 +101,10 @@ export default function NewEventPage() {
       eventType: "Virtual",
       cost: "Free",
       hostedBy: "Me",
+      location: "",
+      virtualLink: "",
+      price: 0,
+      hostName: "",
     },
   });
 
