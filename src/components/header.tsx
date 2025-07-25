@@ -23,6 +23,7 @@ import { ScrollArea } from "./ui/scroll-area";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "1-on-1 Courses" },
+  { href: "/tutoring", label: "Tutoring" },
   { href: "/group-classes", label: "Group Classes"},
   { href: "/teachers", label: "Find a Teacher" },
   { href: "/events", label: "Discover Events" },

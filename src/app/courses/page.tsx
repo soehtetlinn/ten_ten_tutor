@@ -24,19 +24,16 @@ export default function BrowseCoursesPage() {
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
   const [department, setDepartment] = useState(searchParams.get('department') || 'all');
-  const [format, setFormat] = useState(searchParams.get('format') || 'all');
   const [sortBy, setSortBy] = useState('newest');
 
   // State for applied filters
   const [appliedFilters, setAppliedFilters] = useState({
     searchTerm: '',
     department: searchParams.get('department') || 'all',
-    format: searchParams.get('format') || 'all',
     sortBy: 'newest',
     tag: searchParams.get('tag') || '',
   });
 
-  const [allFormats, setAllFormats] = useState<string[]>([]);
 
   useEffect(() => {
     async function fetchCourses() {
@@ -44,8 +41,8 @@ export default function BrowseCoursesPage() {
       try {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
-          setCourses(fetchedCourses);
-          setAllFormats([...new Set(fetchedCourses.map(c => c.format))]);
+          // Only show 1-on-1 courses on this page
+          setCourses(fetchedCourses.filter(c => c.format === '1-on-1 Course'));
         } else {
           setCourses([]);
         }
@@ -63,27 +60,24 @@ export default function BrowseCoursesPage() {
   useEffect(() => {
       const tag = searchParams.get('tag') || '';
       const department = searchParams.get('department') || 'all';
-      const format = searchParams.get('format') || 'all';
-      setAppliedFilters(prev => ({...prev, tag, department, format}));
+      setAppliedFilters(prev => ({...prev, tag, department}));
   }, [searchParams]);
 
   const handleApplyFilters = () => {
     // When applying manual filters, clear any tag filter from the URL
     router.push(pathname);
-    setAppliedFilters({ searchTerm, department, format, sortBy, tag: '' });
+    setAppliedFilters({ searchTerm, department, sortBy, tag: '' });
   };
 
   const handleClearFilters = () => {
     setSearchTerm('');
     setDepartment('all');
-    setFormat('all');
     setSortBy('newest');
     // Also clear the URL tag param if it exists
     if(searchParams.get('tag')) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
         department: 'all',
-        format: 'all',
         sortBy: 'newest',
         tag: '',
     });
@@ -95,7 +89,6 @@ export default function BrowseCoursesPage() {
         (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
         (appliedFilters.department === 'all' || course.department === appliedFilters.department) &&
-        (appliedFilters.format === 'all' || course.format === appliedFilters.format) &&
         (appliedFilters.tag === '' || course.tags.includes(appliedFilters.tag))
       );
     });
@@ -132,8 +125,8 @@ export default function BrowseCoursesPage() {
   return (
     <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore Our Courses</h1>
-        <p className="mt-4 text-lg text-muted-foreground">Find the perfect learning path to achieve your goals.</p>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore 1-on-1 Courses</h1>
+        <p className="mt-4 text-lg text-muted-foreground">Find the perfect fixed-structure course to achieve your goals.</p>
         {appliedFilters.tag && (
             <div className="mt-4 inline-flex items-center gap-2">
                 <span className="text-muted-foreground">Showing courses tagged:</span>
@@ -160,17 +153,8 @@ export default function BrowseCoursesPage() {
                     {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
                 </SelectContent>
                 </Select>
-                <Select value={format} onValueChange={setFormat} disabled={isLoading || allFormats.length === 0}>
-                <SelectTrigger>
-                    <SelectValue placeholder="All Formats" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Formats</SelectItem>
-                    {allFormats.map((f, index) => <SelectItem key={`${f}-${index}`} value={f}>{f}</SelectItem>)}
-                </SelectContent>
-                </Select>
                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="lg:col-start-3">
+                    <SelectTrigger>
                         <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
                     <SelectContent>
@@ -179,12 +163,12 @@ export default function BrowseCoursesPage() {
                         <SelectItem value="price-desc">Sort by: Price (High to Low)</SelectItem>
                     </SelectContent>
                 </Select>
-                <div className="flex flex-col sm:flex-row gap-2 lg:col-start-4">
-                    <Button onClick={handleApplyFilters} className="w-full">
-                        <Search className="mr-2 h-4 w-4" /> Apply
+                <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-4">
+                    <Button onClick={handleApplyFilters} className="w-full lg:w-auto">
+                        <Search className="mr-2 h-4 w-4" /> Apply Filters
                     </Button>
-                    <Button onClick={handleClearFilters} variant="ghost" className="w-full">
-                        <X className="mr-2 h-4 w-4" /> Clear
+                    <Button onClick={handleClearFilters} variant="ghost" className="w-full lg:w-auto">
+                        <X className="mr-2 h-4 w-4" /> Clear Filters
                     </Button>
                 </div>
             </div>

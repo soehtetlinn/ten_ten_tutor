@@ -74,7 +74,7 @@ export default function Home() {
         <div className="flex justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/courses">
-              Browse Courses <ArrowRight className="ml-2 h-5 w-5" />
+              Browse 1-on-1 Courses <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
@@ -98,7 +98,7 @@ export default function Home() {
               </div>
               <div className="text-center mt-12">
                   <Button asChild size="lg" variant="outline">
-                      <Link href="/courses?format=1-on-1+Course">View All 1-on-1 Courses</Link>
+                      <Link href="/courses">View All 1-on-1 Courses</Link>
                   </Button>
               </div>
             </>
@@ -120,7 +120,7 @@ export default function Home() {
             </div>
              <div className="text-center mt-12">
                 <Button asChild size="lg" variant="outline">
-                    <Link href="/courses?format=Tutoring+Bundle">View All Tutoring Bundles</Link>
+                    <Link href="/tutoring">View All Tutoring Bundles</Link>
                 </Button>
             </div>
           </>
