@@ -90,7 +90,7 @@ export default function ManageEventsPage() {
                         <p className="text-muted-foreground mt-1">View, edit, or add new events to the platform.</p>
                     </div>
                     <Button asChild>
-                        <Link href="/events/new">
+                        <Link href="/admin/dashboard/events/new">
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add New Event
                         </Link>
