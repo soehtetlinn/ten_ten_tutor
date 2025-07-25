@@ -46,7 +46,8 @@ const courseFormSchema = z.object({
     days: z.array(z.string()).refine((value) => value.some((item) => item), {
         message: "You have to select at least one day.",
     }),
-    time: z.string().min(1, "Please select a time."),
+    startTime: z.string().min(1, "Please select a start time."),
+    endTime: z.string().min(1, "Please select an end time."),
     timeZone: z.string().min(1, "Please select a time zone."),
     startDate: z.date({ required_error: "A start date is required."}),
     endDate: z.date({ required_error: "An end date is required."}),
@@ -167,7 +168,8 @@ export default function SubmitCoursePage() {
       sessionPlan: [{ title: "", description: "" }],
       schedule: {
           days: [],
-          time: "",
+          startTime: "",
+          endTime: "",
           timeZone: "Asia/Yangon",
           startDate: undefined,
           endDate: undefined,
@@ -401,9 +403,9 @@ export default function SubmitCoursePage() {
                     />
 
                     <div className="grid grid-cols-2 gap-4">
-                        <FormField control={form.control} name="schedule.time" render={({ field }) => (
+                        <FormField control={form.control} name="schedule.startTime" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Time</FormLabel>
+                                <FormLabel>Start Time</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Select a time" /></SelectTrigger></FormControl>
                                     <SelectContent>
@@ -413,19 +415,31 @@ export default function SubmitCoursePage() {
                                 <FormMessage />
                             </FormItem>
                         )} />
-                        <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
+                         <FormField control={form.control} name="schedule.endTime" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Time Zone</FormLabel>
-                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a time zone" /></SelectTrigger></FormControl>
+                                <FormLabel>End Time</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a time" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                                        {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
                             </FormItem>
                         )} />
                     </div>
+                     <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Time Zone</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select a time zone" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )} />
                 </CardContent>
             </Card>
             

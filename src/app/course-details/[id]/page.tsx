@@ -155,7 +155,7 @@ export default function PublicCourseDetailPage() {
                             </div>
                             <div className="flex items-center gap-2 font-semibold">
                                 <Clock className="h-5 w-5 text-primary"/>
-                                <span>{course.schedule.time} ({course.schedule.timeZone})</span>
+                                <span>{course.schedule.startTime} - {course.schedule.endTime} ({course.schedule.timeZone})</span>
                             </div>
                         </div>
                     </CardContent>
@@ -329,7 +329,7 @@ export default function PublicCourseDetailPage() {
                                 <Calendar className="h-5 w-5 text-primary mt-0.5"/>
                                 <div>
                                     <p className="font-semibold text-foreground">Schedule</p>
-                                    <span>{course.schedule.days.join(', ')} at {course.schedule.time} {course.schedule.timeZone}</span>
+                                    <span>{course.schedule.days.join(', ')} at {course.schedule.startTime} - {course.schedule.endTime} {course.schedule.timeZone}</span>
                                 </div>
                             </div>
                         )}

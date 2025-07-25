@@ -106,9 +106,9 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
     };
     
     // Convert schedule dates to ISO strings if they exist
-    if (docData.schedule && docData.schedule.startDate && docData.schedule.endDate) {
-        docData.schedule.startDate = (docData.schedule.startDate as unknown as Date).toISOString();
-        docData.schedule.endDate = (docData.schedule.endDate as unknown as Date).toISOString();
+    if (docData.schedule && (docData.schedule as any).startDate && (docData.schedule as any).endDate) {
+        docData.schedule.startDate = ((docData.schedule as any).startDate as Date).toISOString();
+        docData.schedule.endDate = ((docData.schedule as any).endDate as Date).toISOString();
     }
     
     // Remove the old subject field if it exists
