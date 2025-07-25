@@ -1,7 +1,7 @@
 // src/lib/courseService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache, deleteDoc } from 'firebase/firestore';
-import type { Course, CourseDocument, Instructor } from './types';
+import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache, deleteDoc, arrayUnion } from 'firebase/firestore';
+import type { Course, CourseDocument, Instructor, Review } from './types';
 import { getInstructorById } from './instructorService';
 import { sendNewCourseNotification } from './notificationService';
 
@@ -123,15 +123,37 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
 export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor'>>) {
     const courseDocRef = doc(db, 'courses', courseId);
     
-    const updateData: any = { ...courseData };
+    // If we're updating reviews, we need to recalculate the average and count
+    if (courseData.reviews && (courseData.reviews as any)[0].studentId) {
+        const docSnap = await getDoc(courseDocRef);
+        const existingData = docSnap.data() as Course;
+        const newReview = (courseData.reviews as any as Review[])[0]; // arrayUnion passes the new item in an array
+        
+        const existingReviews: Review[] = existingData.reviews || [];
+        
+        const allReviews = [...existingReviews, newReview];
 
-    if (courseData.tags && Array.isArray(courseData.tags)) {
-        updateData.tags = courseData.tags.map(tag => tag.trim());
-    } else if (typeof courseData.tags === 'string') {
-         updateData.tags = (courseData.tags as string).split(',').map(tag => tag.trim());
+        const newReviewCount = allReviews.length;
+        const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
+        const newAverageRating = newReviewCount > 0 ? totalRating / newReviewCount : 0;
+        
+        await updateDoc(courseDocRef, {
+            reviews: arrayUnion(newReview),
+            reviewCount: newReviewCount,
+            averageRating: newAverageRating,
+        });
+
+    } else {
+        const updateData: any = { ...courseData };
+
+        if (courseData.tags && Array.isArray(courseData.tags)) {
+            updateData.tags = courseData.tags.map(tag => tag.trim());
+        } else if (typeof courseData.tags === 'string') {
+            updateData.tags = (courseData.tags as string).split(',').map(tag => tag.trim());
+        }
+
+        await updateDoc(courseDocRef, updateData);
     }
-
-    await updateDoc(courseDocRef, updateData);
 }
 
 

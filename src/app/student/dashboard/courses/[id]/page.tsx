@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
-import { getCourseById } from '@/lib/courseService';
+import { getCourseById, updateCourse } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
@@ -15,12 +15,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange, Student, Instructor } from '@/lib/types';
+import type { Course, TimeRange, Student, Instructor, Review } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { arrayUnion } from 'firebase/firestore';
 
 
 type SessionBooking = {
@@ -370,6 +371,8 @@ export default function EnrolledCoursePage() {
   }
 
   const handleSubmitReview = async () => {
+    if (!user || !student || !course) return;
+
     if (rating === 0) {
         toast({ title: "Please select a rating", variant: "destructive"});
         return;
@@ -378,20 +381,40 @@ export default function EnrolledCoursePage() {
         toast({ title: "Please write a comment", variant: "destructive"});
         return;
     }
-    // In a real app, you would submit this to your backend/Firestore
+
     setIsSubmittingReview(true);
-    console.log({ rating, reviewComment });
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmittingReview(false);
-    toast({
-        title: "Review Submitted!",
-        description: "Thank you for your feedback."
-    });
-    setRating(0);
-    setReviewComment('');
+    const newReview: Review = {
+        studentId: user.uid,
+        studentName: student.name,
+        studentAvatar: student.avatarUrl || 'https://placehold.co/100x100.png',
+        rating: rating,
+        comment: reviewComment,
+        createdAt: new Date().toISOString(),
+    };
+
+    try {
+        // The arrayUnion helper from Firestore is the key to safely adding the new review.
+        await updateCourse(course.id, {
+            reviews: arrayUnion(newReview) as unknown as Review[],
+        });
+        
+        setIsSubmittingReview(false);
+        toast({
+            title: "Review Submitted!",
+            description: "Thank you for your feedback."
+        });
+        setRating(0);
+        setReviewComment('');
+        // Optionally, refetch course data here to update UI instantly
+        const updatedCourse = await getCourseById(id);
+        setCourse(updatedCourse);
+
+    } catch (error) {
+        console.error("Failed to submit review", error);
+        setIsSubmittingReview(false);
+        toast({ title: "Submission Failed", description: "Could not submit your review.", variant: "destructive" });
+    }
   }
   
   if (!isClient) {

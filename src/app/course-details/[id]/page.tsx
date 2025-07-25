@@ -152,7 +152,7 @@ export default function PublicCourseDetailPage() {
               <div className="flex items-center gap-2 mt-4 text-amber-400">
                 <span className="font-bold text-lg text-foreground">{course.averageRating.toFixed(1)}</span>
                 <Star className="w-5 h-5 fill-current" />
-                <span className="text-sm text-muted-foreground ml-2">({course.reviewCount} reviews)</span>
+                <span className="text-sm text-muted-foreground ml-2">({course.reviewCount} {course.reviewCount === 1 ? 'review' : 'reviews'})</span>
               </div>
               <div className="flex flex-wrap gap-2 mt-4">
                   {course.tags.map(tag => (
