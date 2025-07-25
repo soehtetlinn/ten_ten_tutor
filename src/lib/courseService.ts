@@ -119,41 +119,42 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
     return docRef.id;
 }
 
+export async function addReviewToCourse(courseId: string, review: Review) {
+    const courseDocRef = doc(db, 'courses', courseId);
+    const docSnap = await getDoc(courseDocRef);
 
-export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor'>>) {
+    if (!docSnap.exists()) {
+        throw new Error("Course not found");
+    }
+
+    const courseData = docSnap.data() as Course;
+
+    const existingReviews: Review[] = courseData.reviews || [];
+    const allReviews = [...existingReviews, review];
+
+    const newReviewCount = allReviews.length;
+    const totalRating = allReviews.reduce((sum, r) => sum + r.rating, 0);
+    const newAverageRating = newReviewCount > 0 ? totalRating / newReviewCount : 0;
+    
+    await updateDoc(courseDocRef, {
+        reviews: arrayUnion(review),
+        reviewCount: newReviewCount,
+        averageRating: newAverageRating,
+    });
+}
+
+export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews'>>) {
     const courseDocRef = doc(db, 'courses', courseId);
     
-    // If we're updating reviews, we need to recalculate the average and count
-    if (courseData.reviews && (courseData.reviews as any)[0].studentId) {
-        const docSnap = await getDoc(courseDocRef);
-        const existingData = docSnap.data() as Course;
-        const newReview = (courseData.reviews as any as Review[])[0]; // arrayUnion passes the new item in an array
-        
-        const existingReviews: Review[] = existingData.reviews || [];
-        
-        const allReviews = [...existingReviews, newReview];
+    const updateData: any = { ...courseData };
 
-        const newReviewCount = allReviews.length;
-        const totalRating = allReviews.reduce((sum, review) => sum + review.rating, 0);
-        const newAverageRating = newReviewCount > 0 ? totalRating / newReviewCount : 0;
-        
-        await updateDoc(courseDocRef, {
-            reviews: arrayUnion(newReview),
-            reviewCount: newReviewCount,
-            averageRating: newAverageRating,
-        });
-
-    } else {
-        const updateData: any = { ...courseData };
-
-        if (courseData.tags && Array.isArray(courseData.tags)) {
-            updateData.tags = courseData.tags.map(tag => tag.trim());
-        } else if (typeof courseData.tags === 'string') {
-            updateData.tags = (courseData.tags as string).split(',').map(tag => tag.trim());
-        }
-
-        await updateDoc(courseDocRef, updateData);
+    if (courseData.tags && Array.isArray(courseData.tags)) {
+        updateData.tags = courseData.tags.map(tag => tag.trim());
+    } else if (typeof courseData.tags === 'string') {
+        updateData.tags = (courseData.tags as string).split(',').map(tag => tag.trim());
     }
+
+    await updateDoc(courseDocRef, updateData);
 }
 
 

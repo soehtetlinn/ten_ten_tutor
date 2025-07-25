@@ -3,7 +3,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, notFound } from 'next/navigation';
-import { getCourseById, updateCourse } from '@/lib/courseService';
+import { getCourseById, addReviewToCourse } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
@@ -394,10 +394,7 @@ export default function EnrolledCoursePage() {
     };
 
     try {
-        // The arrayUnion helper from Firestore is the key to safely adding the new review.
-        await updateCourse(course.id, {
-            reviews: arrayUnion(newReview) as unknown as Review[],
-        });
+        await addReviewToCourse(course.id, newReview);
         
         setIsSubmittingReview(false);
         toast({
