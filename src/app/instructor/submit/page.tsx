@@ -43,8 +43,8 @@ const courseFormSchema = z.object({
     days: z.array(z.string()).refine((value) => value.some((item) => item), {
         message: "You have to select at least one day.",
     }),
-    time: z.string().min(1, "Please enter a time."),
-    timeZone: z.string().min(1, "Please enter a time zone."),
+    time: z.string().min(1, "Please select a time."),
+    timeZone: z.string().min(1, "Please select a time zone."),
   }),
 });
 
@@ -79,6 +79,36 @@ const categories = {
 };
 
 const daysOfWeek = [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const timeOptions = Array.from({ length: 48 }, (_, i) => {
+    const totalMinutes = i * 30;
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+    const formattedMinutes = minutes.toString().padStart(2, '0');
+    return `${displayHours}:${formattedMinutes} ${period}`;
+});
+
+const timezones = [
+    { value: 'Etc/GMT+12', label: '(GMT-12:00) International Date Line West' },
+    { value: 'Pacific/Honolulu', label: '(GMT-10:00) Hawaii' },
+    { value: 'America/Anchorage', label: '(GMT-09:00) Alaska' },
+    { value: 'America/Los_Angeles', label: '(GMT-08:00) Pacific Time (US & Canada)' },
+    { value: 'America/Denver', label: '(GMT-07:00) Mountain Time (US & Canada)' },
+    { value: 'America/Chicago', label: '(GMT-06:00) Central Time (US & Canada)' },
+    { value: 'America/New_York', label: '(GMT-05:00) Eastern Time (US & Canada)' },
+    { value: 'America/Buenos_Aires', label: '(GMT-03:00) Buenos Aires' },
+    { value: 'Europe/London', label: '(GMT+00:00) London, Dublin' },
+    { value: 'Europe/Paris', label: '(GMT+01:00) Paris, Berlin, Rome' },
+    { value: 'Asia/Kolkata', label: '(GMT+05:30) Mumbai, New Delhi' },
+    { value: 'Asia/Yangon', label: '(GMT+06:30) Yangon' },
+    { value: 'Asia/Bangkok', label: '(GMT+07:00) Bangkok, Jakarta' },
+    { value: 'Asia/Singapore', label: '(GMT+08:00) Singapore, Hong Kong' },
+    { value: 'Asia/Tokyo', label: '(GMT+09:00) Tokyo, Seoul' },
+    { value: 'Australia/Sydney', label: '(GMT+10:00) Sydney' },
+    { value: 'Pacific/Auckland', label: '(GMT+12:00) Auckland, Fiji' },
+];
 
 export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,7 +160,7 @@ export default function SubmitCoursePage() {
       schedule: {
           days: [],
           time: "",
-          timeZone: "MMT",
+          timeZone: "Asia/Yangon",
       }
     },
   });
@@ -324,14 +354,24 @@ export default function SubmitCoursePage() {
                         <FormField control={form.control} name="schedule.time" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Time</FormLabel>
-                                <FormControl><Input placeholder="e.g., 8:00 PM - 9:00 PM" {...field} /></FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a time" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {timeOptions.map(time => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                             </FormItem>
                         )} />
                         <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Time Zone</FormLabel>
-                                <FormControl><Input placeholder="e.g., MMT" {...field} /></FormControl>
+                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a time zone" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {timezones.map(tz => <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                             </FormItem>
                         )} />
