@@ -1,6 +1,6 @@
 // src/lib/eventService.ts
 import { db } from './firebase';
-import { collection, getDocs, doc, getDoc, Timestamp, addDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, Timestamp, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import type { Event } from './types';
 
 // Helper to convert Firestore doc to Event type
@@ -54,4 +54,21 @@ export async function createEvent(eventData: Omit<Event, 'id'>): Promise<string>
   const eventsCol = collection(db, 'events');
   const docRef = await addDoc(eventsCol, docData);
   return docRef.id;
+}
+
+export async function updateEvent(id: string, eventData: Partial<Omit<Event, 'id'>>) {
+    const eventDocRef = doc(db, 'events', id);
+    
+    // Convert date string back to Firestore Timestamp if it's being updated
+    const updateData: any = { ...eventData };
+    if (eventData.date) {
+        updateData.date = Timestamp.fromDate(new Date(eventData.date));
+    }
+    
+    await updateDoc(eventDocRef, updateData);
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+    const eventDocRef = doc(db, 'events', id);
+    await deleteDoc(eventDocRef);
 }
