@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,8 @@ import { ScrollArea } from "./ui/scroll-area";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/courses", label: "Browse Courses" },
+  { href: "/courses", label: "1-on-1 Courses" },
+  { href: "/group-classes", label: "Group Classes"},
   { href: "/teachers", label: "Find a Teacher" },
   { href: "/events", label: "Discover Events" },
 ];
