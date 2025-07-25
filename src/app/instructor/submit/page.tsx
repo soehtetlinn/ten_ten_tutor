@@ -1,4 +1,3 @@
-
 // src/app/instructor/submit/page.tsx
 "use client";
 
@@ -21,6 +20,8 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
 import Link from "next/link";
+import { Checkbox } from "@/components/ui/checkbox";
+
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -33,12 +34,18 @@ const courseFormSchema = z.object({
   category: z.string().min(1, "Category is required."),
   department: z.string().min(1, "Department is required."),
   subjectLvl: z.string().min(1, "Subject/Level is required."),
-  format: z.enum(['1-on-1 Course', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
   tags: z.string().min(3, "Please add at least one tag."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
+  schedule: z.object({
+    days: z.array(z.string()).refine((value) => value.some((item) => item), {
+        message: "You have to select at least one day.",
+    }),
+    time: z.string().min(1, "Please enter a time."),
+    timeZone: z.string().min(1, "Please enter a time zone."),
+  }),
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -70,6 +77,8 @@ const categories = {
         subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced']
     }
 };
+
+const daysOfWeek = [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export default function SubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -118,6 +127,11 @@ export default function SubmitCoursePage() {
       description: "",
       tags: "",
       sessionPlan: [{ title: "", description: "" }],
+      schedule: {
+          days: [],
+          time: "",
+          timeZone: "MMT",
+      }
     },
   });
 
@@ -139,14 +153,15 @@ export default function SubmitCoursePage() {
     try {
         const courseDataForApi = {
             ...data,
+            format: 'Group Course' as const, // Hardcode the format
             tags: data.tags.split(',').map(tag => tag.trim()), // Convert comma-separated string to array
             instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
         
         toast({
-          title: "Course Published!",
-          description: "Your new course is now live and visible to students.",
+          title: "Group Class Published!",
+          description: "Your new group class is now live and visible to students.",
         });
         router.push("/instructor/dashboard/courses");
     } catch (error) {
@@ -180,8 +195,8 @@ export default function SubmitCoursePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
-        <p className="text-muted-foreground mt-1">Fill out the details below to create your new course offering.</p>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Live Group Class</h1>
+        <p className="text-muted-foreground mt-1">Fill out the details below to create your new scheduled group class.</p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -190,15 +205,15 @@ export default function SubmitCoursePage() {
                 <CardContent className="space-y-6">
                     <FormField control={form.control} name="title" render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Course Title</FormLabel>
+                            <FormLabel>Class Title</FormLabel>
                             <FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
                     <FormField control={form.control} name="subtitle" render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Course Subtitle</FormLabel>
-                            <FormControl><Input placeholder="A short, catchy summary of your course" {...field} /></FormControl>
+                            <FormLabel>Class Subtitle</FormLabel>
+                            <FormControl><Input placeholder="A short, catchy summary of your class" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
@@ -245,32 +260,78 @@ export default function SubmitCoursePage() {
                         )} />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField control={form.control} name="format" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Format</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a format" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="1-on-1 Course">1-on-1 Course</SelectItem>
-                                        <SelectItem value="Tutoring Bundle">Tutoring Bundle</SelectItem>
-                                        <SelectItem value="Group Course">Group Course</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Price (USD)</FormLabel>
+                                <FormLabel>Price per Seat (USD)</FormLabel>
                                 <FormControl><Input type="number" placeholder="100" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )} />
                          <FormField control={form.control} name="priceMMK" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Price (MMK)</FormLabel>
+                                <FormLabel>Price per Seat (MMK)</FormLabel>
                                 <FormControl><Input type="number" placeholder="300000" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Class Schedule</CardTitle>
+                    <CardDescription>Set the fixed schedule for this live group class.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <FormField
+                        control={form.control}
+                        name="schedule.days"
+                        render={() => (
+                            <FormItem>
+                                 <FormLabel>Days of the Week</FormLabel>
+                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                    {daysOfWeek.map((day) => (
+                                        <FormField
+                                            key={day}
+                                            control={form.control}
+                                            name="schedule.days"
+                                            render={({ field }) => (
+                                                <FormItem key={day} className="flex flex-row items-start space-x-3 space-y-0">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value?.includes(day)}
+                                                            onCheckedChange={(checked) => {
+                                                                return checked
+                                                                    ? field.onChange([...(field.value || []), day])
+                                                                    : field.onChange(field.value?.filter((value) => value !== day))
+                                                            }}
+                                                        />
+                                                    </FormControl>
+                                                    <FormLabel className="font-normal">{day}</FormLabel>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    ))}
+                                 </div>
+                                 <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="schedule.time" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Time</FormLabel>
+                                <FormControl><Input placeholder="e.g., 8:00 PM - 9:00 PM" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Time Zone</FormLabel>
+                                <FormControl><Input placeholder="e.g., MMT" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )} />
@@ -281,7 +342,7 @@ export default function SubmitCoursePage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Session Plan</CardTitle>
-                    <CardDescription>Outline the structure of your course, session by session.</CardDescription>
+                    <CardDescription>Outline the structure of your class, session by session.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {fields.map((field, index) => (
@@ -316,14 +377,14 @@ export default function SubmitCoursePage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Course Details</CardTitle>
-                    <CardDescription>Provide a compelling description and tags for your course.</CardDescription>
+                    <CardTitle>Class Details</CardTitle>
+                    <CardDescription>Provide a compelling description and tags for your class.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <FormField control={form.control} name="description" render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Course Description</FormLabel>
-                            <FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl>
+                            <FormLabel>Class Description</FormLabel>
+                            <FormControl><Textarea placeholder="Describe your class in detail..." className="min-h-40" {...field} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
@@ -332,7 +393,7 @@ export default function SubmitCoursePage() {
                         <FormItem>
                             <FormLabel>Tags</FormLabel>
                             <FormControl><Input placeholder="e.g., SAT, Math, Advanced" {...field} /></FormControl>
-                            <FormDescription>Separate tags with a comma. These help students find your course.</FormDescription>
+                            <FormDescription>Separate tags with a comma. These help students find your class.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )} />
@@ -342,7 +403,7 @@ export default function SubmitCoursePage() {
             <div className="flex justify-end">
               <Button type="submit" disabled={isSubmitting || !instructor} size="lg">
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Publish Course
+                Publish Group Class
               </Button>
             </div>
         </form>
