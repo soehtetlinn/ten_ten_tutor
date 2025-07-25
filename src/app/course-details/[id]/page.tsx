@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -279,6 +279,12 @@ export default function PublicCourseDetailPage() {
                             <Users className="h-5 w-5 text-primary"/>
                             <span>{course.format}</span>
                         </div>
+                        {course.schedule && (
+                            <div className="flex items-center gap-3">
+                                <Calendar className="h-5 w-5 text-primary"/>
+                                <span>{course.schedule.days.join(', ')} at {course.schedule.time} {course.schedule.timeZone}</span>
+                            </div>
+                        )}
                     </div>
                   </CardContent>
               </Card>

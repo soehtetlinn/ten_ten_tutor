@@ -2,7 +2,7 @@
 // src/app/admin/dashboard/courses/new/page.tsx
 "use client";
 
-import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
+import { useForm, SubmitHandler, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
 import type { Instructor } from "@/lib/types";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -39,6 +40,21 @@ const courseFormSchema = z.object({
   description: z.string().min(50, "Description must be at least 50 characters."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   learningObjectives: z.string().optional(), // For AI generation
+  schedule: z.object({
+    days: z.array(z.string()).refine((value) => value.some((item) => item), {
+        message: "You have to select at least one day.",
+    }),
+    time: z.string().min(1, "Please enter a time."),
+    timeZone: z.string().min(1, "Please enter a time zone."),
+  }).optional(),
+}).refine(data => {
+    if (data.format === 'Group Course') {
+        return !!data.schedule && data.schedule.days.length > 0 && !!data.schedule.time && !!data.schedule.timeZone;
+    }
+    return true;
+}, {
+    message: "Schedule is required for Group Courses.",
+    path: ["schedule"],
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -71,6 +87,8 @@ const categories = {
     }
 };
 
+const daysOfWeek = [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
 export default function AdminSubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
@@ -99,6 +117,11 @@ export default function AdminSubmitCoursePage() {
       priceMMK: 0,
       description: "",
       sessionPlan: [{ title: "", description: "" }],
+      schedule: {
+          days: [],
+          time: "",
+          timeZone: "MMT",
+      }
     },
   });
 
@@ -108,6 +131,7 @@ export default function AdminSubmitCoursePage() {
   });
   
   const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
+  const courseFormat = form.watch('format');
 
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
@@ -286,6 +310,68 @@ export default function AdminSubmitCoursePage() {
                             </FormItem>
                         )} />
                     </div>
+
+                    {courseFormat === 'Group Course' && (
+                        <Card className="p-4 pt-2 bg-secondary/50">
+                            <CardHeader className="p-2">
+                                <CardTitle className="text-lg">Group Course Schedule</CardTitle>
+                                <CardDescription>Set the fixed schedule for this live group class.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-2 space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="schedule.days"
+                                    render={() => (
+                                        <FormItem>
+                                             <FormLabel>Days of the Week</FormLabel>
+                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                                {daysOfWeek.map((day) => (
+                                                    <FormField
+                                                        key={day}
+                                                        control={form.control}
+                                                        name="schedule.days"
+                                                        render={({ field }) => (
+                                                            <FormItem key={day} className="flex flex-row items-start space-x-3 space-y-0">
+                                                                <FormControl>
+                                                                    <Checkbox
+                                                                        checked={field.value?.includes(day)}
+                                                                        onCheckedChange={(checked) => {
+                                                                            return checked
+                                                                                ? field.onChange([...(field.value || []), day])
+                                                                                : field.onChange(field.value?.filter((value) => value !== day))
+                                                                        }}
+                                                                    />
+                                                                </FormControl>
+                                                                <FormLabel className="font-normal">{day}</FormLabel>
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                ))}
+                                             </div>
+                                             <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <FormField control={form.control} name="schedule.time" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Time</FormLabel>
+                                            <FormControl><Input placeholder="e.g., 8:00 PM - 9:00 PM" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Time Zone</FormLabel>
+                                            <FormControl><Input placeholder="e.g., MMT" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
                 </CardContent>
             </Card>
             

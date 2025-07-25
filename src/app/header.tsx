@@ -14,14 +14,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "./ui/scroll-area";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/courses", label: "Browse Courses" },
+  { href: "/courses", label: "1-on-1 Courses" },
+  { href: "/group-classes", label: "Group Classes"},
   { href: "/teachers", label: "Find a Teacher" },
   { href: "/events", label: "Discover Events" },
 ];
@@ -69,8 +71,8 @@ const MobileNav = ({
           <span className="sr-only">Toggle Menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="pr-0">
-        <SheetHeader className="p-6 text-left">
+      <SheetContent side="left" className="pr-0 flex flex-col">
+        <SheetHeader className="p-6 text-left flex-shrink-0">
           <SheetTitle>
             <Link href="/" onClick={() => setIsSheetOpen(false)}>
               <div className="flex items-center space-x-2">
@@ -80,80 +82,82 @@ const MobileNav = ({
             </Link>
           </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setIsSheetOpen(false)}
-              className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-            >
-              {link.label}
-            </Link>
-          ))}
-          
-          <div className="my-2 border-b"></div>
-
-          {isAuthLoading ? (
-            <div className="flex justify-center items-center pt-8">
-              <Loader2 className="h-6 w-6 animate-spin" />
-            </div>
-          ) : isLoggedIn ? (
-            <>
-              {isInstructor ? (
-                <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
-                  {instructorDashboardLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setIsSheetOpen(false)}
-                      className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                    >
-                      <link.icon className="h-5 w-5" />
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                </>
-              ) : isStudent ? (
-                <>
-                  <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                  {studentDashboardLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
-                      className={cn(
-                        "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
-                        link.disabled && "opacity-50 pointer-events-none"
-                      )}
-                    >
-                      <link.icon className="h-5 w-5" />
-                      <span>{link.label}</span>
-                    </Link>
-                  ))}
-                </>
-              ) : null }
-               <div className="my-2 border-b"></div>
-                <button
-                  onClick={() => {
-                    handleLogout();
-                    setIsSheetOpen(false);
-                  }}
-                  className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+        <ScrollArea className="flex-grow">
+            <nav className="flex flex-col gap-1 p-4 pt-2 text-lg">
+            {navLinks.map((link) => (
+                <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setIsSheetOpen(false)}
+                className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
                 >
-                  <LogOut className="h-5 w-5" />
-                  <span>Log Out</span>
-                </button>
-            </>
-          ) : (
-            <>
-              {/* Show login/signup if not logged in */}
-               <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
-               <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
-            </>
-          )}
-        </nav>
+                {link.label}
+                </Link>
+            ))}
+            
+            <div className="my-2 border-b"></div>
+
+            {isAuthLoading ? (
+                <div className="flex justify-center items-center pt-8">
+                <Loader2 className="h-6 w-6 animate-spin" />
+                </div>
+            ) : isLoggedIn ? (
+                <>
+                {isInstructor ? (
+                    <>
+                    <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                    {instructorDashboardLinks.map((link) => (
+                        <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setIsSheetOpen(false)}
+                        className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
+                        >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                        </Link>
+                    ))}
+                    </>
+                ) : isStudent ? (
+                    <>
+                    <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
+                    {studentDashboardLinks.map((link) => (
+                        <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
+                        className={cn(
+                            "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
+                            link.disabled && "opacity-50 pointer-events-none"
+                        )}
+                        >
+                        <link.icon className="h-5 w-5" />
+                        <span>{link.label}</span>
+                        </Link>
+                    ))}
+                    </>
+                ) : null }
+                <div className="my-2 border-b"></div>
+                    <button
+                    onClick={() => {
+                        handleLogout();
+                        setIsSheetOpen(false);
+                    }}
+                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+                    >
+                    <LogOut className="h-5 w-5" />
+                    <span>Log Out</span>
+                    </button>
+                </>
+            ) : (
+                <>
+                {/* Show login/signup if not logged in */}
+                <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
+                <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
+                </>
+            )}
+            </nav>
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );
@@ -205,46 +209,65 @@ export default function Header() {
     }
     
     if (isLoggedIn) {
+        // We'll assume there are unread notifications for now
+        const unreadCount = 2; 
         return (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost">
-                  My Account
-                  <ChevronDown className="ml-2 h-4 w-4" />
+            <div className="flex items-center gap-2">
+                <Button asChild variant="ghost" size="icon" className="relative">
+                    <Link href="/notifications">
+                        <Bell />
+                        {unreadCount > 0 && (
+                            <span className="absolute top-1 right-1 flex h-3 w-3">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                            </span>
+                        )}
+                        <span className="sr-only">Notifications</span>
+                    </Link>
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {isInstructor && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/instructor/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Instructor Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {isStudent && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/student/dashboard">
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      <span>Student Dashboard</span>
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                   <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-                 <DropdownMenuSeparator />
-                 <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log Out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+
+                <div className="hidden md:block">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost">
+                        My Account
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      {isInstructor && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/instructor/dashboard">
+                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                            <span>Instructor Dashboard</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      {isStudent && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/student/dashboard">
+                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                            <span>Student Dashboard</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem asChild>
+                        <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
+                          <User className="mr-2 h-4 w-4" />
+                          <span>My Profile</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span>Log Out</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+            </div>
         );
     }
 

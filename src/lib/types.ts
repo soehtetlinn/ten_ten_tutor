@@ -62,6 +62,12 @@ export type Review = {
   createdAt: string; // ISO Date string
 };
 
+export type CourseSchedule = {
+  days: string[]; // e.g., ["Monday", "Wednesday"]
+  time: string; // e.g., "8:00 PM - 9:00 PM"
+  timeZone: string; // e.g., "MMT"
+}
+
 export type Course = {
   id: string;
   title: string;
@@ -72,6 +78,7 @@ export type Course = {
   priceUSD: number;
   priceMMK: number;
   format: '1-on-1 Course' | 'Tutoring Bundle' | 'Group Course';
+  schedule?: CourseSchedule;
   category: string; 
   department: string; 
   subjectLvl: string; 
