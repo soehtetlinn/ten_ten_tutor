@@ -81,10 +81,11 @@ export default function CoursesPage() {
     return () => unsubscribe();
   }, []);
 
-  const { oneOnOneCourses, groupCourses } = useMemo(() => {
-    const oneOnOne = instructorCourses.filter(c => c.format === '1-on-1 Course' || c.format === 'Tutoring Bundle');
+  const { oneOnOneCourses, tutoringBundles, groupCourses } = useMemo(() => {
+    const oneOnOne = instructorCourses.filter(c => c.format === '1-on-1 Course');
+    const tutoring = instructorCourses.filter(c => c.format === 'Tutoring Bundle');
     const group = instructorCourses.filter(c => c.format === 'Group Course');
-    return { oneOnOneCourses: oneOnOne, groupCourses: group };
+    return { oneOnOneCourses: oneOnOne, tutoringBundles: tutoring, groupCourses: group };
   }, [instructorCourses]);
 
 
@@ -112,40 +113,66 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold font-headline">My Courses</h1>
-          <p className="text-muted-foreground mt-1">Manage your course offerings.</p>
-        </div>
-        <Button asChild>
-          <Link href="/instructor/submit">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add New Course
-          </Link>
-        </Button>
+      <div>
+        <h1 className="text-3xl font-bold font-headline">My Courses</h1>
+        <p className="text-muted-foreground mt-1">Manage your course offerings.</p>
       </div>
 
       {hasCourses ? (
         <div className="space-y-12">
-            {oneOnOneCourses.length > 0 && (
-                <section>
-                    <h2 className="text-2xl font-bold font-headline mb-4">1-on-1 & Bundle Courses</h2>
+            <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold font-headline">1-on-1 Courses</h2>
+                    <Button asChild variant="outline">
+                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New 1-on-1 Course</Link>
+                    </Button>
+                </div>
+                {oneOnOneCourses.length > 0 ? (
                     <CourseGrid courses={oneOnOneCourses} />
-                </section>
-            )}
+                ) : (
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No 1-on-1 courses created yet.</p></CardContent></Card>
+                )}
+            </section>
 
-            {groupCourses.length > 0 && (
-                 <section>
-                    <h2 className="text-2xl font-bold font-headline mb-4">Live Group Classes</h2>
+            <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold font-headline">Tutoring Bundles</h2>
+                     <Button asChild variant="outline">
+                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New Tutoring Bundle</Link>
+                    </Button>
+                </div>
+                {tutoringBundles.length > 0 ? (
+                    <CourseGrid courses={tutoringBundles} />
+                ) : (
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No tutoring bundles created yet.</p></CardContent></Card>
+                )}
+            </section>
+
+             <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold font-headline">Live Group Classes</h2>
+                     <Button asChild variant="outline">
+                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New Group Class</Link>
+                    </Button>
+                </div>
+                {groupCourses.length > 0 ? (
                     <CourseGrid courses={groupCourses} />
-                </section>
-            )}
+                ) : (
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No group classes created yet.</p></CardContent></Card>
+                )}
+            </section>
         </div>
       ) : (
         <Card className="text-center py-12">
-            <CardContent>
+            <CardContent className="space-y-4">
                 <h2 className="text-2xl font-semibold">No Courses Found</h2>
                 <p className="mt-2 text-muted-foreground">Click "Add New Course" to get started.</p>
+                 <Button asChild>
+                    <Link href="/instructor/submit">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add New Course
+                    </Link>
+                </Button>
             </CardContent>
         </Card>
       )}
