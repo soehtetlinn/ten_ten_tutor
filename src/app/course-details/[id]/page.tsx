@@ -1,3 +1,4 @@
+
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -138,6 +139,9 @@ export default function PublicCourseDetailPage() {
   }
 
   const { instructor, reviews } = course;
+  
+  const categoryHint = course.category ? course.category.toLowerCase() : '';
+  const tagHint = course.tags?.[0]?.toLowerCase() ?? 'course';
 
   return (
     <div className="bg-secondary/20">
@@ -169,7 +173,7 @@ export default function PublicCourseDetailPage() {
               width={800}
               height={450}
               className="w-full rounded-lg shadow-lg"
-              data-ai-hint={`${course.category.toLowerCase()} ${course.tags?.[0]?.toLowerCase() ?? 'course'}`}
+              data-ai-hint={`${categoryHint} ${tagHint}`.trim()}
             />
             
             <Card>
