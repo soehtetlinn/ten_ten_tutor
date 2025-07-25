@@ -10,10 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
 import { getInstructorById } from "@/lib/instructorService";
-import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, CalendarIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -21,6 +23,7 @@ import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
 import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
+import { format } from "date-fns";
 
 
 const sessionPlanSchema = z.object({
@@ -45,7 +48,12 @@ const courseFormSchema = z.object({
     }),
     time: z.string().min(1, "Please select a time."),
     timeZone: z.string().min(1, "Please select a time zone."),
+    startDate: z.date({ required_error: "A start date is required."}),
+    endDate: z.date({ required_error: "An end date is required."}),
   }),
+}).refine((data) => data.schedule.endDate >= data.schedule.startDate, {
+    message: "End date cannot be before start date.",
+    path: ["schedule.endDate"],
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -161,6 +169,8 @@ export default function SubmitCoursePage() {
           days: [],
           time: "",
           timeZone: "Asia/Yangon",
+          startDate: undefined,
+          endDate: undefined,
       }
     },
   });
@@ -315,6 +325,46 @@ export default function SubmitCoursePage() {
                     <CardDescription>Set the fixed schedule for this live group class.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField control={form.control} name="schedule.startDate" render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                                <FormLabel>Start Date</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button variant={"outline"} className="pl-3 text-left font-normal">
+                                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date < new Date()} initialFocus />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                         <FormField control={form.control} name="schedule.endDate" render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                                <FormLabel>End Date</FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button variant={"outline"} className="pl-3 text-left font-normal">
+                                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                            </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date < (form.getValues("schedule.startDate") || new Date())} initialFocus />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                    </div>
                      <FormField
                         control={form.control}
                         name="schedule.days"
