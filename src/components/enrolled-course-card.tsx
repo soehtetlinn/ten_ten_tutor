@@ -13,6 +13,8 @@ interface EnrolledCourseCardProps {
 
 export default function EnrolledCourseCard({ course, progress }: EnrolledCourseCardProps) {
   const instructorName = course.instructor?.name || 'Instructor';
+  const categoryHint = course.category ? course.category.toLowerCase() : 'course';
+  const tagHint = course.tags && course.tags.length > 0 ? course.tags[0].toLowerCase() : '';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden">
@@ -24,7 +26,7 @@ export default function EnrolledCourseCard({ course, progress }: EnrolledCourseC
             width={600}
             height={400}
             className="w-full h-40 object-cover"
-            data-ai-hint={`${course.category.toLowerCase()} ${course.tags[0].toLowerCase()}`}
+            data-ai-hint={`${categoryHint} ${tagHint}`.trim()}
           />
         </Link>
         <div className="p-6 pb-2">
