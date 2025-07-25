@@ -7,7 +7,7 @@ import { getCourseById } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
@@ -19,6 +19,8 @@ import type { Course, TimeRange, Student, Instructor } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 
 type SessionBooking = {
@@ -159,6 +161,13 @@ export default function EnrolledCoursePage() {
 
   // Keep track of which dialog is open
   const [openDialog, setOpenDialog] = useState<number | null>(null);
+  
+  // State for review form
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -359,32 +368,31 @@ export default function EnrolledCoursePage() {
           description: "Your request has been successfully cancelled."
       })
   }
-  
-  const weekStart = startOfWeek(currentDate);
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  const getBookedSessionForSlot = (slotDateTime: Date) => {
-    const dateKey = format(slotDateTime, 'yyyy-MM-dd');
-    const timeKey = format(slotDateTime, 'HH:mm');
-
-    for (const sessionId in bookedSessions) {
-        const booking = bookedSessions[sessionId];
-        if (format(booking.date, 'yyyy-MM-dd') === dateKey && booking.time === timeKey) {
-            return {
-                ...booking,
-                sessionTitle: course!.sessionPlan[parseInt(sessionId, 10)].title
-            }
-        }
+  const handleSubmitReview = async () => {
+    if (rating === 0) {
+        toast({ title: "Please select a rating", variant: "destructive"});
+        return;
     }
-    return null;
+     if (!reviewComment) {
+        toast({ title: "Please write a comment", variant: "destructive"});
+        return;
+    }
+    // In a real app, you would submit this to your backend/Firestore
+    setIsSubmittingReview(true);
+    console.log({ rating, reviewComment });
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    setIsSubmittingReview(false);
+    toast({
+        title: "Review Submitted!",
+        description: "Thank you for your feedback."
+    });
+    setRating(0);
+    setReviewComment('');
   }
-
-  const isSlotAvailable = (slotDateTime: Date) => {
-    if (!course?.instructor) return false;
-    const timeToCheck = formatTz(slotDateTime, 'HH:mm', { timeZone: course.instructor.timezone || 'Asia/Yangon'});
-    const available = calculateAvailableSlots(slotDateTime, course.instructor, displayTimezone);
-    return available.some(slot => slot.time === timeToCheck);
-  };
   
   if (!isClient) {
     return (
@@ -530,6 +538,53 @@ export default function EnrolledCoursePage() {
                         )
                     })}
                 </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
+                    <CardDescription>Share your experience to help other students.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                        <Label>Your Rating</Label>
+                        <div className="flex items-center gap-1 mt-2 text-amber-400">
+                             {[...Array(5)].map((_, index) => {
+                                const ratingValue = index + 1;
+                                return (
+                                    <button 
+                                        key={ratingValue}
+                                        type="button"
+                                        onClick={() => setRating(ratingValue)}
+                                        onMouseEnter={() => setHoverRating(ratingValue)}
+                                        onMouseLeave={() => setHoverRating(0)}
+                                    >
+                                        <Star className={cn(
+                                            "h-7 w-7 transition-colors",
+                                            ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
+                                        )} />
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                     <div>
+                        <Label htmlFor="review-comment">Your Comment</Label>
+                        <Textarea 
+                            id="review-comment" 
+                            placeholder="What did you like or dislike about this course?" 
+                            className="mt-2 min-h-28"
+                            value={reviewComment}
+                            onChange={(e) => setReviewComment(e.target.value)}
+                        />
+                    </div>
+                </CardContent>
+                <CardFooter>
+                     <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
+                        {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                        Submit Review
+                    </Button>
+                </CardFooter>
             </Card>
           </div>
 

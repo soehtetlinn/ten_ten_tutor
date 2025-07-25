@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
 
 export default function PublicCourseDetailPage() {
@@ -136,7 +137,7 @@ export default function PublicCourseDetailPage() {
     notFound();
   }
 
-  const { instructor, testimonials } = course;
+  const { instructor, reviews } = course;
 
   return (
     <div className="bg-secondary/20">
@@ -148,6 +149,11 @@ export default function PublicCourseDetailPage() {
               <p className="text-primary font-semibold mb-2">{course.category} &gt; {course.department}</p>
               <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
               <p className="mt-4 text-lg text-muted-foreground">{course.subtitle}</p>
+              <div className="flex items-center gap-2 mt-4 text-amber-400">
+                <span className="font-bold text-lg text-foreground">{course.averageRating.toFixed(1)}</span>
+                <Star className="w-5 h-5 fill-current" />
+                <span className="text-sm text-muted-foreground ml-2">({course.reviewCount} reviews)</span>
+              </div>
               <div className="flex flex-wrap gap-2 mt-4">
                   {course.tags.map(tag => (
                       <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
@@ -195,15 +201,29 @@ export default function PublicCourseDetailPage() {
                 </CardContent>
             </Card>
             
-            {testimonials && testimonials.length > 0 && (
+            {reviews && reviews.length > 0 && (
                 <Card>
                     <CardHeader><CardTitle className="font-headline">What Students Are Saying</CardTitle></CardHeader>
                     <CardContent className="space-y-6">
-                        {testimonials.map((testimonial, index) => (
-                           <blockquote key={index} className="border-l-4 border-primary pl-4 italic">
-                             <p>"{testimonial.quote}"</p>
-                             <footer className="mt-2 font-semibold not-italic">- {testimonial.studentName}</footer>
-                           </blockquote>
+                        {reviews.map((review, index) => (
+                           <div key={index} className="flex gap-4">
+                                <Avatar className="h-10 w-10">
+                                    <AvatarImage src={review.studentAvatar} data-ai-hint="person" />
+                                    <AvatarFallback>{review.studentName.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <p className="font-semibold">{review.studentName}</p>
+                                        <div className="flex items-center gap-0.5 text-amber-400">
+                                            {[...Array(5)].map((_, i) => (
+                                                <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'fill-current' : 'fill-transparent stroke-current'}`} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground mt-1">{format(new Date(review.createdAt), 'PPP')}</p>
+                                    <p className="mt-2 italic">"{review.comment}"</p>
+                                </div>
+                           </div>
                         ))}
                     </CardContent>
                 </Card>

@@ -53,6 +53,15 @@ export type Instructor = {
   subscribers?: string[]; // Array of student UIDs
 };
 
+export type Review = {
+  studentId: string;
+  studentName: string;
+  studentAvatar: string;
+  rating: number;
+  comment: string;
+  createdAt: string; // ISO Date string
+};
+
 export type Course = {
   id: string;
   title: string;
@@ -70,7 +79,9 @@ export type Course = {
   sessionPlan: { title: string; description: string }[];
   description: string;
   whatYouWillLearn?: string[];
-  testimonials: { quote: string; studentName: string; }[];
+  reviews: Review[];
+  averageRating: number;
+  reviewCount: number;
 };
 
 export type Conversation = {

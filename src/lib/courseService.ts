@@ -26,6 +26,10 @@ async function docToCourse(doc: any): Promise<Course> {
       qualifications: [],
     },
     instructorId: data.instructor?.id,
+    // Provide default values for new review fields if they don't exist in Firestore
+    reviews: data.reviews || [],
+    averageRating: data.averageRating || 0,
+    reviewCount: data.reviewCount || 0,
   };
 }
 
@@ -93,10 +97,12 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
             avatarUrl: instructor.avatarUrl
         },
         imageUrl: `https://placehold.co/600x400.png`,
-        testimonials: [],
+        reviews: [],
+        averageRating: 0,
+        reviewCount: 0,
         tags: Array.isArray(courseData.tags) ? courseData.tags.map(tag => tag.trim()) : [],
         // Ensure learningObjectives is not undefined
-        learningObjectives: courseData.learningObjectives || '',
+        learningObjectives: (courseData as any).learningObjectives || '',
     };
     
     // Remove the old subject field if it exists
