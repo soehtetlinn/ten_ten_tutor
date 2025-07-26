@@ -14,13 +14,6 @@ const getSafePrivateKey = () => {
     return key.replace(/\\n/g, '\n');
 }
 
-// Build the service account object from environment variables
-const serviceAccount = {
-    projectId: process.env.FIREBASE_PROJECT_ID,
-    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-    privateKey: getSafePrivateKey(),
-};
-
 // Initialize app lazily to avoid running it multiple times
 function getAdminApp(): App {
   // Use a unique name for the admin app to avoid conflicts.
@@ -30,6 +23,14 @@ function getAdminApp(): App {
   if (existingApp) {
     return existingApp;
   }
+
+  // Build the service account object from environment variables
+  const serviceAccount = {
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: getSafePrivateKey(),
+  };
+
 
   // Validate that all required service account properties are present
   if (!serviceAccount.projectId || !serviceAccount.clientEmail || !serviceAccount.privateKey) {
