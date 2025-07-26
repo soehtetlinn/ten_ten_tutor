@@ -1,5 +1,6 @@
+
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
@@ -13,7 +14,7 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
-export default function BrowseCoursesPage() {
+function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
@@ -116,68 +117,93 @@ export default function BrowseCoursesPage() {
   );
 
   return (
+    <>
+        <Card className="mb-8">
+            <CardContent className="p-4 md:p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Input
+                    placeholder="Search by keyword..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="lg:col-span-2"
+                    />
+                    <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="All Departments" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Departments</SelectItem>
+                        {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
+                    </SelectContent>
+                    </Select>
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Sort by" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="newest">Sort by: Newest</SelectItem>
+                            <SelectItem value="price-asc">Sort by: Price (Low to High)</SelectItem>
+                            <SelectItem value="price-desc">Sort by: Price (High to Low)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-4">
+                        <Button onClick={handleApplyFilters} className="w-full lg:w-auto">
+                            <Search className="mr-2 h-4 w-4" /> Apply Filters
+                        </Button>
+                        <Button onClick={handleClearFilters} variant="ghost" className="w-full lg:w-auto">
+                            <X className="mr-2 h-4 w-4" /> Clear Filters
+                        </Button>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+
+        {isLoading ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
+            </div>
+        ) : filteredAndSortedCourses.length > 0 ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredAndSortedCourses.map((course) => (
+                    <CourseCard key={course.id} course={course} />
+                ))}
+            </div>
+        ) : (
+            <div className="text-center py-20 bg-card rounded-lg">
+                <h2 className="text-2xl font-semibold">No Courses Found</h2>
+                <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
+            </div>
+        )}
+    </>
+  );
+}
+
+
+export default function BrowseCoursesPage() {
+    const CourseSkeleton = () => (
+        <div className="flex flex-col space-y-3">
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        </div>
+      );
+
+  return (
     <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore 1-on-1 Courses</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect fixed-structure course to achieve your goals.</p>
       </div>
-
-      <Card className="mb-8">
-        <CardContent className="p-4 md:p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Input
-                placeholder="Search by keyword..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="lg:col-span-2"
-                />
-                <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
-                <SelectTrigger>
-                    <SelectValue placeholder="All Departments" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
-                    {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
-                </SelectContent>
-                </Select>
-                 <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Sort by" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="newest">Sort by: Newest</SelectItem>
-                        <SelectItem value="price-asc">Sort by: Price (Low to High)</SelectItem>
-                        <SelectItem value="price-desc">Sort by: Price (High to Low)</SelectItem>
-                    </SelectContent>
-                </Select>
-                <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-4">
-                    <Button onClick={handleApplyFilters} className="w-full lg:w-auto">
-                        <Search className="mr-2 h-4 w-4" /> Apply Filters
-                    </Button>
-                    <Button onClick={handleClearFilters} variant="ghost" className="w-full lg:w-auto">
-                        <X className="mr-2 h-4 w-4" /> Clear Filters
-                    </Button>
-                </div>
-            </div>
-        </CardContent>
-      </Card>
-
-      {isLoading ? (
-         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <Suspense fallback={
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
          </div>
-      ) : filteredAndSortedCourses.length > 0 ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredAndSortedCourses.map((course) => (
-                <CourseCard key={course.id} course={course} />
-            ))}
-        </div>
-      ) : (
-        <div className="text-center py-20 bg-card rounded-lg">
-            <h2 className="text-2xl font-semibold">No Courses Found</h2>
-            <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
-        </div>
-      )}
+      }>
+        <CoursesPageContent />
+      </Suspense>
     </div>
   );
 }
