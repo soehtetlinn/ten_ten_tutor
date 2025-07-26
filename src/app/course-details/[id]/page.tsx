@@ -275,7 +275,7 @@ export default function PublicCourseDetailPage() {
                                 <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
                                 <div className="text-right">
                                     <p className="font-bold text-primary">${tier.priceUSD}</p>
-                                    <p className="text-xs text-muted-foreground">{tier.priceMMK} MMK</p>
+                                    <p className="text-xs text-muted-foreground">{tier.priceMMK.toLocaleString()} MMK</p>
                                 </div>
                             </div>
                         ))}
@@ -292,7 +292,7 @@ export default function PublicCourseDetailPage() {
                 <>
                   <CardHeader>
                       <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
-                      <CardDescription>or {course.priceMMK} MMK per seat</CardDescription>
+                      <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
@@ -325,7 +325,7 @@ export default function PublicCourseDetailPage() {
                 <>
                   <CardHeader>
                       <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
-                      <CardDescription>or {course.priceMMK} MMK</CardDescription>
+                      <CardDescription>or {course.priceMMK.toLocaleString()} MMK</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
