@@ -132,7 +132,7 @@ export default function DiscoverEventsPage() {
               <SelectTrigger><SelectValue placeholder="All Categories" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {allCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                {allCategories.map((c, index) => <SelectItem key={`${c}-${index}`} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
             <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 xl:col-span-1">
