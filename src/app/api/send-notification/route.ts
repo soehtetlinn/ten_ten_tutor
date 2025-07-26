@@ -6,7 +6,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 // Initialize app lazily to avoid running it multiple times
 function getAdminApp(): App {
   // Function to safely parse the private key from environment variables
-  // Moved inside to ensure it only runs at runtime.
+  // This is now only called at runtime.
   const getSafePrivateKey = () => {
       const key = process.env.FIREBASE_PRIVATE_KEY;
       if (!key) {
@@ -25,7 +25,8 @@ function getAdminApp(): App {
     return existingApp;
   }
 
-  // Build the service account object from environment variables
+  // Build the service account object from environment variables *inside* the function
+  // This is the key fix to prevent this code from running at build time.
   const serviceAccount = {
       projectId: process.env.FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
