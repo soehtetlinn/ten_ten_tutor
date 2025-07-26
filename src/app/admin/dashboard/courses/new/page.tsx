@@ -1,4 +1,3 @@
-
 // src/app/admin/dashboard/courses/new/page.tsx
 "use client";
 
@@ -18,7 +17,6 @@ import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
-import { suggestCourseTags } from "@/ai/flows/suggest-course-tags";
 import type { Instructor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -166,12 +164,9 @@ export default function AdminSubmitCoursePage() {
     }
 
     try {
-        // Generate tags from description before submitting
-        const tagsResult = await suggestCourseTags({ courseDescription: data.description });
-        
         const courseDataForApi = {
             ...data,
-            tags: tagsResult.tags,
+            tags: [], // Tags no longer used
         };
         await createCourse(courseDataForApi, selectedInstructor);
         

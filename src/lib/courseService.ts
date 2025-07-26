@@ -100,7 +100,7 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         reviews: [],
         averageRating: 0,
         reviewCount: 0,
-        tags: Array.isArray(courseData.tags) ? courseData.tags.map(tag => tag.trim()) : [],
+        tags: [],
         // Ensure learningObjectives is not undefined
         learningObjectives: (courseData as any).learningObjectives || '',
     };
@@ -149,16 +149,10 @@ export async function addReviewToCourse(courseId: string, review: Review) {
     });
 }
 
-export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews'>>) {
+export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews' | 'tags'>>) {
     const courseDocRef = doc(db, 'courses', courseId);
     
-    const updateData: any = { ...courseData };
-
-    if (courseData.tags && Array.isArray(courseData.tags)) {
-        updateData.tags = courseData.tags.map(tag => tag.trim());
-    } else if (typeof courseData.tags === 'string') {
-        updateData.tags = (courseData.tags as string).split(',').map(tag => tag.trim());
-    }
+    const updateData: any = { ...courseData, tags: [] };
 
     await updateDoc(courseDocRef, updateData);
 }

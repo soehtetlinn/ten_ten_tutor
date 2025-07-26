@@ -1,4 +1,3 @@
-
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -164,14 +163,6 @@ export default function PublicCourseDetailPage() {
                     </>
                 )}
             </div>
-
-            <div className="flex flex-wrap gap-2 pt-2">
-                {course.tags.map(tag => (
-                    <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
-                        <Badge variant="outline"># {tag}</Badge>
-                    </Link>
-                ))}
-            </div>
         </div>
 
         <Image
@@ -180,7 +171,7 @@ export default function PublicCourseDetailPage() {
             width={800}
             height={450}
             className="w-full rounded-lg shadow-lg"
-            data-ai-hint={`${categoryHint} ${tagHint}`.trim()}
+            data-ai-hint={`${categoryHint} course`}
         />
         
         <Card>
@@ -427,6 +418,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
-

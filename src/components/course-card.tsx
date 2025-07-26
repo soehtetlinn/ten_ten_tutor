@@ -1,4 +1,3 @@
-
 import type { Course } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -38,13 +37,6 @@ export default function CourseCard({ course }: CourseCardProps) {
         </div>
       </CardHeader>
       <CardContent className="flex-grow">
-        <div className="flex flex-wrap gap-1 mb-4">
-            {course.tags?.slice(0, 3).map(tag => (
-                <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
-                    <Badge variant="outline"># {tag}</Badge>
-                </Link>
-            ))}
-        </div>
         <p className="text-sm text-muted-foreground line-clamp-2">{course.subtitle}</p>
         <div className="flex items-center pt-4">
           <Avatar className="h-8 w-8">

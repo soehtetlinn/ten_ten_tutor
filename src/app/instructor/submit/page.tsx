@@ -40,7 +40,6 @@ const courseFormSchema = z.object({
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
-  tags: z.string().min(3, "Please add at least one tag."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   schedule: z.object({
     days: z.array(z.string()).refine((value) => value.some((item) => item), {
@@ -164,7 +163,6 @@ export default function SubmitCoursePage() {
       priceUSD: 0,
       priceMMK: 0,
       description: "",
-      tags: "",
       sessionPlan: [{ title: "", description: "" }],
       schedule: {
           days: [],
@@ -196,7 +194,7 @@ export default function SubmitCoursePage() {
         const courseDataForApi = {
             ...data,
             format: 'Group Course' as const, // Hardcode the format
-            tags: data.tags.split(',').map(tag => tag.trim()), // Convert comma-separated string to array
+            tags: [], // Tags are no longer used
             instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
@@ -482,22 +480,13 @@ export default function SubmitCoursePage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Class Details</CardTitle>
-                    <CardDescription>Provide a compelling description and tags for your class.</CardDescription>
+                    <CardDescription>Provide a compelling description for your class.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <FormField control={form.control} name="description" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Class Description</FormLabel>
                             <FormControl><Textarea placeholder="Describe your class in detail..." className="min-h-40" {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
-
-                    <FormField control={form.control} name="tags" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Tags</FormLabel>
-                            <FormControl><Input placeholder="e.g., SAT, Math, Advanced" {...field} /></FormControl>
-                            <FormDescription>Separate tags with a comma. These help students find your class.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )} />

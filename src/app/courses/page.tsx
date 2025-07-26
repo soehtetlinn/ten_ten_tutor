@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import type { Course } from '@/lib/types';
@@ -31,7 +30,6 @@ export default function BrowseCoursesPage() {
     searchTerm: '',
     department: searchParams.get('department') || 'all',
     sortBy: 'newest',
-    tag: searchParams.get('tag') || '',
   });
 
 
@@ -58,28 +56,24 @@ export default function BrowseCoursesPage() {
   
   // Effect to update filters when URL search param changes
   useEffect(() => {
-      const tag = searchParams.get('tag') || '';
       const department = searchParams.get('department') || 'all';
-      setAppliedFilters(prev => ({...prev, tag, department}));
+      setAppliedFilters(prev => ({...prev, department}));
   }, [searchParams]);
 
   const handleApplyFilters = () => {
-    // When applying manual filters, clear any tag filter from the URL
     router.push(pathname);
-    setAppliedFilters({ searchTerm, department, sortBy, tag: '' });
+    setAppliedFilters({ searchTerm, department, sortBy });
   };
 
   const handleClearFilters = () => {
     setSearchTerm('');
     setDepartment('all');
     setSortBy('newest');
-    // Also clear the URL tag param if it exists
-    if(searchParams.get('tag')) router.push(pathname);
+    if(searchParams.get('department')) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
         department: 'all',
         sortBy: 'newest',
-        tag: '',
     });
   }
 
@@ -88,8 +82,7 @@ export default function BrowseCoursesPage() {
       return (
         (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
-        (appliedFilters.department === 'all' || course.department === appliedFilters.department) &&
-        (appliedFilters.tag === '' || course.tags.includes(appliedFilters.tag))
+        (appliedFilters.department === 'all' || course.department === appliedFilters.department)
       );
     });
 
@@ -127,12 +120,6 @@ export default function BrowseCoursesPage() {
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore 1-on-1 Courses</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect fixed-structure course to achieve your goals.</p>
-        {appliedFilters.tag && (
-            <div className="mt-4 inline-flex items-center gap-2">
-                <span className="text-muted-foreground">Showing courses tagged:</span>
-                <Badge>{appliedFilters.tag}</Badge>
-            </div>
-        )}
       </div>
 
       <Card className="mb-8">
