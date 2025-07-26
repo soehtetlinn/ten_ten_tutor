@@ -100,8 +100,6 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         reviews: [],
         averageRating: 0,
         reviewCount: 0,
-        // Ensure learningObjectives is not undefined
-        learningObjectives: (courseData as any).learningObjectives || '',
     };
     
     // Convert schedule dates to ISO strings if they exist
@@ -110,9 +108,6 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         docData.schedule.endDate = ((docData.schedule as any).endDate as Date).toISOString();
     }
     
-    // Remove the old subject field if it exists
-    delete (docData as any).subject;
-
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
 

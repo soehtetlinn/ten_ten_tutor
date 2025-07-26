@@ -1,6 +1,6 @@
 // src/app/admin/dashboard/layout.tsx
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, Users, BookCopy, ArrowLeft, CalendarCheck } from "lucide-react";
+import { Home, Users, BookCopy, ArrowLeft, CalendarCheck, Layers } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboardLayout({
@@ -32,6 +32,11 @@ export default function AdminDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Manage Events">
                   <Link href="/admin/dashboard/events"><CalendarCheck /><span>Events</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Manage Taxonomy">
+                  <Link href="/admin/dashboard/taxonomy"><Layers /><span>Taxonomy</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

@@ -1,3 +1,5 @@
+// src/lib/types.ts
+
 // This type is used for data coming from Firestore, which won't have the full nested instructor object initially.
 export type CourseDocument = Omit<Course, 'instructor'> & {
   instructor: {
@@ -94,8 +96,56 @@ export type Course = {
   subjectLvl: string; 
   sessionPlan: { title: string; description: string }[];
   description: string;
-  whatYouWillLearn?: string[];
   reviews: Review[];
   averageRating: number;
   reviewCount: number;
+};
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  date: string; // ISO string
+  type: 'Virtual' | 'In-Person';
+  cost: 'Free' | 'Paid';
+  price?: number;
+  location?: string;
+  virtualLink?: string;
+  host: {
+    name: string;
+    id?: string;
+  };
+  category: string;
+  relatedCourses?: string[];
+};
+
+
+export type Conversation = {
+    id: string;
+    participants: string[];
+    lastMessage: string;
+    lastMessageTimestamp: string;
+};
+
+export type Message = {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    content: string;
+    timestamp: string;
+};
+
+
+// New Types for Dynamic Course Taxonomy
+export type Department = {
+    name: string;
+    subjectLvlLabel: 'Subject' | 'Level';
+    subjectLvlOptions: string[];
+};
+
+export type CourseCategory = {
+    id: string;
+    name: string;
+    departments: Department[];
 };

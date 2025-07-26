@@ -17,8 +17,9 @@ import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
-import type { Instructor } from "@/lib/types";
+import type { Instructor, CourseCategory, Department } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getAllCategories } from "@/lib/taxonomyService";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -57,33 +58,6 @@ const courseFormSchema = z.object({
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
 
-const categories = {
-    'Academic': {
-        departments: ['History', 'Social Science', 'Physical Science'],
-        subjectLvlLabel: 'Subject',
-        subjectLvlOptions: ['World History', 'US History', 'Psychology', 'Sociology', 'Physics', 'Chemistry', 'Biology']
-    },
-    'Test Prep': {
-        departments: ['SAT', 'GED', 'IGCSE', 'IELTS'],
-        subjectLvlLabel: 'Subject',
-        subjectLvlOptions: ['Math', 'Reading & Writing', 'Science Section', 'Speaking', 'Listening']
-    },
-    'Career': {
-        departments: ['Coding', 'Content Writing', 'Graphic Designing'],
-        subjectLvlLabel: 'Level',
-        subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced']
-    },
-    'Self-Development': {
-        departments: ['Mindfulness', 'Public Relations', 'Social Skills'],
-        subjectLvlLabel: 'Subject',
-        subjectLvlOptions: ['Meditation Basics', 'Crisis Communication', 'Networking Skills']
-    },
-    'Language': {
-        departments: ['English', 'Chinese', 'Japanese'],
-        subjectLvlLabel: 'Level',
-        subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced']
-    }
-};
 
 const daysOfWeek = [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -91,15 +65,20 @@ export default function AdminSubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const [categories, setCategories] = useState<CourseCategory[]>([]);
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    async function fetchInstructors() {
-        const fetchedInstructors = await getAllInstructors();
+    async function fetchInitialData() {
+        const [fetchedInstructors, fetchedCategories] = await Promise.all([
+            getAllInstructors(),
+            getAllCategories()
+        ]);
         setInstructors(fetchedInstructors);
+        setCategories(fetchedCategories);
     }
-    fetchInstructors();
+    fetchInitialData();
   }, []);
 
   const form = useForm<CourseFormValues>({
@@ -128,7 +107,11 @@ export default function AdminSubmitCoursePage() {
     name: "sessionPlan",
   });
   
-  const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
+  const selectedCategoryName = form.watch('category');
+  const selectedDepartmentName = form.watch('department');
+  
+  const selectedCategory = categories.find(c => c.name === selectedCategoryName);
+  const selectedDepartment = selectedCategory?.departments.find(d => d.name === selectedDepartmentName);
   const courseFormat = form.watch('format');
 
   const handleGenerateDescription = async () => {
@@ -164,11 +147,7 @@ export default function AdminSubmitCoursePage() {
     }
 
     try {
-        const courseDataForApi = {
-            ...data,
-            tags: [], // Tags no longer used
-        };
-        await createCourse(courseDataForApi, selectedInstructor);
+        await createCourse(data, selectedInstructor);
         
         toast({
           title: "Course Published!",
@@ -183,11 +162,11 @@ export default function AdminSubmitCoursePage() {
     }
   };
 
-  if (instructors.length === 0) {
+  if (instructors.length === 0 || categories.length === 0) {
     return (
         <div className="flex justify-center items-center h-screen">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <span className="ml-4">Loading instructors...</span>
+            <span className="ml-4">Loading initial data...</span>
         </div>
     );
   }
@@ -243,7 +222,7 @@ export default function AdminSubmitCoursePage() {
                                 }} defaultValue={field.value}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        {Object.keys(categories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                                        {categories.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -252,10 +231,13 @@ export default function AdminSubmitCoursePage() {
                         <FormField control={form.control} name="department" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Department</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                <Select onValueChange={(value) => {
+                                    field.onChange(value);
+                                    form.setValue('subjectLvl', '');
+                                }} value={field.value} disabled={!selectedCategory}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        {selectedCategory && categories[selectedCategory].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                                        {selectedCategory?.departments.map(dep => <SelectItem key={dep.name} value={dep.name}>{dep.name}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -263,11 +245,11 @@ export default function AdminSubmitCoursePage() {
                         )} />
                         <FormField control={form.control} name="subjectLvl" render={({ field }) => (
                             <FormItem>
-                                <FormLabel>{selectedCategory ? categories[selectedCategory].subjectLvlLabel : 'Subject/Level'}</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
+                                <FormLabel>{selectedDepartment ? selectedDepartment.subjectLvlLabel : 'Subject/Level'}</FormLabel>
+                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedDepartment}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        {selectedCategory && categories[selectedCategory].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
+                                        {selectedDepartment?.subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
