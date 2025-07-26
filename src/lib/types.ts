@@ -71,6 +71,12 @@ export type CourseSchedule = {
   endDate: string; // ISO Date string
 }
 
+export type PricingTier = {
+  sessions: number;
+  priceUSD: number;
+  priceMMK: number;
+};
+
 export type Course = {
   id: string;
   title: string;
@@ -78,52 +84,18 @@ export type Course = {
   instructorId: string; 
   instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
   imageUrl: string;
-  priceUSD: number;
-  priceMMK: number;
+  priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  pricingTiers?: PricingTier[];
   format: '1-on-1 Course' | 'Tutoring Bundle' | 'Group Course';
   schedule?: CourseSchedule;
   category: string; 
   department: string; 
   subjectLvl: string; 
-  tags: string[];
   sessionPlan: { title: string; description: string }[];
   description: string;
   whatYouWillLearn?: string[];
   reviews: Review[];
   averageRating: number;
   reviewCount: number;
-};
-
-export type Conversation = {
-    id: string;
-    participants: string[]; // array of user IDs
-    lastMessage: string;
-    lastMessageTimestamp: string;
-}
-
-export type Message = {
-    id: string;
-    conversationId: string;
-    senderId: string;
-    content: string;
-    timestamp: string;
-}
-
-export type Event = {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  date: string; // ISO string e.g., "2024-09-21T14:00:00Z"
-  type: 'Virtual' | 'In-Person';
-  cost: 'Free' | 'Paid';
-  price?: number; // Optional price for paid events
-  location?: string; // Full address for in-person events
-  virtualLink?: string; // Link for virtual events
-  host: {
-    name: string;
-    id?: string; // Optional if the host is a registered user
-  };
-  category: string;
-  relatedCourses?: string[]; // Array of course IDs
 };

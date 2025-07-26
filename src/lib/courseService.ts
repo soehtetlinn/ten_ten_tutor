@@ -100,7 +100,6 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         reviews: [],
         averageRating: 0,
         reviewCount: 0,
-        tags: [],
         // Ensure learningObjectives is not undefined
         learningObjectives: (courseData as any).learningObjectives || '',
     };
@@ -149,10 +148,10 @@ export async function addReviewToCourse(courseId: string, review: Review) {
     });
 }
 
-export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews' | 'tags'>>) {
+export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews'>>) {
     const courseDocRef = doc(db, 'courses', courseId);
     
-    const updateData: any = { ...courseData, tags: [] };
+    const updateData: any = { ...courseData };
 
     await updateDoc(courseDocRef, updateData);
 }

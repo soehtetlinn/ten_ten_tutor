@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -135,7 +135,6 @@ export default function PublicCourseDetailPage() {
   const { instructor, reviews } = course;
   
   const categoryHint = course.category ? course.category.toLowerCase() : '';
-  const tagHint = course.tags?.[0]?.toLowerCase() ?? 'course';
 
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
@@ -268,29 +267,23 @@ export default function PublicCourseDetailPage() {
             cardContent = (
                 <>
                     <CardHeader>
-                        <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
-                        <CardDescription>or {course.priceMMK} MMK for the bundle</CardDescription>
+                         <CardTitle className="font-headline flex items-center gap-2"><Wallet/> Pricing Tiers</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" asChild>
-                        <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
-                    </Button>
-                    <div className="text-sm text-muted-foreground pt-4 space-y-3">
-                        <p className="font-semibold text-foreground">What's Included:</p>
-                        <div className="flex items-center gap-3">
-                            <Package className="h-5 w-5 text-primary"/>
-                            <span>{course.sessionPlan.length} flexible tutoring sessions</span>
-                        </div>
-                         <div className="flex items-center gap-3">
-                            <BrainCircuit className="h-5 w-5 text-primary"/>
-                            <span>Personalized help on topics you choose</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <Users className="h-5 w-5 text-primary"/>
-                            <span>1-on-1 with {course.instructor.name}</span>
-                        </div>
-                    </div>
-                  </CardContent>
+                         {course.pricingTiers?.map((tier, index) => (
+                            <div key={index} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/50">
+                                <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
+                                <div className="text-right">
+                                    <p className="font-bold text-primary">${tier.priceUSD}</p>
+                                    <p className="text-xs text-muted-foreground">{tier.priceMMK} MMK</p>
+                                </div>
+                            </div>
+                        ))}
+
+                        <Button size="lg" className="w-full !mt-6" asChild>
+                            <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
+                        </Button>
+                    </CardContent>
                 </>
             );
             break;

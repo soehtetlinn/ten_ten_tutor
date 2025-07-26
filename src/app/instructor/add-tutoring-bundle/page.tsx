@@ -26,14 +26,19 @@ const sessionPlanSchema = z.object({
   description: z.string().min(1, "Topic description is required."),
 });
 
+const pricingTierSchema = z.object({
+    sessions: z.coerce.number().min(1, "Must be at least 1 session."),
+    priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
+    priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
+});
+
 const courseFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
   category: z.string().min(1, "Category is required."),
   department: z.string().min(1, "Department is required."),
   subjectLvl: z.string().min(1, "Subject/Level is required."),
-  priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
-  priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
+  pricingTiers: z.array(pricingTierSchema).min(1, "At least one pricing tier is required."),
   description: z.string().min(50, "Description must be at least 50 characters."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one potential topic is required."),
 });
@@ -82,14 +87,20 @@ export default function AddTutoringBundlePage() {
     resolver: zodResolver(courseFormSchema),
     defaultValues: {
       title: "", subtitle: "", category: "", department: "", subjectLvl: "",
-      priceUSD: 0, priceMMK: 0, description: "",
+      pricingTiers: [{ sessions: 1, priceUSD: 0, priceMMK: 0 }],
+      description: "",
       sessionPlan: [{ title: "", description: "" }],
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields: sessionFields, append: appendSession, remove: removeSession } = useFieldArray({
     control: form.control,
     name: "sessionPlan",
+  });
+  
+  const { fields: tierFields, append: appendTier, remove: removeTier } = useFieldArray({
+    control: form.control,
+    name: "pricingTiers",
   });
   
   const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
@@ -103,7 +114,13 @@ export default function AddTutoringBundlePage() {
     }
 
     try {
-        const courseDataForApi = { ...data, format: 'Tutoring Bundle' as const, instructorId: instructor.id };
+        const courseDataForApi = { 
+            ...data, 
+            format: 'Tutoring Bundle' as const, 
+            instructorId: instructor.id,
+            priceUSD: data.pricingTiers[0]?.priceUSD || 0, // for backward compatibility/sorting
+            priceMMK: data.pricingTiers[0]?.priceMMK || 0,
+        };
         await createCourse(courseDataForApi, instructor);
         
         toast({ title: "Bundle Published!", description: "Your new tutoring bundle is now live." });
@@ -148,23 +165,63 @@ export default function AddTutoringBundlePage() {
                         <FormField control={form.control} name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                         <FormField control={form.control} name="subjectLvl" render={({ field }) => ( <FormItem><FormLabel>{selectedCategory ? categories[selectedCategory].subjectLvlLabel : 'Subject/Level'}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( <FormItem><FormLabel>Price per Bundle (USD)</FormLabel><FormControl><Input type="number" placeholder="100" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( <FormItem><FormLabel>Price per Bundle (MMK)</FormLabel><FormControl><Input type="number" placeholder="300000" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Pricing Tiers</CardTitle>
+                    <CardDescription>Offer different package sizes at different prices.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {tierFields.map((field, index) => (
+                        <div key={field.id} className="grid grid-cols-1 md:grid-cols-7 gap-4 items-end p-4 border rounded-lg">
+                            <FormField control={form.control} name={`pricingTiers.${index}.sessions`} render={({ field }) => (
+                                <FormItem className="md:col-span-2">
+                                    <FormLabel>Sessions</FormLabel>
+                                    <FormControl><Input type="number" placeholder="e.g., 4" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                            <FormField control={form.control} name={`pricingTiers.${index}.priceUSD`} render={({ field }) => (
+                                <FormItem className="md:col-span-2">
+                                    <FormLabel>Price (USD)</FormLabel>
+                                    <FormControl><Input type="number" placeholder="e.g., 100" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                            <FormField control={form.control} name={`pricingTiers.${index}.priceMMK`} render={({ field }) => (
+                                <FormItem className="md:col-span-2">
+                                    <FormLabel>Price (MMK)</FormLabel>
+                                    <FormControl><Input type="number" placeholder="e.g., 300000" {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )} />
+                             {tierFields.length > 1 && (
+                                <Button type="button" variant="ghost" size="icon" onClick={() => removeTier(index)}>
+                                    <Trash2 className="h-4 w-4" />
+                                    <span className="sr-only">Remove Tier</span>
+                                </Button>
+                            )}
+                        </div>
+                    ))}
+                     <Button type="button" variant="outline" onClick={() => appendTier({ sessions: 0, priceUSD: 0, priceMMK: 0 })}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add Tier
+                    </Button>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader><CardTitle>Potential Topics</CardTitle><CardDescription>List some examples of topics students can get help with in this bundle.</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
-                    {fields.map((field, index) => (
+                    {sessionFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
                              <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Kinematics" {...field} /></FormControl><FormMessage /></FormItem> )} />
                              <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Description</FormLabel><FormControl><Textarea placeholder="What concepts can be covered?" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                            {fields.length > 1 && ( <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /><span className="sr-only">Remove Topic</span></Button> )}
+                            {sessionFields.length > 1 && ( <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeSession(index)}><Trash2 className="h-4 w-4" /><span className="sr-only">Remove Topic</span></Button> )}
                         </div>
                     ))}
-                    <Button type="button" variant="outline" onClick={() => append({ title: "", description: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Topic</Button>
+                    <Button type="button" variant="outline" onClick={() => appendSession({ title: "", description: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Topic</Button>
                 </CardContent>
             </Card>
             <Card>
