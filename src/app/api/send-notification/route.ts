@@ -3,19 +3,20 @@ import { NextResponse } from 'next/server';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 
-// Function to safely parse the private key from environment variables
-const getSafePrivateKey = () => {
-    const key = process.env.FIREBASE_PRIVATE_KEY;
-    if (!key) {
-        throw new Error("FIREBASE_PRIVATE_KEY environment variable is not set.");
-    }
-    // In many environments (like Vercel, Netlify, etc.), newline characters in env vars are escaped.
-    // This line replaces the escaped `\\n` with actual newline characters `\n`.
-    return key.replace(/\\n/g, '\n');
-}
-
 // Initialize app lazily to avoid running it multiple times
 function getAdminApp(): App {
+  // Function to safely parse the private key from environment variables
+  // Moved inside to ensure it only runs at runtime.
+  const getSafePrivateKey = () => {
+      const key = process.env.FIREBASE_PRIVATE_KEY;
+      if (!key) {
+          throw new Error("FIREBASE_PRIVATE_KEY environment variable is not set.");
+      }
+      // In many environments (like Vercel, Netlify, etc.), newline characters in env vars are escaped.
+      // This line replaces the escaped `\\n` with actual newline characters `\n`.
+      return key.replace(/\\n/g, '\n');
+  }
+  
   // Use a unique name for the admin app to avoid conflicts.
   const appName = 'firebase-admin-app-notifications-api';
   
