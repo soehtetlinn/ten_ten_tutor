@@ -1,0 +1,183 @@
+// src/app/instructor/add-one-on-one-course/page.tsx
+"use client";
+
+import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { createCourse } from "@/lib/courseService";
+import { getInstructorById } from "@/lib/instructorService";
+import { Loader2, PlusCircle, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import type { Instructor } from "@/lib/types";
+import Link from "next/link";
+
+const sessionPlanSchema = z.object({
+  title: z.string().min(1, "Session title is required."),
+  description: z.string().min(1, "Session description is required."),
+});
+
+const courseFormSchema = z.object({
+  title: z.string().min(5, "Title must be at least 5 characters."),
+  subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
+  category: z.string().min(1, "Category is required."),
+  department: z.string().min(1, "Department is required."),
+  subjectLvl: z.string().min(1, "Subject/Level is required."),
+  priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
+  priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
+  description: z.string().min(50, "Description must be at least 50 characters."),
+  sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
+});
+
+type CourseFormValues = z.infer<typeof courseFormSchema>;
+
+const categories = {
+    'Academic': { departments: ['History', 'Social Science', 'Physical Science'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['World History', 'US History', 'Psychology', 'Sociology', 'Physics', 'Chemistry', 'Biology'] },
+    'Test Prep': { departments: ['SAT', 'GED', 'IGCSE', 'IELTS'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Math', 'Reading & Writing', 'Science Section', 'Speaking', 'Listening'] },
+    'Career': { departments: ['Coding', 'Content Writing', 'Graphic Designing'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] },
+    'Self-Development': { departments: ['Mindfulness', 'Public Relations', 'Social Skills'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Meditation Basics', 'Crisis Communication', 'Networking Skills'] },
+    'Language': { departments: ['English', 'Chinese', 'Japanese'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] }
+};
+
+export default function AddOneOnOneCoursePage() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const { toast } = useToast();
+  const router = useRouter();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setIsLoading(true);
+      if (currentUser) {
+        setUser(currentUser);
+        const fetchedInstructor = await getInstructorById(currentUser.uid);
+        if (fetchedInstructor) {
+          setInstructor(fetchedInstructor);
+        } else {
+          toast({ title: "Profile Not Found", description: "Please complete your instructor profile.", variant: "destructive" });
+          router.push('/instructor/dashboard/settings');
+        }
+      } else {
+        setUser(null);
+        router.push('/instructor/login');
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router, toast]);
+
+  const form = useForm<CourseFormValues>({
+    resolver: zodResolver(courseFormSchema),
+    defaultValues: {
+      title: "", subtitle: "", category: "", department: "", subjectLvl: "",
+      priceUSD: 0, priceMMK: 0, description: "",
+      sessionPlan: [{ title: "", description: "" }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "sessionPlan",
+  });
+  
+  const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
+
+  const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
+    setIsSubmitting(true);
+    if (!instructor) {
+        toast({ title: "Error", description: "Instructor profile not loaded.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+    }
+
+    try {
+        const courseDataForApi = { ...data, format: '1-on-1 Course' as const, instructorId: instructor.id };
+        await createCourse(courseDataForApi, instructor);
+        
+        toast({ title: "Course Published!", description: "Your new 1-on-1 course is now live." });
+        router.push("/instructor/dashboard/courses");
+    } catch (error) {
+        console.error("Failed to create course", error);
+        toast({ title: "Submission Failed", description: "Could not publish the course.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
+  };
+
+  if (isLoading || !user) {
+    return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+
+  if (!instructor) {
+     return (
+        <div className="text-center py-20">
+            <h2 className="text-2xl font-semibold">Profile Incomplete</h2>
+            <p className="mt-2 text-muted-foreground">Please complete your instructor profile before adding a course.</p>
+             <Button asChild className="mt-4"><Link href="/instructor/dashboard/settings">Go to Profile Settings</Link></Button>
+        </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-4xl mx-auto py-8">
+      <div>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New 1-on-1 Course</h1>
+        <p className="text-muted-foreground mt-1">Fill out the details to create a structured, multi-session course.</p>
+      </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Card>
+                <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Course Title</FormLabel><FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Course Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your course" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <FormField control={form.control} name="category" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><Select onValueChange={(value) => { field.onChange(value); form.setValue('department', ''); form.setValue('subjectLvl', ''); }} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent>{Object.keys(categories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="subjectLvl" render={({ field }) => ( <FormItem><FormLabel>{selectedCategory ? categories[selectedCategory].subjectLvlLabel : 'Subject/Level'}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( <FormItem><FormLabel>Price (USD)</FormLabel><FormControl><Input type="number" placeholder="100" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( <FormItem><FormLabel>Price (MMK)</FormLabel><FormControl><Input type="number" placeholder="300000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle>Session Plan</CardTitle><CardDescription>Outline the structure of your course, session by session.</CardDescription></CardHeader>
+                <CardContent className="space-y-4">
+                    {fields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
+                             <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Heart of Algebra" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Description</FormLabel><FormControl><Textarea placeholder="What will be covered in this session?" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                            {fields.length > 1 && ( <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /><span className="sr-only">Remove Session</span></Button> )}
+                        </div>
+                    ))}
+                    <Button type="button" variant="outline" onClick={() => append({ title: "", description: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Session</Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle>Course Details</CardTitle><CardDescription>Provide a compelling description for your course.</CardDescription></CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Course Description</FormLabel><FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                </CardContent>
+            </Card>
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish 1-on-1 Course</Button>
+            </div>
+        </form>
+      </Form>
+    </div>
+  );
+}

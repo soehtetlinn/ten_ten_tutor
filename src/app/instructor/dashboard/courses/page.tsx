@@ -124,7 +124,7 @@ export default function CoursesPage() {
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold font-headline">1-on-1 Courses</h2>
                     <Button asChild variant="outline">
-                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New 1-on-1 Course</Link>
+                        <Link href="/instructor/add-one-on-one-course"><PlusCircle className="mr-2 h-4 w-4"/> Add New 1-on-1 Course</Link>
                     </Button>
                 </div>
                 {oneOnOneCourses.length > 0 ? (
@@ -138,7 +138,7 @@ export default function CoursesPage() {
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold font-headline">Tutoring Bundles</h2>
                      <Button asChild variant="outline">
-                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New Tutoring Bundle</Link>
+                        <Link href="/instructor/add-tutoring-bundle"><PlusCircle className="mr-2 h-4 w-4"/> Add New Tutoring Bundle</Link>
                     </Button>
                 </div>
                 {tutoringBundles.length > 0 ? (
@@ -166,13 +166,21 @@ export default function CoursesPage() {
         <Card className="text-center py-12">
             <CardContent className="space-y-4">
                 <h2 className="text-2xl font-semibold">No Courses Found</h2>
-                <p className="mt-2 text-muted-foreground">Click "Add New Course" to get started.</p>
-                 <Button asChild>
-                    <Link href="/instructor/submit">
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add New Course
-                    </Link>
-                </Button>
+                <p className="mt-2 text-muted-foreground">Create your first course to get started.</p>
+                 <div className="flex justify-center gap-4 mt-4">
+                    <Button asChild>
+                        <Link href="/instructor/add-one-on-one-course">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add 1-on-1 Course
+                        </Link>
+                    </Button>
+                     <Button asChild variant="secondary">
+                        <Link href="/instructor/submit">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Group Class
+                        </Link>
+                    </Button>
+                 </div>
             </CardContent>
         </Card>
       )}
