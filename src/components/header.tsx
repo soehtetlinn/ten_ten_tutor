@@ -210,23 +210,8 @@ export default function Header() {
     }
     
     if (isLoggedIn) {
-        // We'll assume there are unread notifications for now
-        const unreadCount = 2; 
         return (
             <div className="flex items-center gap-2">
-                <Button asChild variant="ghost" size="icon" className="relative">
-                    <Link href="/notifications">
-                        <Bell />
-                        {unreadCount > 0 && (
-                            <span className="absolute top-1 right-1 flex h-3 w-3">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                            </span>
-                        )}
-                        <span className="sr-only">Notifications</span>
-                    </Link>
-                </Button>
-
                 <div className="hidden md:block">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

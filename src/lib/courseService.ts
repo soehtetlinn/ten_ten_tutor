@@ -3,7 +3,6 @@ import { db } from './firebase';
 import { collection, getDocs, doc, getDoc, query, where, addDoc, updateDoc, getDocsFromCache, deleteDoc, arrayUnion } from 'firebase/firestore';
 import type { Course, CourseDocument, Instructor, Review } from './types';
 import { getInstructorById } from './instructorService';
-import { sendNewCourseNotification } from './notificationService';
 
 // Helper to convert Firestore doc to Course type
 async function docToCourse(doc: any): Promise<Course> {
@@ -110,11 +109,6 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
     
     const coursesCol = collection(db, 'courses');
     const docRef = await addDoc(coursesCol, docData);
-
-    // After successfully creating the course, send notifications
-    // This is a "fire-and-forget" call; we don't need to wait for it to complete
-    // to return the course ID to the user.
-    sendNewCourseNotification(instructor.id, docData.title!, docRef.id);
 
     return docRef.id;
 }

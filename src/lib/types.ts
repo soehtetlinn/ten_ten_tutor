@@ -16,7 +16,6 @@ export type Student = {
   avatarUrl?: string;
   learningGoals?: string;
   timezone: string;
-  fcmToken?: string; // For Firebase Cloud Messaging
 }
 
 export type TimeRange = { from: string; to: string };
@@ -52,7 +51,6 @@ export type Instructor = {
   introVideoUrl?: string;
   funFact?: string;
   googleCalendarUrl?: string;
-  subscribers?: string[]; // Array of student UIDs
 };
 
 export type Review = {

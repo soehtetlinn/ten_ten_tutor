@@ -26,7 +26,7 @@ export async function getInstructorById(id: string): Promise<Instructor | null> 
   }
 }
 
-export async function updateInstructorProfile(id: string, data: Partial<Omit<Instructor, 'id' | 'email'>> | { subscribers: any }) {
+export async function updateInstructorProfile(id: string, data: Partial<Omit<Instructor, 'id' | 'email'>>) {
     const instructorDocRef = doc(db, 'instructors', id);
     await updateDoc(instructorDocRef, data);
 }
@@ -57,7 +57,6 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
         weeklyAvailability: {},
         dateOverrides: {},
         timezone: 'Asia/Yangon',
-        subscribers: [], // Initialize with an empty array
     };
 
     // Use setDoc with the provided uid to ensure the document ID matches the auth ID
