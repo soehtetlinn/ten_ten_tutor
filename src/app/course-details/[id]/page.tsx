@@ -140,34 +140,32 @@ export default function PublicCourseDetailPage() {
 
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
-        <div>
-            <p className="text-primary font-semibold mb-2">{course.category} &gt; {course.department}</p>
+        <div className="space-y-4">
+            <p className="text-primary font-semibold">{course.category} &gt; {course.department}</p>
             <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
-            <p className="mt-4 text-lg text-muted-foreground">{course.subtitle}</p>
+            <p className="text-lg text-muted-foreground">{course.subtitle}</p>
             
-             {course.format === 'Group Course' && course.schedule && (
-                <Card className="mt-6 bg-primary/10 border-primary/20">
-                    <CardContent className="p-4">
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                             <div className="flex items-center gap-2 font-semibold">
-                                <Calendar className="h-5 w-5 text-primary"/>
-                                <span>{course.schedule.days.join(', ')}</span>
-                            </div>
-                            <div className="flex items-center gap-2 font-semibold">
-                                <Clock className="h-5 w-5 text-primary"/>
-                                <span>{course.schedule.startTime} - {course.schedule.endTime} ({course.schedule.timeZone})</span>
-                            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
+                <div className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-amber-400 fill-current" />
+                    <span className="font-bold text-foreground">{course.averageRating.toFixed(1)}</span>
+                    <span>({course.reviewCount} {course.reviewCount === 1 ? 'review' : 'reviews'})</span>
+                </div>
+                 {course.format === 'Group Course' && course.schedule && (
+                    <>
+                        <div className="flex items-center gap-2">
+                            <Calendar className="h-5 w-5"/>
+                            <span>{course.schedule.days.join(', ')}</span>
                         </div>
-                    </CardContent>
-                </Card>
-            )}
-
-            <div className="flex items-center gap-2 mt-4 text-amber-400">
-            <span className="font-bold text-lg text-foreground">{course.averageRating.toFixed(1)}</span>
-            <Star className="w-5 h-5 fill-current" />
-            <span className="text-sm text-muted-foreground ml-2">({course.reviewCount} {course.reviewCount === 1 ? 'review' : 'reviews'})</span>
+                        <div className="flex items-center gap-2">
+                            <Clock className="h-5 w-5"/>
+                            <span>{course.schedule.startTime} - {course.schedule.endTime} ({course.schedule.timeZone})</span>
+                        </div>
+                    </>
+                )}
             </div>
-            <div className="flex flex-wrap gap-2 mt-4">
+
+            <div className="flex flex-wrap gap-2 pt-2">
                 {course.tags.map(tag => (
                     <Link key={tag} href={`/courses?tag=${encodeURIComponent(tag)}`}>
                         <Badge variant="outline"># {tag}</Badge>
@@ -431,3 +429,4 @@ function CourseDetailSkeleton() {
 }
 
     
+
