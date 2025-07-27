@@ -41,6 +41,7 @@ const departmentSchema = z.object({
 
 const categorySchema = z.object({
   id: z.string().optional(),
+  docId: z.string().optional(), // Use a different name for the document ID to avoid conflict with useFieldArray's default id
   name: z.string().min(1, 'Category name is required'),
   departments: z.array(departmentSchema),
 });
@@ -66,14 +67,16 @@ export default function TaxonomyManagementPage() {
   const { fields, append, remove } = useFieldArray({
     control: methods.control,
     name: "categories",
+    keyName: "docId", // Use the document ID from firestore as the key
   });
 
   useEffect(() => {
     async function loadCategories() {
       setIsLoading(true);
       const data = await getAllCategories();
+      const mappedData = data.map(d => ({ ...d, docId: d.id }));
       setInitialCategories(data);
-      methods.reset({ categories: data });
+      methods.reset({ categories: mappedData });
       setIsLoading(false);
     }
     loadCategories();
@@ -114,7 +117,7 @@ export default function TaxonomyManagementPage() {
         for (const category of data.categories) {
             const categoryPayload = {
                 name: category.name,
-                departments: category.departments.map(({ id, ...dept }) => dept) // remove temp ID from departments
+                departments: category.departments.map(({ id, ...dept }) => dept)
             };
             if(category.id && initialCategories.some(c => c.id === category.id)) {
                 await updateCategory(category.id, categoryPayload);
@@ -123,10 +126,10 @@ export default function TaxonomyManagementPage() {
             }
         }
         toast({ title: 'Success', description: 'Taxonomy saved successfully.' });
-        // It's good to reload the data from the server to get new IDs
         const reloadedData = await getAllCategories();
+        const mappedData = reloadedData.map(d => ({ ...d, docId: d.id }));
         setInitialCategories(reloadedData);
-        methods.reset({ categories: reloadedData });
+        methods.reset({ categories: mappedData });
     } catch (error) {
         console.error(error);
         toast({ title: 'Error', description: 'Failed to save taxonomy.', variant: 'destructive' });
@@ -157,7 +160,7 @@ export default function TaxonomyManagementPage() {
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">
                 {fields.map((categoryField, catIndex) => (
-                  <AccordionItem key={categoryField.id} value={`category-${catIndex}`} className="p-4 border rounded-lg bg-secondary/50">
+                  <AccordionItem key={categoryField.docId} value={`category-${catIndex}`} className="p-4 border rounded-lg bg-secondary/50">
                     <div className="flex justify-between items-center">
                       <AccordionTrigger className="flex-1">
                         <FormField
@@ -169,7 +172,7 @@ export default function TaxonomyManagementPage() {
                         />
                       </AccordionTrigger>
                       {categoryField.id && 
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete(categoryField as CourseCategory)}>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete(categoryField as any)}>
                             <Trash2 className="h-5 w-5 text-destructive"/>
                         </Button>
                       }
@@ -247,7 +250,7 @@ function DepartmentsArray({ catIndex }: { catIndex: number }) {
             render={({ field }) => (
               <FormItem className="mb-4">
                 <FormLabel>Label for Third Dropdown</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                   </FormControl>
