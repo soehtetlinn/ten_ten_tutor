@@ -92,6 +92,7 @@ export type Course = {
   category: string; 
   department: string; 
   subjectLvl: string; 
+  tags: string[];
   sessionPlan: { title: string; description: string }[];
   description: string;
   reviews: Review[];

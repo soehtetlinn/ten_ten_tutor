@@ -33,6 +33,7 @@ import type { CourseCategory, Department } from '@/lib/types';
 
 
 const departmentSchema = z.object({
+  id: z.string().optional(), // Keep track of existing departments
   name: z.string().min(1, 'Department name is required'),
   subjectLvlLabel: z.enum(['Subject', 'Level']),
   subjectLvlOptions: z.array(z.string().min(1, 'Option cannot be empty')).min(1, 'At least one subject/level option is required'),
@@ -51,10 +52,10 @@ const taxonomySchema = z.object({
 type TaxonomyFormValues = z.infer<typeof taxonomySchema>;
 
 export default function TaxonomyManagementPage() {
-  const [categoriesData, setCategoriesData] = useState<CourseCategory[]>([]);
+  const [initialCategories, setInitialCategories] = useState<CourseCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] = useState<string | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<CourseCategory | null>(null);
   const { toast } = useToast();
 
   const methods = useForm<TaxonomyFormValues>({
@@ -62,7 +63,7 @@ export default function TaxonomyManagementPage() {
     defaultValues: { categories: [] },
   });
 
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control: methods.control,
     name: "categories",
   });
@@ -71,7 +72,7 @@ export default function TaxonomyManagementPage() {
     async function loadCategories() {
       setIsLoading(true);
       const data = await getAllCategories();
-      setCategoriesData(data);
+      setInitialCategories(data);
       methods.reset({ categories: data });
       setIsLoading(false);
     }
@@ -90,13 +91,14 @@ export default function TaxonomyManagementPage() {
   }
   
   const handleDeleteCategory = async () => {
-    if (!categoryToDelete) return;
+    if (!categoryToDelete?.id) return;
     setIsSubmitting(true);
     try {
-        await deleteCategory(categoryToDelete);
-        const newCategories = categoriesData.filter(c => c.id !== categoryToDelete);
-        setCategoriesData(newCategories);
-        methods.reset({ categories: newCategories });
+        await deleteCategory(categoryToDelete.id);
+        const categoryIndex = fields.findIndex(field => field.id === categoryToDelete.id);
+        if (categoryIndex > -1) {
+            remove(categoryIndex);
+        }
         toast({ title: 'Success', description: 'Category deleted successfully.' });
     } catch (error) {
         toast({ title: 'Error', description: 'Failed to delete category.', variant: 'destructive' });
@@ -110,18 +112,20 @@ export default function TaxonomyManagementPage() {
     setIsSubmitting(true);
     try {
         for (const category of data.categories) {
-            if(category.id) {
-                // Update existing category
-                await updateCategory(category.id, category as Omit<CourseCategory, 'id'>);
+            const categoryPayload = {
+                name: category.name,
+                departments: category.departments.map(({ id, ...dept }) => dept) // remove temp ID from departments
+            };
+            if(category.id && initialCategories.some(c => c.id === category.id)) {
+                await updateCategory(category.id, categoryPayload);
             } else {
-                // Add new category
-                await addCategory(category as Omit<CourseCategory, 'id'>);
+                await addCategory(categoryPayload);
             }
         }
         toast({ title: 'Success', description: 'Taxonomy saved successfully.' });
         // It's good to reload the data from the server to get new IDs
         const reloadedData = await getAllCategories();
-        setCategoriesData(reloadedData);
+        setInitialCategories(reloadedData);
         methods.reset({ categories: reloadedData });
     } catch (error) {
         console.error(error);
@@ -164,9 +168,11 @@ export default function TaxonomyManagementPage() {
                             )}
                         />
                       </AccordionTrigger>
-                      <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete(categoryField.id || '')}>
-                          <Trash2 className="h-5 w-5 text-destructive"/>
-                      </Button>
+                      {categoryField.id && 
+                        <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete(categoryField as CourseCategory)}>
+                            <Trash2 className="h-5 w-5 text-destructive"/>
+                        </Button>
+                      }
                     </div>
                     <AccordionContent className="pt-4">
                       <DepartmentsArray catIndex={catIndex} />
@@ -192,7 +198,7 @@ export default function TaxonomyManagementPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this category and all its departments. This action cannot be undone.
+              This will permanently delete the category "{categoryToDelete?.name}" and all its departments. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -209,7 +215,7 @@ export default function TaxonomyManagementPage() {
 }
 
 function DepartmentsArray({ catIndex }: { catIndex: number }) {
-  const { control } = useFormContext<TaxonomyFormValues>();
+  const { control } = useForm<TaxonomyFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `categories.${catIndex}.departments`,
@@ -265,7 +271,7 @@ function DepartmentsArray({ catIndex }: { catIndex: number }) {
 }
 
 function SubjectLvlOptionsArray({ catIndex, deptIndex }: { catIndex: number; deptIndex: number }) {
-  const { control } = useFormContext<TaxonomyFormValues>();
+  const { control } = useForm<TaxonomyFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `categories.${catIndex}.departments.${deptIndex}.subjectLvlOptions`,
