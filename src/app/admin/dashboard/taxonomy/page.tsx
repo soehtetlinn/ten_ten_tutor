@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useForm, useFieldArray, FormProvider } from 'react-hook-form';
+import { useForm, useFieldArray, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -215,7 +215,7 @@ export default function TaxonomyManagementPage() {
 }
 
 function DepartmentsArray({ catIndex }: { catIndex: number }) {
-  const { control } = useForm<TaxonomyFormValues>();
+  const { control } = useFormContext<TaxonomyFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `categories.${catIndex}.departments`,
@@ -271,7 +271,7 @@ function DepartmentsArray({ catIndex }: { catIndex: number }) {
 }
 
 function SubjectLvlOptionsArray({ catIndex, deptIndex }: { catIndex: number; deptIndex: number }) {
-  const { control } = useForm<TaxonomyFormValues>();
+  const { control } = useFormContext<TaxonomyFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `categories.${catIndex}.departments.${deptIndex}.subjectLvlOptions`,
