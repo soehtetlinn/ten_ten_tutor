@@ -67,6 +67,7 @@ export default function TaxonomyManagementPage() {
   const { fields, append, remove } = useFieldArray({
     control,
     name: "categories",
+    keyName: "fieldId", // Use a different key name to avoid conflicts with `id`
   });
 
   useEffect(() => {
@@ -171,7 +172,7 @@ export default function TaxonomyManagementPage() {
             <CardContent>
               <Accordion type="multiple" className="w-full space-y-4">
                 {fields.map((categoryField, catIndex) => (
-                  <AccordionItem key={categoryField.id} value={`category-${catIndex}`} className="p-4 border rounded-lg bg-secondary/50">
+                  <AccordionItem key={categoryField.fieldId} value={`category-${catIndex}`} className="p-4 border rounded-lg bg-secondary/50">
                     <div className="flex justify-between items-center">
                       <AccordionTrigger className="flex-1 hover:no-underline">
                         <FormField
@@ -182,7 +183,7 @@ export default function TaxonomyManagementPage() {
                             )}
                         />
                       </AccordionTrigger>
-                      <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete({ ...categoryField, index: catIndex })}>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => setCategoryToDelete({ ...methods.getValues(`categories.${catIndex}`), index: catIndex })}>
                           <Trash2 className="h-5 w-5 text-destructive"/>
                       </Button>
                     </div>

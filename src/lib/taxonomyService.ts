@@ -28,7 +28,7 @@ export async function addCategory(category: Omit<CourseCategory, 'id'>): Promise
   return docRef.id;
 }
 
-export async function updateCategory(id: string, category: Omit<CourseCategory, 'id'>): Promise<void> {
+export async function updateCategory(id: string, category: Partial<Omit<CourseCategory, 'id'>>): Promise<void> {
   const docRef = doc(db, TAXONOMY_COLLECTION, id);
   await updateDoc(docRef, category);
 }

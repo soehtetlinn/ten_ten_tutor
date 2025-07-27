@@ -9,6 +9,18 @@ export type CourseDocument = Omit<Course, 'instructor'> & {
   };
 };
 
+export type Department = {
+  name: string;
+  subjectLvlLabel: 'Subject' | 'Level';
+  subjectLvlOptions: string[];
+};
+
+export type CourseCategory = {
+  id: string; // This will be the Firestore document ID
+  name: string;
+  departments: Department[];
+};
+
 export type Student = {
   id: string;
   name: string;
