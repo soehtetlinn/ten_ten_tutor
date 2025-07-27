@@ -134,17 +134,3 @@ export type Message = {
     content: string;
     timestamp: string;
 };
-
-
-// New Types for Dynamic Course Taxonomy
-export type Department = {
-    name: string;
-    subjectLvlLabel: 'Subject' | 'Level';
-    subjectLvlOptions: string[];
-};
-
-export type CourseCategory = {
-    id: string;
-    name: string;
-    departments: Department[];
-};

@@ -18,8 +18,7 @@ import { useRouter, useParams, notFound } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import type { Course, CourseCategory } from "@/lib/types";
-import { getAllCategories } from "@/lib/taxonomyService";
+import type { Course } from "@/lib/types";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -42,14 +41,22 @@ const courseFormSchema = z.object({
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
 
+const categories = {
+    'Academic': { departments: ['History', 'Social Science', 'Physical Science'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['World History', 'US History', 'Psychology', 'Sociology', 'Physics', 'Chemistry', 'Biology'] },
+    'Test Prep': { departments: ['SAT', 'GED', 'IGCSE', 'IELTS'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Math', 'Reading & Writing', 'Science Section', 'Speaking', 'Listening'] },
+    'Career': { departments: ['Coding', 'Content Writing', 'Graphic Designing'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] },
+    'Self-Development': { departments: ['Mindfulness', 'Public Relations', 'Social Skills'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Meditation Basics', 'Crisis Communication', 'Networking Skills'] },
+    'Language': { departments: ['English', 'Chinese', 'Japanese'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] }
+};
+
+
 export default function EditCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [categories, setCategories] = useState<CourseCategory[]>([]);
-
+  
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
@@ -60,12 +67,8 @@ export default function EditCoursePage() {
     defaultValues: {},
   });
   
-  const selectedCategoryName = form.watch('category');
-  const selectedDepartmentName = form.watch('department');
+  const selectedCategoryName = form.watch('category') as keyof typeof categories;
   
-  const selectedCategory = categories.find(c => c.name === selectedCategoryName);
-  const selectedDepartment = selectedCategory?.departments.find(d => d.name === selectedDepartmentName);
-
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -79,14 +82,9 @@ export default function EditCoursePage() {
 
   useEffect(() => {
     if (!courseId) return;
-    async function fetchCourseAndCategories() {
+    async function fetchCourse() {
       setIsLoading(true);
-      const [fetchedCourse, fetchedCategories] = await Promise.all([
-        getCourseById(courseId),
-        getAllCategories()
-      ]);
-
-      setCategories(fetchedCategories);
+      const fetchedCourse = await getCourseById(courseId);
 
       if (fetchedCourse) {
         setCourse(fetchedCourse);
@@ -108,7 +106,7 @@ export default function EditCoursePage() {
       }
       setIsLoading(false);
     }
-    fetchCourseAndCategories();
+    fetchCourse();
   }, [courseId, form]);
 
   const { fields, append, remove } = useFieldArray({
@@ -205,49 +203,9 @@ export default function EditCoursePage() {
                     )} />
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField control={form.control} name="category" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Category</FormLabel>
-                                <Select onValueChange={(value) => {
-                                    field.onChange(value);
-                                    form.setValue('department', '');
-                                    form.setValue('subjectLvl', '');
-                                }} value={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {categories.map(cat => <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
-                        <FormField control={form.control} name="department" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Department</FormLabel>
-                                <Select onValueChange={(value) => {
-                                  field.onChange(value);
-                                  form.setValue('subjectLvl', '');
-                                }} value={field.value} disabled={!selectedCategory}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {selectedCategory?.departments.map(dep => <SelectItem key={dep.name} value={dep.name}>{dep.name}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
-                        <FormField control={form.control} name="subjectLvl" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{selectedDepartment ? selectedDepartment.subjectLvlLabel : 'Subject/Level'}</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedDepartment}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {selectedDepartment?.subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
+                        <FormField control={form.control} name="category" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><Select onValueChange={(value) => { field.onChange(value); form.setValue('department', ''); form.setValue('subjectLvl', ''); }} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent>{Object.keys(categories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><Select onValueChange={(value) => {field.onChange(value); form.setValue('subjectLvl', '');}} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && categories[selectedCategoryName].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="subjectLvl" render={({ field }) => ( <FormItem><FormLabel>{selectedCategoryName ? categories[selectedCategoryName].subjectLvlLabel : 'Subject/Level'}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && categories[selectedCategoryName].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                     </div>
 
                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
