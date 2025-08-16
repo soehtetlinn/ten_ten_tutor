@@ -1,16 +1,60 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Allow public read access to courses and instructors
-    match /courses/{courseId} {
-      allow read: if true;
-      allow write: if false; // Lock down writes for now
+
+    // Helper function to check if a user is an admin.
+    // To make this work, you must create a document in the 'admins' collection
+    // with the document ID being the UID of an admin user.
+    // e.g., /admins/your_admin_uid
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
-    
+
+    // Students collection: Only the authenticated student can create or modify their own document.
+    match /students/{studentId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == studentId;
+    }
+
+    // Instructors collection: Publicly readable.
+    // Creation requires authentication.
+    // Updates are restricted to the instructor themselves or an admin.
     match /instructors/{instructorId} {
       allow read: if true;
-      allow write: if false; // Lock down writes for now
+      allow create: if request.auth != null;
+      allow update: if request.auth.uid == instructorId || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Courses collection: Publicly readable.
+    // Writes are restricted to the course instructor or an admin.
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if request.auth != null && (request.resource.data.instructor.id == request.auth.uid || isAdmin());
+      allow update: if request.auth != null && (resource.data.instructor.id == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    
+    // Events collection: Publicly readable.
+    // Writes are restricted to authenticated users (for community events) or admins.
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && (resource.data.host.id == request.auth.uid || isAdmin());
+    }
+
+    // Course Taxonomy: Publicly readable.
+    // Only admins can modify the taxonomy.
+    match /courseTaxonomy/{docId} {
+        allow read: if true;
+        allow write: if isAdmin();
+    }
+
+    // Admins collection: Only readable by other admins to prevent listing of admin users.
+    match /admins/{adminId} {
+        allow read, write: if isAdmin();
     }
   }
 }
