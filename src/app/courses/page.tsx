@@ -1,4 +1,4 @@
-
+// src/app/courses/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import type { Course } from '@/lib/types';
@@ -9,10 +9,38 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, X } from 'lucide-react';
+import { Search, X, Users } from 'lucide-react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
+
+// Mock data for recruiting groups. This will be replaced with real data later.
+const recruitingGroups = [
+    { id: 'group-1', courseId: '1', courseTitle: 'SAT Math Masterclass', hostStudentName: 'Alice', spotsFilled: 2, spotsTotal: 4 },
+    { id: 'group-2', courseId: '3', courseTitle: 'IGCSE Physics Prep', hostStudentName: 'Bob', spotsFilled: 1, spotsTotal: 3 },
+];
+
+// A new card component for recruiting groups
+const RecruitingGroupCard = ({ group }: { group: any }) => (
+    <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
+        <CardContent className="p-6 flex-grow">
+            <p className="text-sm text-primary font-semibold">Recruiting Now</p>
+            <h3 className="font-bold font-headline text-xl mt-1">{group.courseTitle}</h3>
+            <p className="text-sm text-muted-foreground mt-2">Group started by {group.hostStudentName}</p>
+        </CardContent>
+        <CardFooter className="flex-col items-start gap-3 p-6 pt-0">
+             <div className="flex items-center gap-2 text-sm">
+                <Users className="h-4 w-4 text-muted-foreground" />
+                <span className="font-semibold">{group.spotsFilled} / {group.spotsTotal}</span>
+                <span className="text-muted-foreground">spots filled</span>
+            </div>
+            <Button asChild className="w-full">
+                <Link href={`/course-details/${group.courseId}?group=${group.id}`}>View & Join Group</Link>
+            </Button>
+        </CardFooter>
+    </Card>
+);
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -118,6 +146,23 @@ function CoursesPageContent() {
 
   return (
     <>
+        <div className="mb-16">
+            <div className="text-center mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
+                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
+            </div>
+             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {recruitingGroups.map((group) => (
+                    <RecruitingGroupCard key={group.id} group={group} />
+                ))}
+            </div>
+        </div>
+        
+        <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Start Your Own Group</h2>
+            <p className="mt-2 text-lg text-muted-foreground">Browse all available private classes below and start your own group.</p>
+        </div>
+        
         <Card className="mb-8">
             <CardContent className="p-4 md:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
