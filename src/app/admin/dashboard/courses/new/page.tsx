@@ -32,7 +32,7 @@ const courseFormSchema = z.object({
   category: z.string().min(1, "Category is required."),
   department: z.string().min(1, "Department is required."),
   subjectLvl: z.string().min(1, "Subject/Level is required."),
-  format: z.enum(['1-on-1 Course', 'Tutoring Bundle', 'Group Course']),
+  format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
@@ -221,7 +221,7 @@ export default function AdminSubmitCoursePage() {
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Select a format" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        <SelectItem value="1-on-1 Course">1-on-1 Course</SelectItem>
+                                        <SelectItem value="Private Class">Private Class</SelectItem>
                                         <SelectItem value="Tutoring Bundle">Tutoring Bundle</SelectItem>
                                         <SelectItem value="Group Course">Group Course</SelectItem>
                                     </SelectContent>

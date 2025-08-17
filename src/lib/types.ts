@@ -63,6 +63,7 @@ export type Instructor = {
   introVideoUrl?: string;
   funFact?: string;
   googleCalendarUrl?: string;
+  subscribers?: string[];
 };
 
 export type Review = {
@@ -89,6 +90,12 @@ export type PricingTier = {
   priceMMK: number;
 };
 
+export type CostSplit = {
+  enabled: boolean;
+  maxStudents: number;
+  extraFeePerStudent?: number;
+};
+
 export type Course = {
   id: string;
   title: string;
@@ -99,7 +106,8 @@ export type Course = {
   priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
   priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
   pricingTiers?: PricingTier[];
-  format: '1-on-1 Course' | 'Tutoring Bundle' | 'Group Course';
+  costSplit?: CostSplit;
+  format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
   schedule?: CourseSchedule;
   category: string; 
   department: string; 

@@ -41,7 +41,7 @@ export default function Home() {
     fetchCourses();
   }, []);
 
-  const oneOnOneCourses = allCourses.filter(c => c.format === '1-on-1 Course');
+  const privateCourses = allCourses.filter(c => c.format === 'Private Class');
   const tutoringBundles = allCourses.filter(c => c.format === 'Tutoring Bundle');
 
   const CourseListSkeleton = () => (
@@ -74,7 +74,7 @@ export default function Home() {
         <div className="flex justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/courses">
-              Browse 1-on-1 Courses <ArrowRight className="ml-2 h-5 w-5" />
+              Browse Private Classes <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
@@ -83,22 +83,22 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 1-on-1 Courses Section */}
+      {/* Private Classes Section */}
       <section className="container max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">1-on-1 Courses</h2>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Private Classes</h2>
             <p className="mt-4 text-lg text-muted-foreground">Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.</p>
         </div>
         {isLoading ? <CourseListSkeleton /> : (
             <>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-                {oneOnOneCourses.slice(0, 3).map((course) => (
+                {privateCourses.slice(0, 3).map((course) => (
                   <CourseCard key={course.id} course={course} />
                 ))}
               </div>
               <div className="text-center mt-12">
                   <Button asChild size="lg" variant="outline">
-                      <Link href="/courses">View All 1-on-1 Courses</Link>
+                      <Link href="/courses">View All Private Classes</Link>
                   </Button>
               </div>
             </>

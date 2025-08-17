@@ -81,11 +81,11 @@ export default function CoursesPage() {
     return () => unsubscribe();
   }, []);
 
-  const { oneOnOneCourses, tutoringBundles, groupCourses } = useMemo(() => {
-    const oneOnOne = instructorCourses.filter(c => c.format === '1-on-1 Course');
+  const { privateCourses, tutoringBundles, groupCourses } = useMemo(() => {
+    const privateClass = instructorCourses.filter(c => c.format === 'Private Class');
     const tutoring = instructorCourses.filter(c => c.format === 'Tutoring Bundle');
     const group = instructorCourses.filter(c => c.format === 'Group Course');
-    return { oneOnOneCourses: oneOnOne, tutoringBundles: tutoring, groupCourses: group };
+    return { privateCourses: privateClass, tutoringBundles: tutoring, groupCourses: group };
   }, [instructorCourses]);
 
 
@@ -122,15 +122,15 @@ export default function CoursesPage() {
         <div className="space-y-12">
             <section>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold font-headline">1-on-1 Courses</h2>
+                    <h2 className="text-2xl font-bold font-headline">Private Classes</h2>
                     <Button asChild variant="outline">
-                        <Link href="/instructor/add-one-on-one-course"><PlusCircle className="mr-2 h-4 w-4"/> Add New 1-on-1 Course</Link>
+                        <Link href="/instructor/add-one-on-one-course"><PlusCircle className="mr-2 h-4 w-4"/> Add New Private Class</Link>
                     </Button>
                 </div>
-                {oneOnOneCourses.length > 0 ? (
-                    <CourseGrid courses={oneOnOneCourses} />
+                {privateCourses.length > 0 ? (
+                    <CourseGrid courses={privateCourses} />
                 ) : (
-                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No 1-on-1 courses created yet.</p></CardContent></Card>
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No private classes created yet.</p></CardContent></Card>
                 )}
             </section>
 
@@ -171,7 +171,7 @@ export default function CoursesPage() {
                     <Button asChild>
                         <Link href="/instructor/add-one-on-one-course">
                             <PlusCircle className="mr-2 h-4 w-4" />
-                            Add 1-on-1 Course
+                            Add Private Class
                         </Link>
                     </Button>
                      <Button asChild variant="secondary">

@@ -20,6 +20,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
 import Link from "next/link";
+import { Switch } from "@/components/ui/switch";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -36,6 +37,9 @@ const courseFormSchema = z.object({
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
+  costSplitEnabled: z.boolean().default(false),
+  costSplitMaxStudents: z.coerce.number().optional(),
+  costSplitExtraFee: z.coerce.number().optional(),
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -48,7 +52,7 @@ const categories = {
     'Language': { departments: ['English', 'Chinese', 'Japanese'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] }
 };
 
-export default function AddOneOnOneCoursePage() {
+export default function AddPrivateCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
@@ -84,6 +88,7 @@ export default function AddOneOnOneCoursePage() {
       title: "", subtitle: "", category: "", department: "", subjectLvl: "",
       priceUSD: 0, priceMMK: 0, description: "",
       sessionPlan: [{ title: "", description: "" }],
+      costSplitEnabled: false,
     },
   });
 
@@ -93,6 +98,7 @@ export default function AddOneOnOneCoursePage() {
   });
   
   const selectedCategory = form.watch('category') as keyof typeof categories | undefined;
+  const costSplitEnabled = form.watch('costSplitEnabled');
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
@@ -103,10 +109,19 @@ export default function AddOneOnOneCoursePage() {
     }
 
     try {
-        const courseDataForApi = { ...data, format: '1-on-1 Course' as const, instructorId: instructor.id };
+        const courseDataForApi = { 
+          ...data, 
+          format: 'Private Class' as const, 
+          instructorId: instructor.id,
+          costSplit: {
+            enabled: data.costSplitEnabled,
+            maxStudents: data.costSplitMaxStudents || 1,
+            extraFeePerStudent: data.costSplitExtraFee,
+          }
+        };
         await createCourse(courseDataForApi, instructor);
         
-        toast({ title: "Course Published!", description: "Your new 1-on-1 course is now live." });
+        toast({ title: "Course Published!", description: "Your new private class is now live." });
         router.push("/instructor/dashboard/courses");
     } catch (error) {
         console.error("Failed to create course", error);
@@ -133,7 +148,7 @@ export default function AddOneOnOneCoursePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New 1-on-1 Course</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Private Class</h1>
         <p className="text-muted-foreground mt-1">Fill out the details to create a structured, multi-session course.</p>
       </div>
       <Form {...form}>
@@ -148,12 +163,66 @@ export default function AddOneOnOneCoursePage() {
                         <FormField control={form.control} name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                         <FormField control={form.control} name="subjectLvl" render={({ field }) => ( <FormItem><FormLabel>{selectedCategory ? categories[selectedCategory].subjectLvlLabel : 'Subject/Level'}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}><FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl><SelectContent>{selectedCategory && categories[selectedCategory].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( <FormItem><FormLabel>Price (USD)</FormLabel><FormControl><Input type="number" placeholder="100" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( <FormItem><FormLabel>Price (MMK)</FormLabel><FormControl><Input type="number" placeholder="300000" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    </div>
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                  <CardTitle>Pricing</CardTitle>
+                  <CardDescription>Set the base price and optional cost-sharing rules for this private class.</CardDescription>
+                </CardHeader>
+                 <CardContent className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( <FormItem><FormLabel>Base Price (USD)</FormLabel><FormControl><Input type="number" placeholder="100" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( <FormItem><FormLabel>Base Price (MMK)</FormLabel><FormControl><Input type="number" placeholder="300000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    </div>
+                     <FormField
+                        control={form.control}
+                        name="costSplitEnabled"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                              <FormLabel className="text-base">Enable Cost Sharing</FormLabel>
+                              <FormMessage>Allow students to invite friends to split the cost.</FormMessage>
+                            </div>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      {costSplitEnabled && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
+                           <FormField
+                              control={form.control}
+                              name="costSplitMaxStudents"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Included Students</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 4" {...field} /></FormControl>
+                                  <FormMessage>Max students included in base price.</FormMessage>
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name="costSplitExtraFee"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Extra Fee per Student (USD)</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} /></FormControl>
+                                  <FormMessage>Optional fee for each student over the limit.</FormMessage>
+                                </FormItem>
+                              )}
+                            />
+                        </div>
+                      )}
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader><CardTitle>Session Plan</CardTitle><CardDescription>Outline the structure of your course, session by session.</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
@@ -174,7 +243,7 @@ export default function AddOneOnOneCoursePage() {
                 </CardContent>
             </Card>
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish 1-on-1 Course</Button>
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish Private Class</Button>
             </div>
         </form>
       </Form>

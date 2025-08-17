@@ -99,6 +99,7 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         reviews: [],
         averageRating: 0,
         reviewCount: 0,
+        costSplit: courseData.costSplit || { enabled: false, maxStudents: 1 },
     };
     
     // Convert schedule dates to ISO strings if they exist

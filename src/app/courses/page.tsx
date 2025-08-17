@@ -40,8 +40,8 @@ function CoursesPageContent() {
       try {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
-          // Only show 1-on-1 courses on this page
-          setCourses(fetchedCourses.filter(c => c.format === '1-on-1 Course'));
+          // Only show Private courses on this page
+          setCourses(fetchedCourses.filter(c => c.format === 'Private Class'));
         } else {
           setCourses([]);
         }
@@ -143,7 +143,7 @@ function CoursesPageContent() {
                         <SelectContent>
                             <SelectItem value="newest">Sort by: Newest</SelectItem>
                             <SelectItem value="price-asc">Sort by: Price (Low to High)</SelectItem>
-                            <SelectItem value="price-desc">Sort by: Price (High to Low)</SelectItem>
+                            <SelectItem value="price-desc">Sort by: Price (High to High)</SelectItem>
                         </SelectContent>
                     </Select>
                     <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-4">
@@ -194,7 +194,7 @@ export default function BrowseCoursesPage() {
   return (
     <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore 1-on-1 Courses</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore Private Classes</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect fixed-structure course to achieve your goals.</p>
       </div>
       <Suspense fallback={
