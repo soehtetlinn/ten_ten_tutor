@@ -17,8 +17,8 @@ const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
 // Mock data for recruiting groups. This will be replaced with real data later.
 const recruitingGroups = [
-    { id: 'group-1', courseId: '1', courseTitle: 'SAT Math Masterclass', hostStudentName: 'Alice', spotsFilled: 2, spotsTotal: 4 },
-    { id: 'group-2', courseId: '3', courseTitle: 'IGCSE Physics Prep', hostStudentName: 'Bob', spotsFilled: 1, spotsTotal: 3 },
+    { id: 'group-1', courseId: '1', courseTitle: 'SAT Math Masterclass', hostStudentName: 'Alice', spotsFilled: 2, spotsTotal: 4, department: 'SAT' },
+    { id: 'group-2', courseId: '3', courseTitle: 'IGCSE Physics Prep', hostStudentName: 'Bob', spotsFilled: 1, spotsTotal: 3, department: 'IGCSE' },
 ];
 
 // A new card component for recruiting groups
@@ -132,6 +132,15 @@ function CoursesPageContent() {
 
     return filtered;
   }, [courses, appliedFilters]);
+  
+  const filteredRecruitingGroups = useMemo(() => {
+    return recruitingGroups.filter(group => {
+      return (
+        group.courseTitle.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) &&
+        (appliedFilters.department === 'all' || group.department === appliedFilters.department)
+      );
+    });
+  }, [appliedFilters]);
 
   const CourseSkeleton = () => (
     <div className="flex flex-col space-y-3">
@@ -146,24 +155,7 @@ function CoursesPageContent() {
 
   return (
     <>
-        <div className="mt-16">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
-                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
-            </div>
-             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {recruitingGroups.map((group) => (
-                    <RecruitingGroupCard key={group.id} group={group} />
-                ))}
-            </div>
-        </div>
-        
-        <div className="text-center my-16">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Browse All Private Classes</h2>
-            <p className="mt-2 text-lg text-muted-foreground">Enroll in a class directly or start your own group to split the cost.</p>
-        </div>
-        
-        <Card className="mb-8">
+      <Card className="mb-12">
             <CardContent className="p-4 md:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Input
@@ -202,6 +194,23 @@ function CoursesPageContent() {
                 </div>
             </CardContent>
         </Card>
+
+        <div className="mb-16">
+            <div className="text-center mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
+                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
+            </div>
+             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredRecruitingGroups.map((group) => (
+                    <RecruitingGroupCard key={group.id} group={group} />
+                ))}
+            </div>
+        </div>
+        
+        <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Browse All Private Classes</h2>
+            <p className="mt-2 text-lg text-muted-foreground">Enroll in a class directly or start your own group to split the cost.</p>
+        </div>
 
         {isLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
