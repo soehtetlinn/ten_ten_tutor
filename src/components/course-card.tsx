@@ -5,6 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Users } from 'lucide-react';
 
 interface CourseCardProps {
   course: Course;
@@ -15,6 +16,9 @@ export default function CourseCard({ course }: CourseCardProps) {
   const instructorAvatar = course.instructor?.avatarUrl || '';
   const firstTag = course.tags && course.tags.length > 0 ? course.tags[0].toLowerCase() : 'course';
   const category = course.category ? course.category.toLowerCase() : 'general';
+
+  const canSplit = course.costSplit?.enabled;
+  const maxStudents = course.costSplit?.maxStudents;
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
@@ -45,6 +49,18 @@ export default function CourseCard({ course }: CourseCardProps) {
           </Avatar>
           <span className="ml-2 text-sm font-medium">{instructorName}</span>
         </div>
+        
+        {course.format === 'Private Class' && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-4 p-2 bg-secondary/50 rounded-md">
+            <Users className="h-4 w-4" />
+            {canSplit ? (
+              <span>Splittable up to {maxStudents} students</span>
+            ) : (
+              <span>1-on-1 Exclusive</span>
+            )}
+          </div>
+        )}
+
       </CardContent>
       <CardFooter className="flex justify-between items-center">
         <div className="font-bold text-lg text-primary">
