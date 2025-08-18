@@ -7,7 +7,7 @@ import { getCourseById, addReviewToCourse } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
@@ -15,13 +15,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange, Student, Instructor, Review, SessionBooking, Appointment } from '@/lib/types';
+import type { Course, TimeRange, Student, Instructor, Review, SessionBooking } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { arrayUnion } from 'firebase/firestore';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 const timezones = [
@@ -115,6 +116,19 @@ function calculateAvailableSlots(
   return uniqueSlots.sort((a,b) => a.date.getTime() - b.date.getTime());
 }
 
+type RawAppointment = {
+    id: number;
+    courseId: string;
+    courseTitle: string;
+    studentId: string;
+    studentName: string;
+    studentAvatar: string;
+    date: string;
+    time: string;
+    status: 'pending' | 'confirmed' | 'declined';
+    studentTimezone: string;
+}
+
 export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
@@ -133,6 +147,7 @@ export default function EnrolledCoursePage() {
 
   // State for session bookings
   const [bookedSessions, setBookedSessions] = useState<SessionBooking>({});
+  const [allAppointments, setAllAppointments] = useState<RawAppointment[]>([]);
   
   // State for weekly calendar view
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -212,13 +227,36 @@ export default function EnrolledCoursePage() {
     return calculateAvailableSlots(date, course.instructor, displayTimezone);
   }, [date, course?.instructor, displayTimezone]);
   
+  const groupMembers = useMemo(() => {
+      if (!allAppointments.length || !course) return [student].filter(s => s !== null);
+      
+      const memberIds = new Set<string>();
+      
+      allAppointments.forEach(appt => {
+        if (appt.courseId === course.id) {
+           memberIds.add(appt.studentId);
+        }
+      });
+      
+      // In a real app you'd fetch student profiles for these IDs
+      return Array.from(memberIds).map(id => {
+          const matchingAppt = allAppointments.find(a => a.studentId === id);
+          return {
+            id: id,
+            name: matchingAppt?.studentName || 'A Student',
+            avatarUrl: matchingAppt?.studentAvatar || 'https://placehold.co/100x100.png',
+          }
+      })
+  }, [allAppointments, course, student]);
 
   useEffect(() => {
     const checkAppointments = () => {
       if (!course || !user) return;
 
-      const appointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
-      const courseAppointments = appointments.filter(a => a.courseId === course.id && a.studentId === user.uid);
+      const rawAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+      setAllAppointments(rawAppointments);
+
+      const courseAppointments = rawAppointments.filter(a => a.courseId === course.id && a.studentId === user.uid);
       
       const newBookings: SessionBooking = {};
 
@@ -228,9 +266,11 @@ export default function EnrolledCoursePage() {
       courseAppointments.forEach(appt => {
         Object.keys(storedBookings).forEach(sessionId => {
           const booking = storedBookings[sessionId];
-          if (format(parseISO(booking.date), 'yyyy-MM-dd') === appt.date && booking.time === appt.time) {
+          // Use fromZonedTime to correctly parse the date and time in the appointment's original timezone
+          const apptDateTime = fromZonedTime(`${appt.date} ${appt.time}`, appt.studentTimezone);
+          if (format(apptDateTime, 'yyyy-MM-dd') === format(parseISO(booking.date), 'yyyy-MM-dd') && format(apptDateTime, 'HH:mm') === booking.time) {
             newBookings[parseInt(sessionId)] = {
-              date: fromZonedTime(`${appt.date} ${appt.time}`, appt.studentTimezone),
+              date: apptDateTime,
               time: booking.time,
               status: appt.status as 'pending' | 'confirmed'
             };
@@ -289,16 +329,16 @@ export default function EnrolledCoursePage() {
           
           const studentDateTime = selectedTime.date;
           
-          const newBooking = { date: studentDateTime, time: selectedTime.time, status: 'pending' as const };
-          const newBookedSessions = { ...bookedSessions, [sessionId]: newBooking };
-          setBookedSessions(newBookedSessions);
+          // Use ISO string for storing to preserve timezone info implicitly
+          const newBooking = { date: studentDateTime.toISOString(), time: selectedTime.time, status: 'pending' as const };
+          const existingBookings = JSON.parse(localStorage.getItem(`bookings_${user.uid}_${id}`) || '{}');
+          const newBookedSessions = { ...existingBookings, [sessionId]: newBooking };
           
-          const storageKey = `bookings_${user.uid}_${id}`;
-          localStorage.setItem(storageKey, JSON.stringify(newBookedSessions));
+          localStorage.setItem(`bookings_${user.uid}_${id}`, JSON.stringify(newBookedSessions));
 
-          const allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+          const allCurrentAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
           
-          const newAppointment: Appointment = {
+          const newAppointment: RawAppointment = {
             id: Date.now(),
             courseId: course.id,
             courseTitle: course.title,
@@ -310,9 +350,13 @@ export default function EnrolledCoursePage() {
             status: 'pending',
             studentTimezone: displayTimezone,
           };
-          allAppointments.push(newAppointment);
-          localStorage.setItem('appointments', JSON.stringify(allAppointments));
+          allCurrentAppointments.push(newAppointment);
+          localStorage.setItem('appointments', JSON.stringify(allCurrentAppointments));
           
+          // Re-trigger a check to update the UI
+          const checkEvent = new Event('focus');
+          window.dispatchEvent(checkEvent);
+
           toast({ 
               title: "Request Sent!", 
               description: `Your request for Session ${sessionId + 1} has been sent to the instructor for approval.`
@@ -336,11 +380,11 @@ export default function EnrolledCoursePage() {
       localStorage.setItem(storageKey, JSON.stringify(newBookings));
 
       // Remove from global appointments list
-      let allAppointments: Appointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
-      allAppointments = allAppointments.filter(appt => 
+      let allCurrentAppointments: RawAppointment[] = JSON.parse(localStorage.getItem('appointments') || '[]' );
+      allCurrentAppointments = allCurrentAppointments.filter(appt => 
           !(appt.courseId === id && format(bookingToCancel.date, 'yyyy-MM-dd') === appt.date && bookingToCancel.time === appt.time && appt.studentId === user.uid)
       );
-      localStorage.setItem('appointments', JSON.stringify(allAppointments));
+      localStorage.setItem('appointments', JSON.stringify(allCurrentAppointments));
 
       toast({
           title: "Booking Request Cancelled",
@@ -409,6 +453,7 @@ export default function EnrolledCoursePage() {
   }
 
   const { instructor } = course;
+  const isHost = user && student && groupMembers[0]?.id === student.id;
 
 
   return (
@@ -439,16 +484,6 @@ export default function EnrolledCoursePage() {
                                <div className="flex-grow">
                                  <h3 className="font-semibold">{session.title}</h3>
                                  <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
-                                 <div className="mt-4 space-y-3">
-                                     <div className="flex items-center text-sm gap-2 text-muted-foreground">
-                                         <Download size={16}/> 
-                                         <span>class-materials-0{index+1}.pdf</span>
-                                     </div>
-                                      <div className="flex items-center text-sm gap-2 text-muted-foreground">
-                                         <ArrowRight size={16}/>
-                                         <span>Before class, please review the attached PDF.</span>
-                                     </div>
-                                 </div>
                                </div>
                                <div className="w-full sm:w-auto flex-shrink-0">
                                 {booking ? (
@@ -476,7 +511,9 @@ export default function EnrolledCoursePage() {
                                 ) : (
                                     <Dialog open={openDialog === index} onOpenChange={(isOpen) => setOpenDialog(isOpen ? index : null)}>
                                         <DialogTrigger asChild>
-                                            <Button className="w-full">Book Session</Button>
+                                            <Button className="w-full" disabled={!isHost}>
+                                                {isHost ? "Book Session" : "Awaiting Host"}
+                                            </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-md">
                                             <DialogHeader>
@@ -589,6 +626,36 @@ export default function EnrolledCoursePage() {
           {/* Right Column (Sticky) */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
+               {course.costSplit?.enabled && (
+                <Card>
+                   <CardHeader>
+                       <CardTitle className="font-headline flex items-center gap-2"><Users /> Group Details</CardTitle>
+                   </CardHeader>
+                   <CardContent className="space-y-4">
+                       <div>
+                            <Label>Payment Deadline</Label>
+                            <p className="font-semibold">{format(addDays(new Date(), 7), 'PPP')}</p>
+                            <p className="text-xs text-muted-foreground">Final payment is due on this date.</p>
+                       </div>
+                       <div>
+                           <Label>Who's In</Label>
+                           <div className="flex items-center -space-x-2 mt-2">
+                               {groupMembers.map((member: any) => (
+                                   <Avatar key={member.id} className="border-2 border-background">
+                                       <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
+                                       <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
+                                   </Avatar>
+                               ))}
+                           </div>
+                       </div>
+                       <div>
+                           <Label>Invite Friends</Label>
+                            <Input value="https://ten-ten/join/C1sA2b" readOnly className="mt-2" />
+                            <Button variant="outline" size="sm" className="mt-2 w-full">Copy Link</Button>
+                       </div>
+                   </CardContent>
+                </Card>
+               )}
               <Card className="shadow-lg">
                   <CardHeader>
                       <CardTitle className="font-headline">Student Hub</CardTitle>
@@ -612,8 +679,6 @@ export default function EnrolledCoursePage() {
                      </div>
                   </CardContent>
               </Card>
-
-             
             </div>
           </div>
         </div>

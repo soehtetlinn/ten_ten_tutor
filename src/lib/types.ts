@@ -28,6 +28,7 @@ export type Student = {
   avatarUrl?: string;
   learningGoals?: string;
   timezone: string;
+  fcmToken?: string;
 }
 
 export type TimeRange = { from: string; to: string };
@@ -164,7 +165,7 @@ export type SessionBooking = {
   }
 }
 
-export type Appointment = {
+export type RawAppointment = {
   id: number;
   courseId: string;
   courseTitle: string;
