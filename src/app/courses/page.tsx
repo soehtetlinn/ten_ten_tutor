@@ -12,6 +12,8 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Search, X, Users } from 'lucide-react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
@@ -155,7 +157,7 @@ function CoursesPageContent() {
 
   return (
     <>
-      <Card className="mb-12">
+      <Card className="mb-8">
             <CardContent className="p-4 md:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Input
@@ -195,7 +197,12 @@ function CoursesPageContent() {
             </CardContent>
         </Card>
 
-        <div className="mb-16">
+      <Tabs defaultValue="join-group" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
+          <TabsTrigger value="join-group">Join a Group</TabsTrigger>
+          <TabsTrigger value="browse-all">Browse All Classes</TabsTrigger>
+        </TabsList>
+        <TabsContent value="join-group" className="mt-8">
             <div className="text-center mb-8">
                 <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
                 <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
@@ -205,29 +212,37 @@ function CoursesPageContent() {
                     <RecruitingGroupCard key={group.id} group={group} />
                 ))}
             </div>
-        </div>
-        
-        <div className="text-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Browse All Private Classes</h2>
-            <p className="mt-2 text-lg text-muted-foreground">Enroll in a class directly or start your own group to split the cost.</p>
-        </div>
+             {filteredRecruitingGroups.length === 0 && (
+                 <div className="text-center py-20 bg-card rounded-lg">
+                    <h2 className="text-2xl font-semibold">No Recruiting Groups Found</h2>
+                    <p className="mt-2 text-muted-foreground">Try adjusting your filters or be the first to start a group from the "Browse All Classes" tab.</p>
+                </div>
+             )}
+        </TabsContent>
+        <TabsContent value="browse-all" className="mt-8">
+          <div className="text-center mb-8">
+              <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Browse All Private Classes</h2>
+              <p className="mt-2 text-lg text-muted-foreground">Enroll in a class directly or start your own group to split the cost.</p>
+          </div>
 
-        {isLoading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
-            </div>
-        ) : filteredAndSortedCourses.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredAndSortedCourses.map((course) => (
-                    <CourseCard key={course.id} course={course} />
-                ))}
-            </div>
-        ) : (
-            <div className="text-center py-20 bg-card rounded-lg">
-                <h2 className="text-2xl font-semibold">No Courses Found</h2>
-                <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
-            </div>
-        )}
+          {isLoading ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
+              </div>
+          ) : filteredAndSortedCourses.length > 0 ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredAndSortedCourses.map((course) => (
+                      <CourseCard key={course.id} course={course} />
+                  ))}
+              </div>
+          ) : (
+              <div className="text-center py-20 bg-card rounded-lg">
+                  <h2 className="text-2xl font-semibold">No Courses Found</h2>
+                  <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
+              </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
