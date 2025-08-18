@@ -90,15 +90,9 @@ export default function PublicCourseDetailPage() {
         });
         return;
     }
-    
-    // If it's a splittable private class, the action is to start a group
-    if (course.format === 'Private Class' && course.costSplit?.enabled) {
-        router.push(`/student/dashboard/courses/${course.id}`);
-        return;
-    }
 
-    // Default enrollment logic for non-splittable courses
     setIsEnrolling(true);
+
     try {
       const storageKey = `enrolledCourses_${user.uid}`;
       const enrolledCoursesJSON = localStorage.getItem(storageKey);
@@ -118,6 +112,12 @@ export default function PublicCourseDetailPage() {
           description: `You can now access "${course.title}" from your dashboard.`
       });
 
+      // If it's a splittable private class, the action is to start a group
+      if (course.format === 'Private Class' && course.costSplit?.enabled) {
+          router.push(`/student/dashboard/courses/${course.id}`);
+          return;
+      }
+      
       router.push('/student/dashboard/my-courses');
     
     } catch (error) {
