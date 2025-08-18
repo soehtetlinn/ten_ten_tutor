@@ -146,20 +146,8 @@ function CoursesPageContent() {
 
   return (
     <>
-        <div className="mb-16">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
-                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
-            </div>
-             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {recruitingGroups.map((group) => (
-                    <RecruitingGroupCard key={group.id} group={group} />
-                ))}
-            </div>
-        </div>
-        
         <div className="text-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Start Your Own Group</h2>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">Start Your Own Group</h2>
             <p className="mt-2 text-lg text-muted-foreground">Browse all available private classes below and start your own group.</p>
         </div>
         
@@ -219,6 +207,18 @@ function CoursesPageContent() {
                 <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
             </div>
         )}
+
+        <div className="mt-16">
+            <div className="text-center mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Join an Existing Group & Save</h2>
+                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
+            </div>
+             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {recruitingGroups.map((group) => (
+                    <RecruitingGroupCard key={group.id} group={group} />
+                ))}
+            </div>
+        </div>
     </>
   );
 }
