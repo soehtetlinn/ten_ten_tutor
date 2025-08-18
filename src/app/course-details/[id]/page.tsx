@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, notFound, useRouter } from 'next/navigation';
+import { useParams, notFound, useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
 import { Course } from '@/lib/types';
@@ -21,9 +21,12 @@ import { format } from 'date-fns';
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
   const id = params.id as string;
+  const groupId = searchParams.get('group');
+
   const [user, setUser] = useState<User | null>(null);
   const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
@@ -66,13 +69,13 @@ export default function PublicCourseDetailPage() {
     fetchData();
   }, [id]);
 
-  const handleEnroll = () => {
+  const handleEnrollmentAction = () => {
     if (!course) return;
     
     if (!user) {
         toast({
             title: "Please log in",
-            description: "You need to be logged in as a student to enroll in a course.",
+            description: "You need to be logged in as a student to continue.",
             variant: "destructive"
         });
         router.push('/student/login');
@@ -87,10 +90,15 @@ export default function PublicCourseDetailPage() {
         });
         return;
     }
+    
+    // If it's a splittable private class, the action is to start a group
+    if (course.format === 'Private Class' && course.costSplit?.enabled) {
+        router.push(`/student/dashboard/courses/${course.id}`);
+        return;
+    }
 
-
+    // Default enrollment logic for non-splittable courses
     setIsEnrolling(true);
-
     try {
       const storageKey = `enrolledCourses_${user.uid}`;
       const enrolledCoursesJSON = localStorage.getItem(storageKey);
@@ -295,7 +303,7 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
+                    <Button size="lg" className="w-full" onClick={handleEnrollmentAction} disabled={isEnrolling}>
                         {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
                     </Button>
                     <Button variant="outline" className="w-full">
@@ -320,7 +328,8 @@ export default function PublicCourseDetailPage() {
                 </>
             );
             break;
-        default: // 1-on-1 Course
+        default: // Private Class
+            const actionText = course.costSplit?.enabled ? 'Start a Group' : 'Enroll Now';
             cardContent = (
                 <>
                   <CardHeader>
@@ -328,8 +337,8 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                        {isEnrolling ? "Enrolling..." : "Enroll Now"}
+                    <Button size="lg" className="w-full" onClick={handleEnrollmentAction} disabled={isEnrolling}>
+                        {isEnrolling ? "Processing..." : actionText}
                     </Button>
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
@@ -341,7 +350,7 @@ export default function PublicCourseDetailPage() {
                         </div>
                         <div className="flex items-center gap-3">
                             <Users className="h-5 w-5 text-primary"/>
-                            <span>{course.format}</span>
+                            <span>{course.costSplit?.enabled ? `Up to ${course.costSplit.maxStudents} students` : "1-on-1 Exclusive"}</span>
                         </div>
                     </div>
                   </CardContent>

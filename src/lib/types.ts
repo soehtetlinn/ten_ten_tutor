@@ -154,3 +154,25 @@ export type Message = {
     content: string;
     timestamp: string;
 };
+
+// Types for Student Dashboard Course Management
+export type SessionBooking = {
+  [sessionId: number]: {
+      date: Date;
+      time: string;
+      status: 'pending' | 'confirmed';
+  }
+}
+
+export type Appointment = {
+  id: number;
+  courseId: string;
+  courseTitle: string;
+  studentId: string;
+  studentName: string;
+  studentAvatar: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  status: 'pending' | 'confirmed' | 'declined';
+  studentTimezone: string;
+}

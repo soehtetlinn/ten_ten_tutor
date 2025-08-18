@@ -15,35 +15,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange, Student, Instructor, Review } from '@/lib/types';
+import type { Course, TimeRange, Student, Instructor, Review, SessionBooking, Appointment } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { arrayUnion } from 'firebase/firestore';
-
-
-type SessionBooking = {
-    [sessionId: number]: {
-        date: Date;
-        time: string;
-        status: 'pending' | 'confirmed';
-    }
-}
-
-type Appointment = {
-    id: number;
-    courseId: string;
-    courseTitle: string;
-    studentId: string;
-    studentName: string;
-    studentAvatar: string;
-    date: string;
-    time: string;
-    status: 'pending' | 'confirmed' | 'declined';
-    studentTimezone: string;
-}
 
 
 const timezones = [
