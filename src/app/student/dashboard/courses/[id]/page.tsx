@@ -240,12 +240,14 @@ export default function EnrolledCoursePage() {
 
     const memberMap = new Map<string, { id: string, name: string, avatarUrl: string }>();
 
-    // Ensure the current user (the host) is always in the list
-    memberMap.set(student.id, {
-        id: student.id,
-        name: student.name,
-        avatarUrl: student.avatarUrl || 'https://placehold.co/100x100.png'
-    });
+    // Prioritize the current user (host)
+    if (student) {
+        memberMap.set(student.id, {
+            id: student.id,
+            name: student.name,
+            avatarUrl: student.avatarUrl || 'https://placehold.co/100x100.png'
+        });
+    }
 
     allAppointments.forEach(appt => {
         if (appt.courseId === course.id && !memberMap.has(appt.studentId)) {
@@ -686,7 +688,7 @@ export default function EnrolledCoursePage() {
                                            <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
                                            <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
                                        </Avatar>
-                                       <span>{member.name}</span>
+                                       <span>{member.name} {member.id === student?.id && isHost && '(Host)'}</span>
                                     </div>
                                 ))}
                            </div>
