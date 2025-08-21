@@ -17,14 +17,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
-// Mock data for recruiting groups. This will be replaced with real data later.
-const recruitingGroups = [
-    { id: 'group-1', courseId: '1', courseTitle: 'SAT Math Masterclass', hostStudentName: 'Alice', spotsFilled: 2, spotsTotal: 4, department: 'SAT' },
-    { id: 'group-2', courseId: '3', courseTitle: 'IGCSE Physics Prep', hostStudentName: 'Bob', spotsFilled: 1, spotsTotal: 3, department: 'IGCSE' },
-];
+type RecruitingGroup = {
+  id: string,
+  courseId: string;
+  courseTitle: string;
+  hostStudentName: string;
+  spotsFilled: number;
+  spotsTotal: number;
+  department: string;
+};
+
 
 // A new card component for recruiting groups
-const RecruitingGroupCard = ({ group }: { group: any }) => (
+const RecruitingGroupCard = ({ group }: { group: RecruitingGroup }) => (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
         <CardContent className="p-6 flex-grow">
             <p className="text-sm text-primary font-semibold">Recruiting Now</p>
@@ -46,6 +51,7 @@ const RecruitingGroupCard = ({ group }: { group: any }) => (
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [recruitingGroups, setRecruitingGroups] = useState<RecruitingGroup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
@@ -83,6 +89,11 @@ function CoursesPageContent() {
       }
     }
     fetchCourses();
+    
+    // Fetch recruiting groups from localStorage
+    const storedGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]');
+    setRecruitingGroups(storedGroups);
+
   }, []);
   
   // Effect to update filters when URL search param changes
@@ -142,7 +153,7 @@ function CoursesPageContent() {
         (appliedFilters.department === 'all' || group.department === appliedFilters.department)
       );
     });
-  }, [appliedFilters]);
+  }, [recruitingGroups, appliedFilters]);
 
   const CourseSkeleton = () => (
     <div className="flex flex-col space-y-3">

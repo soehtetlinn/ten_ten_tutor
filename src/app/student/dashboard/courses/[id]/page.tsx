@@ -2,12 +2,12 @@
 'use client'; 
 
 import { useState, useMemo, useEffect } from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams, notFound, useRouter } from 'next/navigation';
 import { getCourseById, addReviewToCourse } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users, ExternalLink, Share2 } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
@@ -133,6 +133,7 @@ type RawAppointment = {
 export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
+  const router = useRouter();
   const { toast } = useToast();
   
   const [course, setCourse] = useState<Course | null>(null);
@@ -229,7 +230,7 @@ export default function EnrolledCoursePage() {
   }, [date, course?.instructor, displayTimezone]);
   
   const groupMembers = useMemo(() => {
-      if (!allAppointments.length || !course) return [student].filter(s => s !== null);
+      if (!allAppointments.length || !course) return [student].filter((s): s is Student => s !== null);
       
       const memberIds = new Set<string>();
       
@@ -392,6 +393,35 @@ export default function EnrolledCoursePage() {
           description: "Your request has been successfully cancelled."
       })
   }
+
+  const handlePublishGroup = () => {
+    if (!course || !student) return;
+
+    const recruitingGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]');
+    
+    // Avoid duplicate entries
+    if (recruitingGroups.some((g: any) => g.courseId === course.id && g.hostStudentId === student.id)) {
+        toast({ title: "Already Published", description: "This group is already listed." });
+        return;
+    }
+
+    const newRecruitingGroup = {
+      id: `group-${course.id}-${student.id}`,
+      courseId: course.id,
+      courseTitle: course.title,
+      department: course.department,
+      hostStudentName: student.name,
+      hostStudentId: student.id,
+      spotsFilled: groupMembers.length,
+      spotsTotal: course.costSplit?.maxStudents || 1,
+    };
+    
+    recruitingGroups.push(newRecruitingGroup);
+    localStorage.setItem('recruitingGroups', JSON.stringify(recruitingGroups));
+
+    toast({ title: "Group Published!", description: "Your group is now listed on the 'Join a Group' page." });
+    router.push('/courses');
+  };
 
   const handleSubmitReview = async () => {
     if (!user || !student || !course) return;
@@ -652,8 +682,11 @@ export default function EnrolledCoursePage() {
                        <div>
                            <Label>Invite Friends</Label>
                             <Input value="https://ten-ten/join/C1sA2b" readOnly className="mt-2" />
-                            <Button variant="outline" size="sm" className="mt-2 w-full">Copy Link</Button>
+                            <Button variant="outline" size="sm" className="mt-2 w-full"><Share2 className="mr-2 h-4 w-4"/>Copy Link</Button>
                        </div>
+                        {isHost && (
+                            <Button className="w-full !mt-6" onClick={handlePublishGroup}><ExternalLink className="mr-2 h-4 w-4"/> Publish to Join a Group page</Button>
+                        )}
                    </CardContent>
                 </Card>
                )}
