@@ -156,6 +156,7 @@ export default function EnrolledCoursePage() {
   const [hoverRating, setHoverRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
 
 
   useEffect(() => {
@@ -458,6 +459,7 @@ export default function EnrolledCoursePage() {
         await addReviewToCourse(course.id, newReview);
         
         setIsSubmittingReview(false);
+        setIsReviewDialogOpen(false);
         toast({
             title: "Review Submitted!",
             description: "Thank you for your feedback."
@@ -619,46 +621,62 @@ export default function EnrolledCoursePage() {
                     <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
                     <CardDescription>Share your experience to help other students.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div>
-                        <Label>Your Rating</Label>
-                        <div className="flex items-center gap-1 mt-2 text-amber-400">
-                             {[...Array(5)].map((_, index) => {
-                                const ratingValue = index + 1;
-                                return (
-                                    <button 
-                                        key={ratingValue}
-                                        type="button"
-                                        onClick={() => setRating(ratingValue)}
-                                        onMouseEnter={() => setHoverRating(ratingValue)}
-                                        onMouseLeave={() => setHoverRating(0)}
-                                    >
-                                        <Star className={cn(
-                                            "h-7 w-7 transition-colors",
-                                            ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
-                                        )} />
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                     <div>
-                        <Label htmlFor="review-comment">Your Comment</Label>
-                        <Textarea 
-                            id="review-comment" 
-                            placeholder="What did you like or dislike about this course?" 
-                            className="mt-2 min-h-28"
-                            value={reviewComment}
-                            onChange={(e) => setReviewComment(e.target.value)}
-                        />
-                    </div>
+                <CardContent>
+                    <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="outline">
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Write a Review
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Review: {course.title}</DialogTitle>
+                                <DialogDescription>Share your experience to help other students.</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                                <div>
+                                    <Label>Your Rating</Label>
+                                    <div className="flex items-center gap-1 mt-2 text-amber-400">
+                                        {[...Array(5)].map((_, index) => {
+                                            const ratingValue = index + 1;
+                                            return (
+                                                <button 
+                                                    key={ratingValue}
+                                                    type="button"
+                                                    onClick={() => setRating(ratingValue)}
+                                                    onMouseEnter={() => setHoverRating(ratingValue)}
+                                                    onMouseLeave={() => setHoverRating(0)}
+                                                >
+                                                    <Star className={cn(
+                                                        "h-7 w-7 transition-colors",
+                                                        ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
+                                                    )} />
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                <div>
+                                    <Label htmlFor="review-comment-dialog">Your Comment</Label>
+                                    <Textarea 
+                                        id="review-comment-dialog" 
+                                        placeholder="What did you like or dislike about this course?" 
+                                        className="mt-2 min-h-28"
+                                        value={reviewComment}
+                                        onChange={(e) => setReviewComment(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
+                                    {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                    Submit Review
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </CardContent>
-                <CardFooter>
-                     <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
-                        {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                        Submit Review
-                    </Button>
-                </CardFooter>
             </Card>
           </div>
 
