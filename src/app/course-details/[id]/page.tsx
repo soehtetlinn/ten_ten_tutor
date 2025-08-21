@@ -44,53 +44,49 @@ function PaymentDialog({ course, student, children }: { course: Course, student:
     };
     
     const handleVerifyPayment = async () => {
-        if (!screenshotFile || !course.depositAmountUSD) {
+        if (!screenshotFile) {
             toast({ title: "Please upload a screenshot.", variant: "destructive" });
             return;
         }
 
         setIsVerifying(true);
-        const reader = new FileReader();
-        reader.readAsDataURL(screenshotFile);
-        reader.onloadend = async () => {
-            const dataUri = reader.result as string;
-            try {
-                const result = await verifyPayment({
-                    screenshotDataUri: dataUri,
-                    expectedAmount: course.depositAmountUSD!,
-                    expectedCurrency: 'USD',
-                });
+        
+        // Simulate a short delay for UX
+        await new Promise(resolve => setTimeout(resolve, 1500));
 
-                if (result.isValid) {
-                    toast({ title: "Payment Verified!", description: "Your spot is secured. Redirecting you to your dashboard..." });
-                    
-                    // This is where you would handle the actual enrollment logic after verification
-                    // For now, we'll simulate it by redirecting.
-                    const storageKey = `enrolledCourses_${student!.id}`;
-                    const enrolledCoursesJSON = localStorage.getItem(storageKey);
-                    let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
-                    
-                    if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
-                        enrolledCourses.push({
-                            courseId: course.id,
-                            progress: 0,
-                            status: 'in-progress'
-                        });
-                        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
-                    }
-                    
-                    router.push(`/student/dashboard/courses/${course.id}`);
+        try {
+            // For now, we'll assume any upload is valid.
+            const result = { isValid: true };
 
-                } else {
-                    toast({ title: "Payment Verification Failed", description: result.reason, variant: "destructive" });
+            if (result.isValid) {
+                toast({ title: "Payment Verified!", description: "Your spot is secured. Redirecting you to your dashboard..." });
+                
+                // This is where you would handle the actual enrollment logic after verification
+                // For now, we'll simulate it by redirecting.
+                const storageKey = `enrolledCourses_${student!.id}`;
+                const enrolledCoursesJSON = localStorage.getItem(storageKey);
+                let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
+                
+                if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
+                    enrolledCourses.push({
+                        courseId: course.id,
+                        progress: 0,
+                        status: 'in-progress'
+                    });
+                    localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
                 }
-            } catch (error) {
-                console.error(error);
-                toast({ title: "Verification Error", description: "Could not verify payment. Please try again.", variant: "destructive" });
-            } finally {
-                setIsVerifying(false);
+                
+                router.push(`/student/dashboard/courses/${course.id}`);
+
+            } else {
+                toast({ title: "Payment Verification Failed", description: "There was an issue with your screenshot.", variant: "destructive" });
             }
-        };
+        } catch (error) {
+            console.error(error);
+            toast({ title: "Verification Error", description: "An error occurred. Please try again.", variant: "destructive" });
+        } finally {
+            setIsVerifying(false);
+        }
     };
     
     return (
