@@ -24,6 +24,12 @@ import { cn } from '@/lib/utils';
 import { arrayUnion } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 const timezones = [
@@ -511,7 +517,7 @@ export default function EnrolledCoursePage() {
 
                         return (
                             <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
-                               <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0">{`S${index+1}`}</div>
+                               <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0 w-8 text-center">{`S${index+1}`}</div>
                                <div className="flex-grow min-w-0">
                                  <h3 className="font-semibold truncate">{session.title}</h3>
                                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{session.description}</p>
@@ -670,13 +676,16 @@ export default function EnrolledCoursePage() {
                        </div>
                        <div>
                            <Label>Who's In</Label>
-                           <div className="flex items-center -space-x-2 mt-2">
-                               {groupMembers.map((member: any) => (
-                                   <Avatar key={member.id} className="border-2 border-background">
-                                       <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
-                                       <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
-                                   </Avatar>
-                               ))}
+                            <div className="space-y-2 mt-2">
+                                {groupMembers.map((member: any) => (
+                                    <div key={member.id} className="flex items-center gap-2 text-sm">
+                                       <Avatar className="h-6 w-6">
+                                           <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
+                                           <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
+                                       </Avatar>
+                                       <span>{member.name}</span>
+                                    </div>
+                                ))}
                            </div>
                        </div>
                        <div>
