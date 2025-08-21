@@ -489,7 +489,7 @@ export default function EnrolledCoursePage() {
 
   return (
     <div className="bg-secondary/20">
-      <div className="container max-w-screen-xl py-8 md:py-12">
+      <div className="container max-w-screen-xl py-8 md:py-12 px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
             <h1 className="text-2xl md:text-3xl font-bold font-headline tracking-tight">{course.title}</h1>
             <p className="mt-2 text-lg text-muted-foreground">Welcome to your classroom portal.</p>
@@ -510,7 +510,7 @@ export default function EnrolledCoursePage() {
                         }
 
                         return (
-                             <div key={index} className="flex flex-col sm:flex-row items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
+                            <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0">{`S${index+1}`}</div>
                                <div className="flex-grow min-w-0">
                                  <h3 className="font-semibold truncate">{session.title}</h3>
@@ -575,7 +575,7 @@ export default function EnrolledCoursePage() {
                                                     <div className="mt-4 w-full">
                                                         <h4 className="text-center font-semibold mb-3">Available times on {format(date, 'PPP')}</h4>
                                                         {availableSlots.length > 0 ? (
-                                                        <div className="grid grid-cols-3 gap-2">
+                                                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                                                             {availableSlots.map(slot => (
                                                             <Button 
                                                                 key={slot.time} 
@@ -681,8 +681,10 @@ export default function EnrolledCoursePage() {
                        </div>
                        <div>
                            <Label>Invite Friends</Label>
-                            <Input value="https://ten-ten/join/C1sA2b" readOnly className="mt-2" />
-                            <Button variant="outline" size="sm" className="mt-2 w-full"><Share2 className="mr-2 h-4 w-4"/>Copy Link</Button>
+                           <div className="flex items-center gap-2 mt-2">
+                                <Input value="https://ten-ten/join/C1sA2b" readOnly />
+                                <Button variant="outline" size="icon"><Share2 className="h-4 w-4"/></Button>
+                           </div>
                        </div>
                         {isHost && (
                             <Button className="w-full !mt-6" onClick={handlePublishGroup}><ExternalLink className="mr-2 h-4 w-4"/> Publish to Join a Group page</Button>
