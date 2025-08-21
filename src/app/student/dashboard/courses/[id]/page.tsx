@@ -512,9 +512,9 @@ export default function EnrolledCoursePage() {
                         return (
                              <div key={index} className="flex flex-col sm:flex-row items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0">{`S${index+1}`}</div>
-                               <div className="flex-grow">
-                                 <h3 className="font-semibold">{session.title}</h3>
-                                 <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
+                               <div className="flex-grow min-w-0">
+                                 <h3 className="font-semibold truncate">{session.title}</h3>
+                                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{session.description}</p>
                                </div>
                                <div className="w-full sm:w-auto flex-shrink-0 sm:ml-4">
                                 {booking ? (
