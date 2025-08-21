@@ -230,7 +230,6 @@ export default function EnrolledCoursePage() {
   
   const hostStudentAppointment = useMemo(() => {
     if (courseAppointments.length === 0) return null;
-    // Find the appointment with the earliest ID, which represents the first booking
     return courseAppointments.sort((a, b) => a.id - b.id)[0];
   }, [courseAppointments]);
 
@@ -619,72 +618,139 @@ export default function EnrolledCoursePage() {
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
-                    <CardDescription>Share your experience to help other students.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
-                        <DialogTrigger asChild>
-                            <Button variant="outline">
-                                <Pencil className="mr-2 h-4 w-4" />
-                                Write a Review
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogHeader>
-                                <DialogTitle>Review: {course.title}</DialogTitle>
-                                <DialogDescription>Share your experience to help other students.</DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                                <div>
-                                    <Label>Your Rating</Label>
-                                    <div className="flex items-center gap-1 mt-2 text-amber-400">
-                                        {[...Array(5)].map((_, index) => {
-                                            const ratingValue = index + 1;
-                                            return (
-                                                <button 
-                                                    key={ratingValue}
-                                                    type="button"
-                                                    onClick={() => setRating(ratingValue)}
-                                                    onMouseEnter={() => setHoverRating(ratingValue)}
-                                                    onMouseLeave={() => setHoverRating(0)}
-                                                >
-                                                    <Star className={cn(
-                                                        "h-7 w-7 transition-colors",
-                                                        ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
-                                                    )} />
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                                <div>
-                                    <Label htmlFor="review-comment-dialog">Your Comment</Label>
-                                    <Textarea 
-                                        id="review-comment-dialog" 
-                                        placeholder="What did you like or dislike about this course?" 
-                                        className="mt-2 min-h-28"
-                                        value={reviewComment}
-                                        onChange={(e) => setReviewComment(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                            <DialogFooter>
-                                <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
-                                    {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
-                                    Submit Review
-                                </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                </CardContent>
-            </Card>
+             <div className="lg:hidden">
+                {course.costSplit?.enabled && (
+                    <Card>
+                       <CardHeader>
+                           <CardTitle className="font-headline flex items-center gap-2"><Users /> Group Details</CardTitle>
+                       </CardHeader>
+                       <CardContent className="space-y-4">
+                           <div>
+                                <Label>Payment Deadline</Label>
+                                <p className="font-semibold">{format(addDays(new Date(), 7), 'PPP')}</p>
+                                <p className="text-xs text-muted-foreground">Final payment is due on this date.</p>
+                           </div>
+                           <div>
+                               <Label>Who's In</Label>
+                                <div className="space-y-2 mt-2">
+                                    {groupMembers.map((member) => (
+                                        <div key={member.id} className="flex items-center gap-2 text-sm">
+                                           <Avatar className="h-6 w-6">
+                                               <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
+                                               <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
+                                           </Avatar>
+                                           <span>{member.name} {member.id === hostStudentAppointment?.studentId && '(Host)'}</span>
+                                        </div>
+                                    ))}
+                               </div>
+                           </div>
+                           <div>
+                               <Label>Invite Friends</Label>
+                               <div className="flex items-center gap-2 mt-2">
+                                    <Input value={`https://ten-ten/join/${course.id}`} readOnly />
+                                    <Button variant="outline" size="icon" onClick={handleCopy}><Copy className="h-4 w-4"/></Button>
+                               </div>
+                           </div>
+                            {isHost && (
+                                <Button className="w-full !mt-6" onClick={handlePublishGroup}><ExternalLink className="mr-2 h-4 w-4"/> Publish to Join a Group page</Button>
+                            )}
+                       </CardContent>
+                    </Card>
+                   )}
+                  <Card className="shadow-lg mt-8">
+                      <CardHeader>
+                          <CardTitle className="font-headline">Student Hub</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                         <Button variant="outline" className="w-full justify-start" asChild>
+                           <Link href="https://classroom.google.com/" target="_blank">
+                             <LinkIcon className="mr-2 h-4 w-4" /> Google Classroom
+                           </Link>
+                         </Button>
+                         <Button variant="outline" className="w-full justify-start" asChild>
+                           <Link href="https://zoom.us/" target="_blank">
+                             <Video className="mr-2 h-4 w-4" /> Zoom Meeting Info
+                           </Link>
+                         </Button>
+                         <div className="space-y-2 pt-2">
+                            <h4 className="font-semibold flex items-center gap-2 text-sm"><NotebookPen size={16}/> Teacher's Note</h4>
+                            <p className="text-sm text-muted-foreground p-3 bg-secondary rounded-md">
+                                Welcome, class! Please remember to complete the readings for Session 1 before our first meeting. I'm excited to get started!
+                            </p>
+                         </div>
+                      </CardContent>
+                  </Card>
+            </div>
+            
+            <div className="lg:hidden">
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
+                      <CardDescription>Share your experience to help other students.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+                          <DialogTrigger asChild>
+                              <Button variant="outline">
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Write a Review
+                              </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                              <DialogHeader>
+                                  <DialogTitle>Review: {course.title}</DialogTitle>
+                                  <DialogDescription>Share your experience to help other students.</DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-4 py-4">
+                                  <div>
+                                      <Label>Your Rating</Label>
+                                      <div className="flex items-center gap-1 mt-2 text-amber-400">
+                                          {[...Array(5)].map((_, index) => {
+                                              const ratingValue = index + 1;
+                                              return (
+                                                  <button 
+                                                      key={ratingValue}
+                                                      type="button"
+                                                      onClick={() => setRating(ratingValue)}
+                                                      onMouseEnter={() => setHoverRating(ratingValue)}
+                                                      onMouseLeave={() => setHoverRating(0)}
+                                                  >
+                                                      <Star className={cn(
+                                                          "h-7 w-7 transition-colors",
+                                                          ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
+                                                      )} />
+                                                  </button>
+                                              );
+                                          })}
+                                      </div>
+                                  </div>
+                                  <div>
+                                      <Label htmlFor="review-comment-dialog">Your Comment</Label>
+                                      <Textarea 
+                                          id="review-comment-dialog" 
+                                          placeholder="What did you like or dislike about this course?" 
+                                          className="mt-2 min-h-28"
+                                          value={reviewComment}
+                                          onChange={(e) => setReviewComment(e.target.value)}
+                                      />
+                                  </div>
+                              </div>
+                              <DialogFooter>
+                                  <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
+                                      {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                      Submit Review
+                                  </Button>
+                              </DialogFooter>
+                          </DialogContent>
+                      </Dialog>
+                  </CardContent>
+              </Card>
+            </div>
+
           </div>
 
           {/* Right Column (Sticky) */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 hidden lg:block">
             <div className="sticky top-24 space-y-6">
                {course.costSplit?.enabled && (
                 <Card>
@@ -745,6 +811,68 @@ export default function EnrolledCoursePage() {
                             Welcome, class! Please remember to complete the readings for Session 1 before our first meeting. I'm excited to get started!
                         </p>
                      </div>
+                  </CardContent>
+              </Card>
+               <Card>
+                  <CardHeader>
+                      <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
+                      <CardDescription>Share your experience to help other students.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+                          <DialogTrigger asChild>
+                              <Button variant="outline">
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Write a Review
+                              </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                              <DialogHeader>
+                                  <DialogTitle>Review: {course.title}</DialogTitle>
+                                  <DialogDescription>Share your experience to help other students.</DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-4 py-4">
+                                  <div>
+                                      <Label>Your Rating</Label>
+                                      <div className="flex items-center gap-1 mt-2 text-amber-400">
+                                          {[...Array(5)].map((_, index) => {
+                                              const ratingValue = index + 1;
+                                              return (
+                                                  <button 
+                                                      key={ratingValue}
+                                                      type="button"
+                                                      onClick={() => setRating(ratingValue)}
+                                                      onMouseEnter={() => setHoverRating(ratingValue)}
+                                                      onMouseLeave={() => setHoverRating(0)}
+                                                  >
+                                                      <Star className={cn(
+                                                          "h-7 w-7 transition-colors",
+                                                          ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
+                                                      )} />
+                                                  </button>
+                                              );
+                                          })}
+                                      </div>
+                                  </div>
+                                  <div>
+                                      <Label htmlFor="review-comment-dialog">Your Comment</Label>
+                                      <Textarea 
+                                          id="review-comment-dialog" 
+                                          placeholder="What did you like or dislike about this course?" 
+                                          className="mt-2 min-h-28"
+                                          value={reviewComment}
+                                          onChange={(e) => setReviewComment(e.target.value)}
+                                      />
+                                  </div>
+                              </div>
+                              <DialogFooter>
+                                  <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
+                                      {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                      Submit Review
+                                  </Button>
+                              </DialogFooter>
+                          </DialogContent>
+                      </Dialog>
                   </CardContent>
               </Card>
             </div>
