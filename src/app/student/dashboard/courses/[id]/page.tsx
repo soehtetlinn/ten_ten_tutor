@@ -406,7 +406,7 @@ export default function EnrolledCoursePage() {
   const handlePublishGroup = () => {
     if (!course || !student || !hostStudentAppointment) return;
 
-    const recruitingGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]');
+    const recruitingGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]' );
     
     // Avoid duplicate entries
     if (recruitingGroups.some((g: any) => g.courseId === course.id && g.hostStudentId === hostStudentAppointment.studentId)) {
@@ -523,7 +523,7 @@ export default function EnrolledCoursePage() {
                     {course.sessionPlan.map((session, index) => {
                         const booking = bookedSessions[index];
                         return (
-                           <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
+                           <div key={index} className="flex flex-col sm:flex-row items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0 w-8 text-center">{`S${index+1}`}</div>
                                <div className="flex-grow">
                                    <h3 className="font-semibold">{session.title}</h3>
@@ -618,6 +618,70 @@ export default function EnrolledCoursePage() {
                     })}
                 </CardContent>
             </Card>
+            <div className="lg:hidden">
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
+                      <CardDescription>Share your experience to help other students.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                      <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
+                          <DialogTrigger asChild>
+                              <Button variant="outline">
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  Write a Review
+                              </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                              <DialogHeader>
+                                  <DialogTitle>Review: {course.title}</DialogTitle>
+                                  <DialogDescription>Share your experience to help other students.</DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-4 py-4">
+                                  <div>
+                                      <Label>Your Rating</Label>
+                                      <div className="flex items-center gap-1 mt-2 text-amber-400">
+                                          {[...Array(5)].map((_, index) => {
+                                              const ratingValue = index + 1;
+                                              return (
+                                                  <button 
+                                                      key={ratingValue}
+                                                      type="button"
+                                                      onClick={() => setRating(ratingValue)}
+                                                      onMouseEnter={() => setHoverRating(ratingValue)}
+                                                      onMouseLeave={() => setHoverRating(0)}
+                                                  >
+                                                      <Star className={cn(
+                                                          "h-7 w-7 transition-colors",
+                                                          ratingValue <= (hoverRating || rating) ? 'fill-current' : 'fill-transparent stroke-current'
+                                                      )} />
+                                                  </button>
+                                              );
+                                          })}
+                                      </div>
+                                  </div>
+                                  <div>
+                                      <Label htmlFor="review-comment-dialog">Your Comment</Label>
+                                      <Textarea 
+                                          id="review-comment-dialog" 
+                                          placeholder="What did you like or dislike about this course?" 
+                                          className="mt-2 min-h-28"
+                                          value={reviewComment}
+                                          onChange={(e) => setReviewComment(e.target.value)}
+                                      />
+                                  </div>
+                              </div>
+                              <DialogFooter>
+                                  <Button onClick={handleSubmitReview} disabled={isSubmittingReview}>
+                                      {isSubmittingReview && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                      Submit Review
+                                  </Button>
+                              </DialogFooter>
+                          </DialogContent>
+                      </Dialog>
+                  </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Right Column (Sticky on LG) / Bottom on mobile */}
@@ -650,9 +714,9 @@ export default function EnrolledCoursePage() {
                        </div>
                        <div>
                            <Label>Invite Friends</Label>
-                           <div className="flex items-center gap-2 mt-2">
-                                <Input value={`https://ten-ten/join/${course.id}`} readOnly />
-                                <Button variant="outline" size="icon" onClick={handleCopy}><Copy className="h-4 w-4"/></Button>
+                           <div className="flex flex-col sm:flex-row items-center gap-2 mt-2">
+                                <Input value={`https://ten-ten/join/${course?.id}`} readOnly className="flex-grow"/>
+                                <Button variant="outline" size="icon" onClick={handleCopy} className="flex-shrink-0"><Copy className="h-4 w-4"/></Button>
                            </div>
                        </div>
                         {isHost && (
@@ -684,7 +748,7 @@ export default function EnrolledCoursePage() {
                      </div>
                   </CardContent>
               </Card>
-               <Card>
+               <Card className="hidden lg:block">
                   <CardHeader>
                       <CardTitle className="font-headline flex items-center gap-2"><Star/> Leave a Review</CardTitle>
                       <CardDescription>Share your experience to help other students.</CardDescription>
