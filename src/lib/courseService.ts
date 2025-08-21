@@ -99,6 +99,7 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         reviews: [],
         averageRating: 0,
         reviewCount: 0,
+        depositAmountUSD: 20, // Default deposit amount
         costSplit: courseData.costSplit || { enabled: false, maxStudents: 1 },
     };
     

@@ -12,7 +12,7 @@ export async function getStudentById(id: string): Promise<Student | null> {
   const studentSnap = await getDoc(studentDocRef);
 
   if (studentSnap.exists()) {
-    return { id: studentSnap.id, ...studentSnap.data() } as Student;
+    return { id: studentSnap.id, ...studentSnap.data(), userType: 'student' } as Student;
   } else {
     return null;
   }
@@ -27,6 +27,7 @@ export async function createStudent(uid: string, data: { name: string; email: st
         avatarUrl: `https://placehold.co/100x100.png`,
         learningGoals: "",
         timezone: 'Asia/Yangon',
+        userType: 'student',
     };
 
     await setDoc(studentDocRef, newStudentData);

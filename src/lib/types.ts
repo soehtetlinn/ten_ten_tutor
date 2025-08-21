@@ -29,6 +29,7 @@ export type Student = {
   learningGoals?: string;
   timezone: string;
   fcmToken?: string;
+  userType?: 'student' | 'instructor';
 }
 
 export type TimeRange = { from: string; to: string };
@@ -108,6 +109,7 @@ export type Course = {
   priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
   pricingTiers?: PricingTier[];
   costSplit?: CostSplit;
+  depositAmountUSD?: number;
   format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
   schedule?: CourseSchedule;
   category: string; 
