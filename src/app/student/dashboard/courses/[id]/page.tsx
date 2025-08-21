@@ -236,25 +236,28 @@ export default function EnrolledCoursePage() {
   }, [date, course?.instructor, displayTimezone]);
   
   const groupMembers = useMemo(() => {
-      if (!allAppointments.length || !course) return [student].filter((s): s is Student => s !== null);
-      
-      const memberIds = new Set<string>();
-      
-      allAppointments.forEach(appt => {
-        if (appt.courseId === course.id) {
-           memberIds.add(appt.studentId);
+    if (!course || !student) return [];
+
+    const memberMap = new Map<string, { id: string, name: string, avatarUrl: string }>();
+
+    // Ensure the current user (the host) is always in the list
+    memberMap.set(student.id, {
+        id: student.id,
+        name: student.name,
+        avatarUrl: student.avatarUrl || 'https://placehold.co/100x100.png'
+    });
+
+    allAppointments.forEach(appt => {
+        if (appt.courseId === course.id && !memberMap.has(appt.studentId)) {
+            memberMap.set(appt.studentId, {
+                id: appt.studentId,
+                name: appt.studentName,
+                avatarUrl: appt.studentAvatar
+            });
         }
-      });
-      
-      // In a real app you'd fetch student profiles for these IDs
-      return Array.from(memberIds).map(id => {
-          const matchingAppt = allAppointments.find(a => a.studentId === id);
-          return {
-            id: id,
-            name: matchingAppt?.studentName || 'A Student',
-            avatarUrl: matchingAppt?.studentAvatar || 'https://placehold.co/100x100.png',
-          }
-      })
+    });
+    
+    return Array.from(memberMap.values());
   }, [allAppointments, course, student]);
 
   useEffect(() => {
