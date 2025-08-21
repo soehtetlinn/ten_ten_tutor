@@ -7,11 +7,11 @@ import { getCourseById, addReviewToCourse } from '@/lib/courseService';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users, ExternalLink, Share2 } from 'lucide-react';
+import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users, ExternalLink, Share2, Copy } from 'lucide-react';
 import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub, compareAsc } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
@@ -476,6 +476,11 @@ export default function EnrolledCoursePage() {
         toast({ title: "Submission Failed", description: "Could not submit your review.", variant: "destructive" });
     }
   }
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(`https://ten-ten/join/${course?.id}`);
+    toast({ title: "Link Copied!", description: "The invite link has been copied to your clipboard."});
+  }
   
   if (!isClient) {
     return (
@@ -509,16 +514,14 @@ export default function EnrolledCoursePage() {
           {/* Main Column */}
           <div className="lg:col-span-2 space-y-8">
             <Card>
-                <CardHeader><CardTitle className="font-headline flex items-center gap-2"><BookOpen/> Session Plan & Scheduling</CardTitle></CardHeader>
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2">
+                        <BookOpen/> Session Plan & Scheduling
+                    </CardTitle>
+                </CardHeader>
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => {
                         const booking = bookedSessions[index];
-                        
-                        let displayDateTime = '';
-                        if (booking) {
-                            displayDateTime = `${formatTz(booking.date, 'MMM d, p', { timeZone: displayTimezone })}`;
-                        }
-
                         return (
                             <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0 w-8 text-center">{`S${index+1}`}</div>
@@ -533,7 +536,7 @@ export default function EnrolledCoursePage() {
                                             <div className="flex flex-col gap-2 items-center sm:items-end">
                                                 <div className="flex items-center justify-center sm:justify-end gap-2 text-green-500 font-semibold text-sm p-2 rounded-md bg-green-500/10">
                                                     <CheckCircle size={16}/>
-                                                    <span>Booked: {displayDateTime}</span>
+                                                    <span>Booked: {formatTz(booking.date, 'MMM d, p', { timeZone: displayTimezone })}</span>
                                                 </div>
                                                 <Button size="sm" variant="default" className="w-full"><Video size={16} className="mr-2"/> Join Call</Button>
                                             </div>
@@ -541,7 +544,7 @@ export default function EnrolledCoursePage() {
                                             <div className="flex flex-col gap-2 items-center sm:items-end">
                                                 <div className="flex items-center justify-center sm:justify-end gap-2 text-amber-500 font-semibold text-sm p-2 rounded-md bg-amber-500/10">
                                                     <Clock size={16}/>
-                                                    <span>Pending: {displayDateTime}</span>
+                                                    <span>Pending: {formatTz(booking.date, 'MMM d, p', { timeZone: displayTimezone })}</span>
                                                 </div>
                                                  <div className="flex gap-2 w-full">
                                                     <Button size="sm" variant="destructive" onClick={() => handleCancelRequest(index)} className="w-full">Cancel</Button>
@@ -712,7 +715,7 @@ export default function EnrolledCoursePage() {
                            <Label>Invite Friends</Label>
                            <div className="flex items-center gap-2 mt-2">
                                 <Input value={`https://ten-ten/join/${course.id}`} readOnly />
-                                <Button variant="outline" size="icon"><Share2 className="h-4 w-4"/></Button>
+                                <Button variant="outline" size="icon" onClick={handleCopy}><Copy className="h-4 w-4"/></Button>
                            </div>
                        </div>
                         {isHost && (
