@@ -8,14 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { CheckCircle, BookOpen, Download, MessageSquare, Video, Clock, ArrowRight, ChevronLeft, ChevronRight, Link as LinkIcon, NotebookPen, Loader2, Pencil, Star, Users, ExternalLink, Share2 } from 'lucide-react';
-import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub } from 'date-fns';
+import { format, startOfDay, getDay, addDays, startOfWeek, setHours, setMinutes, isEqual, addMinutes, startOfHour, parse, parseISO, isBefore, add, sub, compareAsc } from 'date-fns';
 import { format as formatTz, toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import type { Course, TimeRange, Student, Instructor, Review, SessionBooking } from '@/lib/types';
+import type { Course, TimeRange, Student, Instructor, Review, SessionBooking, RawAppointment } from '@/lib/types';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getStudentById } from '@/lib/studentService';
@@ -123,19 +123,6 @@ function calculateAvailableSlots(
   return uniqueSlots.sort((a,b) => a.date.getTime() - b.date.getTime());
 }
 
-type RawAppointment = {
-    id: number;
-    courseId: string;
-    courseTitle: string;
-    studentId: string;
-    studentName: string;
-    studentAvatar: string;
-    date: string;
-    time: string;
-    status: 'pending' | 'confirmed' | 'declined';
-    studentTimezone: string;
-}
-
 export default function EnrolledCoursePage() {
   const params = useParams();
   const id = params.id as string;
@@ -234,23 +221,33 @@ export default function EnrolledCoursePage() {
     if (!date || !course?.instructor) return [];
     return calculateAvailableSlots(date, course.instructor, displayTimezone);
   }, [date, course?.instructor, displayTimezone]);
+
+  const courseAppointments = useMemo(() => {
+    if (!course) return [];
+    return allAppointments.filter(appt => appt.courseId === course.id);
+  }, [allAppointments, course]);
   
+  const hostStudentAppointment = useMemo(() => {
+    if (courseAppointments.length === 0) return null;
+    // Find the appointment with the earliest ID, which represents the first booking
+    return courseAppointments.sort((a, b) => a.id - b.id)[0];
+  }, [courseAppointments]);
+
   const groupMembers = useMemo(() => {
-    if (!course || !student) return [];
+    if (!course || !hostStudentAppointment) return [];
 
     const memberMap = new Map<string, { id: string, name: string, avatarUrl: string }>();
 
-    // Prioritize the current user (host)
-    if (student) {
-        memberMap.set(student.id, {
-            id: student.id,
-            name: student.name,
-            avatarUrl: student.avatarUrl || 'https://placehold.co/100x100.png'
-        });
-    }
-
-    allAppointments.forEach(appt => {
-        if (appt.courseId === course.id && !memberMap.has(appt.studentId)) {
+    // Add host first
+    memberMap.set(hostStudentAppointment.studentId, {
+      id: hostStudentAppointment.studentId,
+      name: hostStudentAppointment.studentName,
+      avatarUrl: hostStudentAppointment.studentAvatar
+    });
+    
+    // Add other members
+    courseAppointments.forEach(appt => {
+        if (!memberMap.has(appt.studentId)) {
             memberMap.set(appt.studentId, {
                 id: appt.studentId,
                 name: appt.studentName,
@@ -260,7 +257,7 @@ export default function EnrolledCoursePage() {
     });
     
     return Array.from(memberMap.values());
-  }, [allAppointments, course, student]);
+  }, [course, courseAppointments, hostStudentAppointment]);
 
   useEffect(() => {
     const checkAppointments = () => {
@@ -406,23 +403,23 @@ export default function EnrolledCoursePage() {
   }
 
   const handlePublishGroup = () => {
-    if (!course || !student) return;
+    if (!course || !student || !hostStudentAppointment) return;
 
     const recruitingGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]');
     
     // Avoid duplicate entries
-    if (recruitingGroups.some((g: any) => g.courseId === course.id && g.hostStudentId === student.id)) {
+    if (recruitingGroups.some((g: any) => g.courseId === course.id && g.hostStudentId === hostStudentAppointment.studentId)) {
         toast({ title: "Already Published", description: "This group is already listed." });
         return;
     }
 
     const newRecruitingGroup = {
-      id: `group-${course.id}-${student.id}`,
+      id: `group-${course.id}-${hostStudentAppointment.studentId}`,
       courseId: course.id,
       courseTitle: course.title,
       department: course.department,
-      hostStudentName: student.name,
-      hostStudentId: student.id,
+      hostStudentName: hostStudentAppointment.studentName,
+      hostStudentId: hostStudentAppointment.studentId,
       spotsFilled: groupMembers.length,
       spotsTotal: course.costSplit?.maxStudents || 1,
     };
@@ -495,7 +492,7 @@ export default function EnrolledCoursePage() {
   }
 
   const { instructor } = course;
-  const isHost = user && student && groupMembers[0]?.id === student.id;
+  const isHost = user && hostStudentAppointment?.studentId === user.uid;
 
 
   return (
@@ -682,13 +679,13 @@ export default function EnrolledCoursePage() {
                        <div>
                            <Label>Who's In</Label>
                             <div className="space-y-2 mt-2">
-                                {groupMembers.map((member: any) => (
+                                {groupMembers.map((member) => (
                                     <div key={member.id} className="flex items-center gap-2 text-sm">
                                        <Avatar className="h-6 w-6">
                                            <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
                                            <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
                                        </Avatar>
-                                       <span>{member.name} {member.id === student?.id && isHost && '(Host)'}</span>
+                                       <span>{member.name} {member.id === hostStudentAppointment?.studentId && '(Host)'}</span>
                                     </div>
                                 ))}
                            </div>
@@ -696,7 +693,7 @@ export default function EnrolledCoursePage() {
                        <div>
                            <Label>Invite Friends</Label>
                            <div className="flex items-center gap-2 mt-2">
-                                <Input value="https://ten-ten/join/C1sA2b" readOnly />
+                                <Input value={`https://ten-ten/join/${course.id}`} readOnly />
                                 <Button variant="outline" size="icon"><Share2 className="h-4 w-4"/></Button>
                            </div>
                        </div>
