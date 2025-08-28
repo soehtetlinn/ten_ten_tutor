@@ -23,6 +23,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { courseTags } from "@/lib/course-categories";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Topic title is required."),
@@ -156,8 +157,8 @@ export default function AddTutoringBundlePage() {
                       control={form.control}
                       name="tags"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Tags</FormLabel>
+                        <FormItem>
+                            <FormLabel>Tags</FormLabel>
                             <Popover>
                                <PopoverTrigger asChild>
                                 <FormControl>
@@ -176,17 +177,18 @@ export default function AddTutoringBundlePage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-0" side="bottom" align="start">
+                                <PopoverContent className="w-full p-0" align="start">
                                     <Command>
                                         <CommandInput placeholder="Search tags..." />
                                         <CommandEmpty>No tag found.</CommandEmpty>
                                         <CommandGroup>
+                                          <ScrollArea className="h-48">
                                             {courseTags.map((tag) => (
                                             <CommandItem
                                                 value={tag}
                                                 key={tag}
                                                 onSelect={() => {
-                                                    const currentValue = field.value || [];
+                                                    const currentValue = form.getValues("tags") || [];
                                                     const isSelected = currentValue.includes(tag);
                                                     const newValue = isSelected
                                                         ? currentValue.filter((t) => t !== tag)
@@ -203,6 +205,7 @@ export default function AddTutoringBundlePage() {
                                                 {tag}
                                             </CommandItem>
                                             ))}
+                                          </ScrollArea>
                                         </CommandGroup>
                                     </Command>
                                 </PopoverContent>

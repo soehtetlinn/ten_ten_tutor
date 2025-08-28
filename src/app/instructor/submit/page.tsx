@@ -27,6 +27,7 @@ import { format } from "date-fns";
 import { courseTags } from "@/lib/course-categories";
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -229,7 +230,7 @@ export default function SubmitCoursePage() {
                       control={form.control}
                       name="tags"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col">
+                        <FormItem>
                           <FormLabel>Tags</FormLabel>
                             <Popover>
                                <PopoverTrigger asChild>
@@ -249,17 +250,18 @@ export default function SubmitCoursePage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-0" side="bottom" align="start">
+                                <PopoverContent className="w-full p-0" align="start">
                                     <Command>
                                         <CommandInput placeholder="Search tags..." />
                                         <CommandEmpty>No tag found.</CommandEmpty>
                                         <CommandGroup>
+                                          <ScrollArea className="h-48">
                                             {courseTags.map((tag) => (
                                             <CommandItem
                                                 value={tag}
                                                 key={tag}
                                                 onSelect={() => {
-                                                    const currentValue = field.value || [];
+                                                    const currentValue = form.getValues("tags") || [];
                                                     const isSelected = currentValue.includes(tag);
                                                     const newValue = isSelected
                                                         ? currentValue.filter((t) => t !== tag)
@@ -276,6 +278,7 @@ export default function SubmitCoursePage() {
                                                 {tag}
                                             </CommandItem>
                                             ))}
+                                          </ScrollArea>
                                         </CommandGroup>
                                     </Command>
                                 </PopoverContent>

@@ -24,6 +24,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -206,9 +207,9 @@ export default function AdminSubmitCoursePage() {
                       control={form.control}
                       name="tags"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Tags</FormLabel>
-                            <Popover>
+                        <FormItem>
+                           <FormLabel>Tags</FormLabel>
+                             <Popover>
                                <PopoverTrigger asChild>
                                 <FormControl>
                                     <Button
@@ -226,33 +227,35 @@ export default function AdminSubmitCoursePage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-0" side="bottom" align="start">
+                                <PopoverContent className="w-full p-0" align="start">
                                     <Command>
                                         <CommandInput placeholder="Search tags..." />
                                         <CommandEmpty>No tag found.</CommandEmpty>
                                         <CommandGroup>
-                                            {courseTags.map((tag) => (
-                                            <CommandItem
-                                                value={tag}
-                                                key={tag}
-                                                onSelect={() => {
-                                                    const currentValue = field.value || [];
-                                                    const isSelected = currentValue.includes(tag);
-                                                    const newValue = isSelected
-                                                        ? currentValue.filter((t) => t !== tag)
-                                                        : [...currentValue, tag];
-                                                    form.setValue("tags", newValue, { shouldValidate: true });
-                                                }}
-                                            >
-                                                <Check
-                                                className={cn(
-                                                    "mr-2 h-4 w-4",
-                                                    (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
-                                                )}
-                                                />
-                                                {tag}
-                                            </CommandItem>
-                                            ))}
+                                            <ScrollArea className="h-48">
+                                                {courseTags.map((tag) => (
+                                                    <CommandItem
+                                                        value={tag}
+                                                        key={tag}
+                                                        onSelect={() => {
+                                                            const currentValue = form.getValues("tags") || [];
+                                                            const isSelected = currentValue.includes(tag);
+                                                            const newValue = isSelected
+                                                                ? currentValue.filter((t) => t !== tag)
+                                                                : [...currentValue, tag];
+                                                            form.setValue("tags", newValue, { shouldValidate: true });
+                                                        }}
+                                                    >
+                                                        <Check
+                                                        className={cn(
+                                                            "mr-2 h-4 w-4",
+                                                            (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                        />
+                                                        {tag}
+                                                    </CommandItem>
+                                                ))}
+                                            </ScrollArea>
                                         </CommandGroup>
                                     </Command>
                                 </PopoverContent>
