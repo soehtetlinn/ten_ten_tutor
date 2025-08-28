@@ -94,9 +94,7 @@ export default function SettingsPage() {
       setIsFetchingProfile(true);
       if (currentUser) {
         setUser(currentUser);
-        if (!instructor || instructor.id !== currentUser.uid) { // Only fetch if user changes or no instructor is loaded
-            await fetchProfile(currentUser);
-        }
+        await fetchProfile(currentUser);
       } else {
         setUser(null);
         setInstructor(null);
@@ -107,7 +105,7 @@ export default function SettingsPage() {
     const unsubscribe = onAuthStateChanged(auth, processUser);
     
     return () => unsubscribe();
-  }, [fetchProfile, instructor]);
+  }, [fetchProfile]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -125,23 +123,31 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     
     try {
-        let newAvatarUrl = instructor?.avatarUrl;
-
-        if (avatarFile) {
-            newAvatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
-        }
-
         const updatedData = {
             ...data,
-            avatarUrl: newAvatarUrl,
+            avatarUrl: instructor?.avatarUrl, // Keep existing avatar url for now
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
-        
+
+        // Update the profile with text data first
         await updateInstructorProfile(user.uid, updatedData);
 
-        // Optimistically update the local state instead of re-fetching
-        setInstructor(prev => prev ? { ...prev, ...updatedData } : null);
+        // Then, if there's a new avatar, upload it in the background
+        if (avatarFile) {
+            uploadInstructorAvatar(user.uid, avatarFile).then(newAvatarUrl => {
+                // Once uploaded, update the profile again with the new URL
+                updateInstructorProfile(user.uid, { avatarUrl: newAvatarUrl });
+                // We can also update the local state for immediate feedback if needed
+                 setInstructor(prev => prev ? { ...prev, avatarUrl: newAvatarUrl } : null);
+            }).catch(error => {
+                console.error("Avatar upload failed:", error);
+                toast({ title: "Avatar Upload Failed", description: "Your profile was saved, but the new picture could not be uploaded.", variant: "destructive" });
+            });
+        }
+        
+        // Optimistically update the local state with text changes
+        setInstructor(prev => prev ? { ...prev, ...updatedData, avatarUrl: avatarPreview || prev.avatarUrl } : null);
 
         toast({
           title: "Profile Updated!",
@@ -206,9 +212,10 @@ export default function SettingsPage() {
                       <AvatarFallback>{instructor?.name.substring(0, 2)}</AvatarFallback>
                     </Avatar>
                     <FormControl>
-                      <Input type="file" accept="image/*" onChange={handleAvatarChange} className="max-w-xs" />
+                      <Input type="file" accept="image/jpeg, image/png" onChange={handleAvatarChange} className="max-w-xs" />
                     </FormControl>
                   </div>
+                   <FormDescription>Recommended: JPG or PNG, square aspect ratio.</FormDescription>
                 </FormItem>
                 <FormField
                     control={form.control}
