@@ -1,4 +1,3 @@
-
 // src/app/courses/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
@@ -58,7 +57,7 @@ function CoursesPageContent() {
                           course.subtitle.toLowerCase().includes(searchTerm.toLowerCase());
       
       const tagsMatch = selectedTags.length === 0 ||
-                        selectedTags.some(tag => course.tags?.includes(tag));
+                        selectedTags.every(tag => course.tags?.includes(tag));
 
       return searchMatch && tagsMatch;
     });

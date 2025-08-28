@@ -1,4 +1,3 @@
-
 // src/app/tutoring/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
@@ -6,22 +5,24 @@ import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
-import { BookUser } from 'lucide-react';
+import { BookUser, Check, ChevronsUpDown, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { courseCategories } from '@/lib/course-categories';
+import { courseTags } from '@/lib/course-categories';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 function TutoringPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   useEffect(() => {
     async function fetchData() {
@@ -42,20 +43,24 @@ function TutoringPageContent() {
   
   // Effect to update filters when URL search param changes
   useEffect(() => {
-      const subjectParam = searchParams.get('subject') || 'all';
-      setSubject(subjectParam);
+      const tagsFromUrl = searchParams.get('tags');
+      if (tagsFromUrl) {
+          setSelectedTags(tagsFromUrl.split(','));
+      }
   }, [searchParams]);
 
   const filteredCourses = useMemo(() => {
     return courses.filter(course => {
-      return (
-        (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-         course.subtitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-         course.instructor.name.toLowerCase().includes(searchTerm.toLowerCase())) &&
-        (subject === 'all' || course.subject === subject)
-      );
+      const searchMatch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          course.subtitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          course.instructor.name.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const tagsMatch = selectedTags.length === 0 ||
+                        selectedTags.every(tag => course.tags?.includes(tag));
+
+      return searchMatch && tagsMatch;
     });
-  }, [courses, searchTerm, subject]);
+  }, [courses, searchTerm, selectedTags]);
   
 
   const CourseSkeleton = () => (
@@ -79,23 +84,67 @@ function TutoringPageContent() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="All Subjects" />
-                        </SelectTrigger>
-                        <SelectContent>
-                             <SelectItem value="all">All Subjects</SelectItem>
-                            {Object.entries(courseCategories).map(([category, subjects]) => (
-                                <SelectGroup key={category}>
-                                    <SelectLabel className="text-base font-bold mt-2">{category}</SelectLabel>
-                                    {subjects.map(sub => (
-                                        <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                role="combobox"
+                                className="w-full justify-between"
+                            >
+                                <span className="truncate">
+                                    {selectedTags.length > 0 ? `${selectedTags.length} tags selected` : "Filter by tags..."}
+                                </span>
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <Command>
+                                <CommandInput placeholder="Search tags..." />
+                                <CommandEmpty>No tags found.</CommandEmpty>
+                                <CommandGroup>
+                                    {courseTags.map((tag) => (
+                                        <CommandItem
+                                            key={tag}
+                                            value={tag}
+                                            onSelect={() => {
+                                                const isSelected = selectedTags.includes(tag);
+                                                if (isSelected) {
+                                                    setSelectedTags(selectedTags.filter((t) => t !== tag));
+                                                } else {
+                                                    setSelectedTags([...selectedTags, tag]);
+                                                }
+                                            }}
+                                        >
+                                            <Check
+                                                className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    selectedTags.includes(tag) ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                            {tag}
+                                        </CommandItem>
                                     ))}
-                                </SelectGroup>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                                </CommandGroup>
+                            </Command>
+                        </PopoverContent>
+                    </Popover>
                 </div>
+                {selectedTags.length > 0 && (
+                <div className="pt-4 flex flex-wrap gap-2 items-center">
+                    {selectedTags.map(tag => (
+                        <Badge key={tag} variant="secondary" className="pr-1">
+                            {tag}
+                            <button
+                                onClick={() => setSelectedTags(selectedTags.filter(t => t !== tag))}
+                                className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            >
+                                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                            </button>
+                        </Badge>
+                    ))}
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="h-auto py-0.5 px-2 text-xs">Clear all</Button>
+                </div>
+            )}
             </CardContent>
         </Card>
 
