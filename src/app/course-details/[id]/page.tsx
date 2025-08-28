@@ -140,6 +140,7 @@ export default function PublicCourseDetailPage() {
   const groupId = searchParams.get('group');
 
   const [user, setUser] = useState<User | null>(null);
+  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [student, setStudent] = useState<Student | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
@@ -150,9 +151,16 @@ export default function PublicCourseDetailPage() {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        const fetchedStudent = await getStudentById(currentUser.uid);
-        setStudent(fetchedStudent);
+        const type = localStorage.getItem(`userType_${currentUser.uid}`);
+        setUserType(type === 'instructor' ? 'instructor' : 'student');
+        if (type === 'student') {
+          const fetchedStudent = await getStudentById(currentUser.uid);
+          setStudent(fetchedStudent);
+        } else {
+          setStudent(null);
+        }
       } else {
+        setUserType(null);
         setStudent(null);
       }
     });
@@ -183,6 +191,15 @@ export default function PublicCourseDetailPage() {
 
   const handleEnrollmentAction = () => {
     if (!course) return;
+
+    if (userType === 'instructor') {
+        toast({
+            title: "Action Not Allowed",
+            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
+            variant: "destructive"
+        });
+        return;
+    }
     
     if (!user || !student) {
         toast({
@@ -191,15 +208,6 @@ export default function PublicCourseDetailPage() {
             variant: "destructive"
         });
         router.push('/student/login');
-        return;
-    }
-
-    if (student.userType === 'instructor') {
-        toast({
-            title: "Action Not Allowed",
-            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
-            variant: "destructive"
-        });
         return;
     }
     
@@ -295,7 +303,7 @@ export default function PublicCourseDetailPage() {
                 {course.sessionPlan.map((session, index) => (
                     <li key={index} className="flex items-start">
                         <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
-                        <span className="min-w-0"><span className="font-semibold break-words">{session.title}:</span> <span className="break-words">{session.description}</span></span>
+                        <div className="min-w-0"><span className="font-semibold break-words">{session.title}:</span> <span className="break-words">{session.description}</span></div>
                     </li>
                 ))}
                 </ul>
