@@ -110,28 +110,29 @@ export default function AdminEditInstructorPage() {
     setIsSubmitting(true);
     
     try {
-        let avatarUrlToSave = instructor?.avatarUrl;
-        if (avatarFile) {
-          avatarUrlToSave = await uploadInstructorAvatar(instructorId, avatarFile);
-        }
-
-        const updatedData = {
+        const textData = {
             ...data,
-            avatarUrl: avatarUrlToSave,
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
 
-        await updateInstructorProfile(instructorId, updatedData);
+        // First, save the text data immediately
+        await updateInstructorProfile(instructorId, textData);
+
+        // Then, handle the avatar upload in the background
+        if (avatarFile) {
+            const avatarUrl = await uploadInstructorAvatar(instructorId, avatarFile);
+            await updateInstructorProfile(instructorId, { avatarUrl });
+            // Manually update local state to reflect new avatar instantly
+             setInstructor(prev => (prev ? { ...prev, avatarUrl } : null));
+        }
         
         toast({
           title: "Profile Updated!",
           description: `Changes to ${data.name}'s profile have been saved.`,
         });
         
-        setAvatarFile(null); // Clear file after successful upload
-        // Manually update local state to reflect changes instantly
-        setInstructor(prev => (prev ? { ...prev, ...updatedData, avatarUrl: avatarUrlToSave || prev.avatarUrl } : null));
+        setAvatarFile(null); // Clear file after processing
 
         router.push('/admin/dashboard/instructors');
     } catch (error) {

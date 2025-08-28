@@ -123,32 +123,33 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     
     try {
-        let avatarUrlToSave = instructor?.avatarUrl;
-
-        // If a new avatar file is selected, upload it first.
-        if (avatarFile) {
-            avatarUrlToSave = await uploadInstructorAvatar(user.uid, avatarFile);
-        }
-
-        const updatedData = {
+        const textData = {
             ...data,
-            avatarUrl: avatarUrlToSave,
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
 
-        // Update the profile with all data, including the new avatar URL if it was uploaded.
-        await updateInstructorProfile(user.uid, updatedData);
+        // First, save the text data immediately
+        await updateInstructorProfile(user.uid, textData);
+        
+        // Update local state for text fields
+        setInstructor(prev => (prev ? { ...prev, ...textData } : null));
 
-        // Update local state to reflect changes immediately.
-        setInstructor(prev => prev ? { ...prev, ...updatedData } : null);
-        if(avatarUrlToSave) setAvatarPreview(avatarUrlToSave);
-        setAvatarFile(null); // Clear the file after successful upload.
+        // Then, handle the avatar upload in the background
+        if (avatarFile) {
+            const avatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
+            await updateInstructorProfile(user.uid, { avatarUrl });
+             // Update local state for avatar
+            setAvatarPreview(avatarUrl);
+            setInstructor(prev => (prev ? { ...prev, avatarUrl } : null));
+        }
 
         toast({
           title: "Profile Updated!",
           description: "Your changes have been saved successfully.",
         });
+        
+        setAvatarFile(null); // Clear the file after processing
     } catch (error) {
         console.error("Failed to update profile", error);
         toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
