@@ -191,7 +191,7 @@ export default function AddTutoringBundlePage() {
                                                     const newValue = isSelected
                                                         ? currentValue.filter((t) => t !== tag)
                                                         : [...currentValue, tag];
-                                                    form.setValue("tags", newValue);
+                                                    form.setValue("tags", newValue, { shouldValidate: true });
                                                 }}
                                             >
                                                 <Check

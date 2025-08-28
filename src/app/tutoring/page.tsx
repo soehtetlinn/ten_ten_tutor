@@ -106,12 +106,12 @@ function TutoringPageContent() {
                                         <CommandItem
                                             key={tag}
                                             value={tag}
-                                            onSelect={() => {
-                                                const isSelected = selectedTags.includes(tag);
+                                            onSelect={(currentValue) => {
+                                                const isSelected = selectedTags.includes(currentValue);
                                                 if (isSelected) {
-                                                    setSelectedTags(selectedTags.filter((t) => t !== tag));
+                                                    setSelectedTags(selectedTags.filter((t) => t !== currentValue));
                                                 } else {
-                                                    setSelectedTags([...selectedTags, tag]);
+                                                    setSelectedTags([...selectedTags, currentValue]);
                                                 }
                                             }}
                                         >

@@ -152,61 +152,63 @@ export default function AddPrivateCoursePage() {
                     <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Course Title</FormLabel><FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Course Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your course" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     
-                     <FormField
+                    <FormField
                       control={form.control}
                       name="tags"
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
                           <FormLabel>Tags</FormLabel>
-                            <Popover>
-                               <PopoverTrigger asChild>
-                                <FormControl>
-                                    <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    className={cn(
-                                        "w-full justify-between",
-                                        !field.value?.length && "text-muted-foreground"
-                                    )}
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className={cn(
+                                    "w-full justify-between",
+                                    !field.value?.length && "text-muted-foreground"
+                                  )}
+                                >
+                                  {field.value?.length > 0
+                                    ? `${field.value.length} selected`
+                                    : "Select tags"}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-full p-0">
+                              <Command>
+                                <CommandInput placeholder="Search tags..." />
+                                <CommandEmpty>No tag found.</CommandEmpty>
+                                <CommandGroup>
+                                  {courseTags.map((tag) => (
+                                    <CommandItem
+                                      value={tag}
+                                      key={tag}
+                                      onSelect={() => {
+                                        const currentValue = field.value || [];
+                                        const isSelected = currentValue.includes(tag);
+                                        const newValue = isSelected
+                                          ? currentValue.filter((t) => t !== tag)
+                                          : [...currentValue, tag];
+                                        form.setValue("tags", newValue, { shouldValidate: true });
+                                      }}
                                     >
-                                    {field.value?.length > 0
-                                        ? `${field.value.length} selected`
-                                        : "Select tags"}
-                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-full p-0">
-                                    <Command>
-                                        <CommandInput placeholder="Search tags..." />
-                                        <CommandEmpty>No tag found.</CommandEmpty>
-                                        <CommandGroup>
-                                            {courseTags.map((tag) => (
-                                            <CommandItem
-                                                value={tag}
-                                                key={tag}
-                                                onSelect={() => {
-                                                    const currentValue = field.value || [];
-                                                    const isSelected = currentValue.includes(tag);
-                                                    const newValue = isSelected
-                                                        ? currentValue.filter((t) => t !== tag)
-                                                        : [...currentValue, tag];
-                                                    form.setValue("tags", newValue);
-                                                }}
-                                            >
-                                                <Check
-                                                className={cn(
-                                                    "mr-2 h-4 w-4",
-                                                    (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
-                                                )}
-                                                />
-                                                {tag}
-                                            </CommandItem>
-                                            ))}
-                                        </CommandGroup>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          (field.value || []).includes(tag)
+                                            ? "opacity-100"
+                                            : "opacity-0"
+                                        )}
+                                      />
+                                      {tag}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
                           <FormDescription>
                             Select one or more tags that best describe your course.
                           </FormDescription>
