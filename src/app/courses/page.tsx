@@ -56,7 +56,7 @@ function CoursesPageContent() {
                           course.subtitle.toLowerCase().includes(searchTerm.toLowerCase());
       
       const tagsMatch = selectedTags.length === 0 ||
-                        selectedTags.every(tag => course.tags?.includes(tag));
+                        selectedTags.some(tag => course.tags?.includes(tag));
 
       return searchMatch && tagsMatch;
     });
