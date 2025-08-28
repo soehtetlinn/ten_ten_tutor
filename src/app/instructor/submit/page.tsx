@@ -15,7 +15,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
 import { getInstructorById } from "@/lib/instructorService";
-import { Loader2, PlusCircle, Trash2, CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, CalendarIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -25,8 +25,6 @@ import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { courseTags } from "@/lib/course-categories";
-import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
-import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const sessionPlanSchema = z.object({
@@ -37,7 +35,9 @@ const sessionPlanSchema = z.object({
 const courseFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
-  tags: z.array(z.string()).min(1, "Please select at least one tag."),
+  tags: z.array(z.string()).refine(value => value.some(item => item), {
+    message: "You have to select at least one tag.",
+  }),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
@@ -229,63 +229,51 @@ export default function SubmitCoursePage() {
                     <FormField
                       control={form.control}
                       name="tags"
-                      render={({ field }) => (
+                      render={() => (
                         <FormItem>
-                           <FormLabel>Tags</FormLabel>
-                             <Popover>
-                               <PopoverTrigger asChild>
-                                <FormControl>
-                                    <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    className={cn(
-                                        "w-full justify-between",
-                                        !field.value?.length && "text-muted-foreground"
-                                    )}
-                                    >
-                                    {field.value?.length > 0
-                                        ? `${field.value.length} selected`
-                                        : "Select tags"}
-                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-full p-0" align="start" side="bottom">
-                                    <Command>
-                                        <CommandInput placeholder="Search tags..." />
-                                        <CommandEmpty>No tag found.</CommandEmpty>
-                                        <CommandGroup>
-                                            <ScrollArea className="h-48">
-                                                {courseTags.map((tag) => (
-                                                    <CommandItem
-                                                        value={tag}
-                                                        key={tag}
-                                                        onSelect={() => {
-                                                            const currentValue = form.getValues("tags") || [];
-                                                            const isSelected = currentValue.includes(tag);
-                                                            const newValue = isSelected
-                                                                ? currentValue.filter((t) => t !== tag)
-                                                                : [...currentValue, tag];
-                                                            form.setValue("tags", newValue, { shouldValidate: true });
-                                                        }}
-                                                    >
-                                                        <Check
-                                                        className={cn(
-                                                            "mr-2 h-4 w-4",
-                                                            (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
-                                                        )}
-                                                        />
-                                                        {tag}
-                                                    </CommandItem>
-                                                ))}
-                                            </ScrollArea>
-                                        </CommandGroup>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                          <FormDescription>
-                            Select one or more tags that best describe your class.
-                          </FormDescription>
+                          <div className="mb-4">
+                            <FormLabel>Tags</FormLabel>
+                            <FormDescription>
+                              Select one or more tags that best describe your class.
+                            </FormDescription>
+                          </div>
+                          <ScrollArea className="h-48 w-full rounded-md border p-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                              {courseTags.map((item) => (
+                                <FormField
+                                  key={item}
+                                  control={form.control}
+                                  name="tags"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={item}
+                                        className="flex flex-row items-start space-x-3 space-y-0"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(item)}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([...field.value, item])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) => value !== item
+                                                    )
+                                                  )
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <FormLabel className="font-normal">
+                                          {item}
+                                        </FormLabel>
+                                      </FormItem>
+                                    )
+                                  }}
+                                />
+                              ))}
+                            </div>
+                          </ScrollArea>
                           <FormMessage />
                         </FormItem>
                       )}

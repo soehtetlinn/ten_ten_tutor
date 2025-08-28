@@ -10,11 +10,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useSearchParams } from 'next/navigation';
 import { courseTags } from '@/lib/course-categories';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
-import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { X } from 'lucide-react';
+import { Label } from '@/components/ui/label';
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -62,6 +61,14 @@ function CoursesPageContent() {
       return searchMatch && tagsMatch;
     });
   }, [courses, searchTerm, selectedTags]);
+
+  const handleTagChange = (tag: string) => {
+    setSelectedTags(prev => 
+      prev.includes(tag) 
+        ? prev.filter(t => t !== tag) 
+        : [...prev, tag]
+    );
+  };
   
 
   const CourseSkeleton = () => (
@@ -76,79 +83,44 @@ function CoursesPageContent() {
   );
 
   return (
-    <>
-      <Card className="mb-8">
-        <CardContent className="p-4 md:p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
-                    placeholder="Search by keyword..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            role="combobox"
-                            className="w-full justify-between"
-                        >
-                            <span className="truncate">
-                                {selectedTags.length > 0 ? `${selectedTags.length} tags selected` : "Filter by tags..."}
-                            </span>
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" side="bottom" align="start">
-                        <Command>
-                            <CommandInput placeholder="Search tags..." />
-                            <CommandEmpty>No tags found.</CommandEmpty>
-                            <CommandGroup>
-                                {courseTags.map((tag) => (
-                                    <CommandItem
-                                        key={tag}
-                                        value={tag}
-                                        onSelect={() => {
-                                            const isSelected = selectedTags.includes(tag);
-                                            if (isSelected) {
-                                                setSelectedTags(selectedTags.filter((t) => t !== tag));
-                                            } else {
-                                                setSelectedTags([...selectedTags, tag]);
-                                            }
-                                        }}
-                                    >
-                                        <Check
-                                            className={cn(
-                                                "mr-2 h-4 w-4",
-                                                selectedTags.includes(tag) ? "opacity-100" : "opacity-0"
-                                            )}
-                                        />
-                                        {tag}
-                                    </CommandItem>
-                                ))}
-                            </CommandGroup>
-                        </Command>
-                    </PopoverContent>
-                </Popover>
-            </div>
-            {selectedTags.length > 0 && (
-                <div className="pt-4 flex flex-wrap gap-2 items-center">
-                    {selectedTags.map(tag => (
-                        <Badge key={tag} variant="secondary" className="pr-1">
-                            {tag}
-                            <button
-                                onClick={() => setSelectedTags(selectedTags.filter(t => t !== tag))}
-                                className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                            >
-                                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                            </button>
-                        </Badge>
-                    ))}
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="h-auto py-0.5 px-2 text-xs">Clear all</Button>
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <aside className="md:col-span-1">
+        <Card>
+          <CardContent className="p-4 space-y-6">
+              <div>
+                  <Label htmlFor="search" className="font-semibold">Search</Label>
+                  <Input
+                      id="search"
+                      placeholder="Search by keyword..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="mt-2"
+                  />
+              </div>
+              <div>
+                  <Label className="font-semibold">Filter by Tags</Label>
+                  <div className="mt-2 space-y-2 max-h-60 overflow-y-auto pr-2">
+                      {courseTags.map(tag => (
+                          <div key={tag} className="flex items-center space-x-2">
+                              <Checkbox
+                                  id={`tag-${tag}`}
+                                  checked={selectedTags.includes(tag)}
+                                  onCheckedChange={() => handleTagChange(tag)}
+                              />
+                              <Label htmlFor={`tag-${tag}`} className="font-normal cursor-pointer flex-1">{tag}</Label>
+                          </div>
+                      ))}
+                  </div>
+              </div>
+               {selectedTags.length > 0 && (
+                <div className="pt-2">
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="w-full text-xs">Clear all filters</Button>
                 </div>
-            )}
-        </CardContent>
-    </Card>
-
+              )}
+          </CardContent>
+        </Card>
+      </aside>
+      <main className="md:col-span-3">
         {isLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
@@ -160,12 +132,13 @@ function CoursesPageContent() {
                 ))}
             </div>
         ) : (
-            <div className="text-center py-20 bg-card rounded-lg">
+            <div className="text-center py-20 bg-card rounded-lg col-span-full">
                 <h2 className="text-2xl font-semibold">No Courses Found</h2>
                 <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
             </div>
         )}
-    </>
+      </main>
+    </div>
   );
 }
 
