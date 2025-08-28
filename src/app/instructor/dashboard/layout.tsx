@@ -25,23 +25,8 @@ export default function InstructorDashboardLayout({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="My Availability">
-                  <Link href="/instructor/dashboard/availability"><Calendar /><span>My Availability</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="My Earnings">
-                  <Link href="/instructor/dashboard/earnings"><DollarSign /><span>My Earnings</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Post an Event">
-                  <Link href="/events/new"><CalendarPlus /><span>Post an Event</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Settings">
-                  <Link href="/instructor/dashboard/settings"><Settings /><span>Settings</span></Link>
+                <SidebarMenuButton asChild tooltip="My Profile">
+                  <Link href="/instructor/dashboard/settings"><User /><span>My Profile</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
