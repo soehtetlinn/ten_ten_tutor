@@ -1,6 +1,7 @@
 // src/lib/instructorService.ts
-import { db } from './firebase';
+import { db, storage } from './firebase';
 import { collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Instructor } from './types';
 
 // This is an async function to mimic a real API call.
@@ -70,4 +71,11 @@ export async function deleteInstructor(id: string): Promise<void> {
     // We also don't yet handle deleting an instructor's courses, which would need to be addressed in a real app.
     const instructorDocRef = doc(db, 'instructors', id);
     await deleteDoc(instructorDocRef);
+}
+
+export async function uploadInstructorAvatar(uid: string, file: File): Promise<string> {
+    const storageRef = ref(storage, `instructors/${uid}/avatar.jpg`);
+    const snapshot = await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    return downloadURL;
 }
