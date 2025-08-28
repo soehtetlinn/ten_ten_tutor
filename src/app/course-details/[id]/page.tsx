@@ -1,3 +1,4 @@
+
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -173,7 +174,7 @@ export default function PublicCourseDetailPage() {
                             <div key={index} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/50">
                                 <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
                                 <div className="text-right">
-                                    <p className="font-bold text-primary">${tier.priceUSD}</p>
+                                    <p className="font-bold text-primary">${tier.priceUSD.toLocaleString()}</p>
                                     <p className="text-xs text-muted-foreground">{tier.priceMMK.toLocaleString()} MMK</p>
                                 </div>
                             </div>
@@ -190,7 +191,7 @@ export default function PublicCourseDetailPage() {
              cardContent = (
                 <>
                   <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
@@ -223,7 +224,7 @@ export default function PublicCourseDetailPage() {
             cardContent = (
                 <>
                   <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-col !items-stretch">

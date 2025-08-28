@@ -1,8 +1,9 @@
+
 import type { Course } from '@/lib/types';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button } from './ui/button';
 import { Users } from 'lucide-react';
 
 interface CourseCardProps {
@@ -47,7 +48,7 @@ export default function CourseCard({ course }: CourseCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center">
         <div className="font-bold text-lg text-primary">
-          ${course.priceUSD}
+          ${course.priceUSD.toLocaleString()}
         </div>
         <Button asChild variant="outline">
             <Link href={`/course-details/${course.id}`}>View Details</Link>
