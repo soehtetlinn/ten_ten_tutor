@@ -295,7 +295,7 @@ export default function PublicCourseDetailPage() {
                     {course.sessionPlan.map((session, index) => (
                         <li key={index} className="flex items-start">
                             <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
-                            <span><span className="font-semibold">{session.title}:</span> {session.description}</span>
+                            <span className="break-words"><span className="font-semibold">{session.title}:</span> {session.description}</span>
                         </li>
                     ))}
                 </ul>
