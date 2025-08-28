@@ -15,11 +15,6 @@ export default function InstructorDashboardLayout({
           <div className="flex flex-col h-full">
             <SidebarMenu className="flex-grow">
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Dashboard">
-                  <Link href="/instructor/dashboard"><Home /><span>Dashboard</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Courses">
                   <Link href="/instructor/dashboard/courses"><BookCopy /><span>My Courses</span></Link>
                 </SidebarMenuButton>

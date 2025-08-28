@@ -15,11 +15,6 @@ export default function StudentDashboardLayout({
           <div className="flex flex-col h-full">
             <SidebarMenu className="flex-grow">
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Dashboard">
-                  <Link href="/student/dashboard"><Home /><span>Dashboard</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Courses">
                   <Link href="/student/dashboard/my-courses"><BookCopy /><span>My Courses</span></Link>
                 </SidebarMenuButton>
