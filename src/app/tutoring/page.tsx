@@ -9,7 +9,7 @@ import { BookUser } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useSearchParams } from 'next/navigation';
-import { courseTags } from '@/lib/course-categories';
+import { courseTagsByCategory } from '@/lib/course-categories';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -97,15 +97,22 @@ function TutoringPageContent() {
               </div>
               <div>
                   <Label className="font-semibold">Filter by Tags</Label>
-                  <div className="mt-2 space-y-2 max-h-60 overflow-y-auto pr-2">
-                      {courseTags.map(tag => (
-                          <div key={tag} className="flex items-center space-x-2">
-                              <Checkbox
-                                  id={`tag-${tag}`}
-                                  checked={selectedTags.includes(tag)}
-                                  onCheckedChange={() => handleTagChange(tag)}
-                              />
-                              <Label htmlFor={`tag-${tag}`} className="font-normal cursor-pointer flex-1">{tag}</Label>
+                  <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
+                      {courseTagsByCategory.map(category => (
+                          <div key={category.category}>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                            <div className="space-y-2">
+                                {category.tags.map(tag => (
+                                    <div key={tag} className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id={`tag-${tag}`}
+                                            checked={selectedTags.includes(tag)}
+                                            onCheckedChange={() => handleTagChange(tag)}
+                                        />
+                                        <Label htmlFor={`tag-${tag}`} className="font-normal cursor-pointer flex-1">{tag}</Label>
+                                    </div>
+                                ))}
+                            </div>
                           </div>
                       ))}
                   </div>
