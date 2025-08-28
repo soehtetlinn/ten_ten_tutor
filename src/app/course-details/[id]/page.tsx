@@ -105,20 +105,6 @@ export default function PublicCourseDetailPage() {
             data-ai-hint={`${categoryHint} course`}
         />
         
-        <Card>
-            <CardHeader><CardTitle className="font-headline">{course.format === 'Tutoring Bundle' ? 'Potential Topics' : 'What You\'ll Learn'}</CardTitle></CardHeader>
-            <CardContent>
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                {course.sessionPlan.map((session, index) => (
-                    <li key={index} className="flex items-start">
-                        <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
-                        <div className="min-w-0"><span className="font-semibold break-words">{session.title}:</span> <span className="break-words">{session.description}</span></div>
-                    </li>
-                ))}
-                </ul>
-            </CardContent>
-        </Card>
-
         {course.format !== 'Tutoring Bundle' &&
             <Card>
                 <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>

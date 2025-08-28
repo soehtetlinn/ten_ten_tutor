@@ -1,140 +1,189 @@
-// src/lib/types.ts
+// src/app/notifications/page.tsx
+"use client"
 
-// This type is used for data coming from Firestore, which won't have the full nested instructor object initially.
-export type CourseDocument = Omit<Course, 'instructor'> & {
-  instructor: {
-    id: string;
-    name: string;
-    avatarUrl: string;
-  };
-};
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import { auth, app as firebaseApp } from '@/lib/firebase';
+import { Loader2, Bell, BellOff, Copy } from 'lucide-react';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { getStudentById } from '@/lib/studentService';
+import Link from 'next/link';
 
-export type Department = {
-  name: string;
-  subjectLvlLabel: 'Subject' | 'Level';
-  subjectLvlOptions: string[];
-};
+export default function NotificationsPage() {
+    const [user, setUser] = useState<User | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isTokenLoading, setIsTokenLoading] = useState(false);
+    const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'loading'>('loading');
+    const [fcmToken, setFcmToken] = useState<string | null>(null);
+    const { toast } = useToast();
 
-export type CourseCategory = {
-  id: string; // This will be the Firestore document ID
-  name: string;
-  departments: Department[];
-};
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+            setIsLoading(true);
+            if (currentUser) {
+                setUser(currentUser);
+                const student = await getStudentById(currentUser.uid);
+                setFcmToken(student?.fcmToken || null);
+            } else {
+                setUser(null);
+            }
+            if (typeof window !== 'undefined' && 'Notification' in window) {
+                setNotificationPermission(Notification.permission);
+            } else {
+                setNotificationPermission('denied'); // Assume denied if not supported
+            }
+            setIsLoading(false);
+        });
+        return () => unsubscribe();
+    }, []);
 
-export type TimeRange = { from: string; to: string };
+    useEffect(() => {
+        const setupMessaging = async () => {
+            const messaging = getMessaging(firebaseApp);
+            onMessage(messaging, (payload) => {
+                console.log('Message received. ', payload);
+                toast({
+                    title: payload.notification?.title,
+                    description: payload.notification?.body,
+                });
+            });
+        };
+        if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+            setupMessaging();
+        }
+    }, [toast]);
 
-export type WeeklyAvailability = {
-  [day: string]: TimeRange[];
-};
+    const requestPermissionAndGetToken = async () => {
+        if (!user) {
+             toast({ title: 'Please log in', description: 'You must be logged in to enable notifications.', variant: 'destructive' });
+             return;
+        }
 
-export type DateOverride = {
-  isUnavailable?: boolean;
-  timeRanges?: TimeRange[];
+        if (notificationPermission === 'granted' && fcmToken) {
+            toast({ title: 'Already enabled!', description: 'You are all set to receive notifications.' });
+            return;
+        }
+
+        setIsTokenLoading(true);
+
+        try {
+            const permission = await Notification.requestPermission();
+            setNotificationPermission(permission);
+
+            if (permission === 'granted') {
+                const messaging = getMessaging(firebaseApp);
+                const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
+                if (currentToken) {
+                    setFcmToken(currentToken);
+                    // Save the token to the user's profile in Firestore
+                    const studentRef = doc(db, 'students', user.uid);
+                    await updateDoc(studentRef, { fcmToken: currentToken });
+                    toast({ title: 'Notifications Enabled!', description: 'You will now receive updates from your instructors.' });
+                } else {
+                    toast({ title: 'Could not get token', description: 'Please try again later.', variant: 'destructive' });
+                }
+            } else {
+                 toast({ title: 'Permission Denied', description: 'You will not receive notifications. You can enable them in your browser settings.', variant: 'destructive' });
+            }
+        } catch (error) {
+            console.error('An error occurred while retrieving token. ', error);
+            toast({ title: 'Error', description: 'An error occurred while enabling notifications.', variant: 'destructive' });
+        } finally {
+            setIsTokenLoading(false);
+        }
+    };
+
+    const copyToken = () => {
+        if (fcmToken) {
+            navigator.clipboard.writeText(fcmToken);
+            toast({ title: 'Token Copied!', description: 'FCM token has been copied to your clipboard.' });
+        }
+    };
+    
+    if (isLoading) {
+        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    }
+
+    if (!user) {
+        return (
+            <div className="flex flex-col items-center justify-center h-screen text-center">
+                <h2 className="text-2xl font-semibold">Please Log In</h2>
+                <p className="mt-2 text-muted-foreground">You need to be logged in to manage your notification settings.</p>
+                <Button asChild className="mt-4"><Link href="/student/login">Go to Login</Link></Button>
+            </div>
+        );
+    }
+    
+    return (
+        <div className="container max-w-2xl mx-auto py-12">
+            <h1 className="text-3xl font-bold font-headline mb-4">Notification Settings</h1>
+            <p className="text-muted-foreground mb-8">
+                Stay updated with new course announcements from instructors you subscribe to.
+            </p>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Push Notifications</CardTitle>
+                    <CardDescription>
+                        Enable push notifications in your browser to receive real-time alerts.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {notificationPermission === 'granted' && fcmToken ? (
+                        <div className="p-4 rounded-md bg-green-500/10 text-green-700 border border-green-500/20 flex items-center gap-4">
+                            <Bell className="h-6 w-6" />
+                            <div>
+                                <p className="font-semibold">Notifications are enabled.</p>
+                                <p className="text-sm">You're all set to receive updates!</p>
+                            </div>
+                        </div>
+                    ) : notificationPermission === 'denied' ? (
+                        <div className="p-4 rounded-md bg-destructive/10 text-destructive border border-destructive/20 flex items-center gap-4">
+                            <BellOff className="h-6 w-6" />
+                            <div>
+                                <p className="font-semibold">Notifications are disabled.</p>
+                                <p className="text-sm">You have blocked notifications. To receive them, please enable them in your browser settings and then click the button below.</p>
+                            </div>
+                        </div>
+                    ) : (
+                         <div className="p-4 rounded-md bg-secondary text-secondary-foreground flex items-center gap-4">
+                            <Bell className="h-6 w-6" />
+                            <div>
+                                <p className="font-semibold">Enable notifications to stay in the loop.</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <Button 
+                        onClick={requestPermissionAndGetToken} 
+                        disabled={isTokenLoading || (notificationPermission === 'granted' && !!fcmToken)}
+                        className="w-full"
+                        size="lg"
+                    >
+                        {isTokenLoading ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Bell className="mr-2 h-4 w-4" />
+                        )}
+                        {notificationPermission === 'granted' && fcmToken ? 'Notifications Already Enabled' : 'Enable Browser Notifications'}
+                    </Button>
+
+                    {fcmToken && (
+                        <div className="space-y-2 pt-4 border-t">
+                            <p className="text-sm text-muted-foreground">Your unique notification token (for testing):</p>
+                            <div className="flex items-center gap-2">
+                                <p className="text-xs font-mono p-2 bg-secondary rounded-md break-all">{fcmToken}</p>
+                                <Button variant="outline" size="icon" onClick={copyToken}><Copy className="h-4 w-4"/></Button>
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
 }
-
-export type DateOverrides = {
-  [date: string]: DateOverride; // Key is 'YYYY-MM-DD'
-}
-
-export type Instructor = {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl: string;
-  bio: string;
-  rating: number;
-  reviews: number;
-  subjects: string[];
-  qualifications: string[];
-  weeklyAvailability?: WeeklyAvailability;
-  dateOverrides?: DateOverrides;
-  timezone?: string;
-  teachingStyle?: string;
-  languages?: string[];
-  introVideoUrl?: string;
-  funFact?: string;
-  googleCalendarUrl?: string;
-  subscribers?: string[];
-};
-
-export type Review = {
-  studentId: string;
-  studentName: string;
-  studentAvatar: string;
-  rating: number;
-  comment: string;
-  createdAt: string; // ISO Date string
-};
-
-export type CourseSchedule = {
-  days: string[]; // e.g., ["Monday", "Wednesday"]
-  startTime: string; // e.g., "8:00 PM"
-  endTime: string; // e.g., "9:00 PM"
-  timeZone: string; // e.g., "MMT"
-  startDate: string; // ISO Date string
-  endDate: string; // ISO Date string
-}
-
-export type PricingTier = {
-  sessions: number;
-  priceUSD: number;
-  priceMMK: number;
-};
-
-export type CostSplit = {
-  enabled: boolean;
-  maxStudents: number;
-  extraFeePerStudent?: number;
-};
-
-export type Course = {
-  id: string;
-  title: string;
-  subtitle: string;
-  instructorId: string; 
-  instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
-  imageUrl: string;
-  priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
-  priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
-  pricingTiers?: PricingTier[];
-  costSplit?: CostSplit;
-  depositAmountUSD?: number;
-  format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
-  schedule?: CourseSchedule;
-  category: string; 
-  department: string; 
-  subjectLvl: string; 
-  tags: string[];
-  sessionPlan: { title: string; description: string }[];
-  description: string;
-  reviews: Review[];
-  averageRating: number;
-  reviewCount: number;
-};
-
-export type Event = {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  date: string; // ISO string
-  type: 'Virtual' | 'In-Person';
-  cost: 'Free' | 'Paid';
-  price?: number;
-  location?: string;
-  virtualLink?: string;
-  host: {
-    name: string;
-    id?: string;
-  };
-  category: string;
-  relatedCourses?: string[];
-};
-
-export type Student = {
-    id: string;
-    name: string;
-    email: string;
-    avatarUrl: string;
-    fcmToken?: string;
-};

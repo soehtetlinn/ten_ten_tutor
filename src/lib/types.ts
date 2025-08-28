@@ -115,3 +115,11 @@ export type Event = {
   category: string;
   relatedCourses?: string[];
 };
+
+export type Student = {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    fcmToken?: string;
+};
