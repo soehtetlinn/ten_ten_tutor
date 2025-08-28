@@ -231,8 +231,8 @@ export default function SubmitCoursePage() {
                       name="tags"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Tags</FormLabel>
-                            <Popover>
+                           <FormLabel>Tags</FormLabel>
+                             <Popover>
                                <PopoverTrigger asChild>
                                 <FormControl>
                                     <Button
@@ -250,35 +250,35 @@ export default function SubmitCoursePage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-0" align="start">
+                                <PopoverContent className="w-full p-0" align="start" side="bottom">
                                     <Command>
                                         <CommandInput placeholder="Search tags..." />
                                         <CommandEmpty>No tag found.</CommandEmpty>
                                         <CommandGroup>
-                                          <ScrollArea className="h-48">
-                                            {courseTags.map((tag) => (
-                                            <CommandItem
-                                                value={tag}
-                                                key={tag}
-                                                onSelect={() => {
-                                                    const currentValue = form.getValues("tags") || [];
-                                                    const isSelected = currentValue.includes(tag);
-                                                    const newValue = isSelected
-                                                        ? currentValue.filter((t) => t !== tag)
-                                                        : [...currentValue, tag];
-                                                    form.setValue("tags", newValue, { shouldValidate: true });
-                                                }}
-                                            >
-                                                <Check
-                                                className={cn(
-                                                    "mr-2 h-4 w-4",
-                                                    (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
-                                                )}
-                                                />
-                                                {tag}
-                                            </CommandItem>
-                                            ))}
-                                          </ScrollArea>
+                                            <ScrollArea className="h-48">
+                                                {courseTags.map((tag) => (
+                                                    <CommandItem
+                                                        value={tag}
+                                                        key={tag}
+                                                        onSelect={() => {
+                                                            const currentValue = form.getValues("tags") || [];
+                                                            const isSelected = currentValue.includes(tag);
+                                                            const newValue = isSelected
+                                                                ? currentValue.filter((t) => t !== tag)
+                                                                : [...currentValue, tag];
+                                                            form.setValue("tags", newValue, { shouldValidate: true });
+                                                        }}
+                                                    >
+                                                        <Check
+                                                        className={cn(
+                                                            "mr-2 h-4 w-4",
+                                                            (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                        />
+                                                        {tag}
+                                                    </CommandItem>
+                                                ))}
+                                            </ScrollArea>
                                         </CommandGroup>
                                     </Command>
                                 </PopoverContent>
