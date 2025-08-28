@@ -8,7 +8,7 @@ import { getAllCourses } from '@/lib/courseService';
 import { BookUser, Check, ChevronsUpDown, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { courseTags } from '@/lib/course-categories';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -92,12 +92,12 @@ function TutoringPageContent() {
                                 className="w-full justify-between"
                             >
                                 <span className="truncate">
-                                    {selectedTags.length > 0 ? `${selectedTags.length} tags selected` : "Filter by tags..."}
+                                    {selectedTags.length > 0 ? `${selectedTags.length} selected` : "Filter by tags..."}
                                 </span>
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" side="bottom" align="start">
                             <Command>
                                 <CommandInput placeholder="Search tags..." />
                                 <CommandEmpty>No tags found.</CommandEmpty>
@@ -106,12 +106,12 @@ function TutoringPageContent() {
                                         <CommandItem
                                             key={tag}
                                             value={tag}
-                                            onSelect={(currentValue) => {
-                                                const isSelected = selectedTags.includes(currentValue);
+                                            onSelect={() => {
+                                                const isSelected = selectedTags.includes(tag);
                                                 if (isSelected) {
-                                                    setSelectedTags(selectedTags.filter((t) => t !== currentValue));
+                                                    setSelectedTags(selectedTags.filter((t) => t !== tag));
                                                 } else {
-                                                    setSelectedTags([...selectedTags, currentValue]);
+                                                    setSelectedTags([...selectedTags, tag]);
                                                 }
                                             }}
                                         >

@@ -226,7 +226,7 @@ export default function AdminSubmitCoursePage() {
                                     </Button>
                                 </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-full p-0">
+                                <PopoverContent className="w-full p-0" side="bottom" align="start">
                                     <Command>
                                         <CommandInput placeholder="Search tags..." />
                                         <CommandEmpty>No tag found.</CommandEmpty>

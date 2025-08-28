@@ -98,7 +98,7 @@ function CoursesPageContent() {
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" side="bottom" align="start">
                         <Command>
                             <CommandInput placeholder="Search tags..." />
                             <CommandEmpty>No tags found.</CommandEmpty>
@@ -107,12 +107,12 @@ function CoursesPageContent() {
                                     <CommandItem
                                         key={tag}
                                         value={tag}
-                                        onSelect={(currentValue) => {
-                                            const isSelected = selectedTags.includes(currentValue);
+                                        onSelect={() => {
+                                            const isSelected = selectedTags.includes(tag);
                                             if (isSelected) {
-                                                setSelectedTags(selectedTags.filter((t) => t !== currentValue));
+                                                setSelectedTags(selectedTags.filter((t) => t !== tag));
                                             } else {
-                                                setSelectedTags([...selectedTags, currentValue]);
+                                                setSelectedTags([...selectedTags, tag]);
                                             }
                                         }}
                                     >
