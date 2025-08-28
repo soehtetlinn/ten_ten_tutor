@@ -80,10 +80,16 @@ export default function AddPrivateCoursePage() {
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
     defaultValues: {
-      title: "", subtitle: "", tags: [],
-      priceUSD: 0, priceMMK: 0, description: "",
+      title: "", 
+      subtitle: "", 
+      tags: [],
+      priceUSD: 0, 
+      priceMMK: 0, 
+      description: "",
       sessionPlan: [{ title: "", description: "" }],
       costSplitEnabled: false,
+      costSplitMaxStudents: 1,
+      costSplitExtraFee: 0,
     },
   });
 
@@ -156,7 +162,7 @@ export default function AddPrivateCoursePage() {
                     <FormField
                       control={form.control}
                       name="tags"
-                      render={() => (
+                      render={({ field }) => (
                         <FormItem>
                           <div className="mb-4">
                             <FormLabel>Tags</FormLabel>
@@ -225,7 +231,7 @@ export default function AddPrivateCoursePage() {
                           <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                               <FormLabel className="text-base">Enable Cost Sharing</FormLabel>
-                              <FormMessage>Allow students to invite friends to split the cost.</FormMessage>
+                              <FormDescription>Allow students to invite friends to split the cost.</FormDescription>
                             </div>
                             <FormControl>
                               <Switch
@@ -244,8 +250,9 @@ export default function AddPrivateCoursePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Included Students</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 4" {...field} /></FormControl>
-                                  <FormMessage>Max students included in base price.</FormMessage>
+                                  <FormControl><Input type="number" placeholder="e.g., 4" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Max students included in base price.</FormDescription>
+                                  <FormMessage />
                                 </FormItem>
                               )}
                             />
@@ -255,8 +262,9 @@ export default function AddPrivateCoursePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (USD)</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} /></FormControl>
-                                  <FormMessage>Optional fee for each student over the limit.</FormMessage>
+                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Optional fee for each student over the limit.</FormDescription>
+                                  <FormMessage />
                                 </FormItem>
                               )}
                             />

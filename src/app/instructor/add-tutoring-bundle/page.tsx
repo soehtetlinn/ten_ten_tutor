@@ -219,21 +219,21 @@ export default function AddTutoringBundlePage() {
                             <FormField control={form.control} name={`pricingTiers.${index}.sessions`} render={({ field }) => (
                                 <FormItem className="md:col-span-2">
                                     <FormLabel>Sessions</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 4" {...field} /></FormControl>
+                                    <FormControl><Input type="number" placeholder="e.g., 4" {...field} value={field.value || ''} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={form.control} name={`pricingTiers.${index}.priceUSD`} render={({ field }) => (
                                 <FormItem className="md:col-span-2">
                                     <FormLabel>Price (USD)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 100" {...field} /></FormControl>
+                                    <FormControl><Input type="number" placeholder="e.g., 100" {...field} value={field.value || ''} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                             <FormField control={form.control} name={`pricingTiers.${index}.priceMMK`} render={({ field }) => (
                                 <FormItem className="md:col-span-2">
                                     <FormLabel>Price (MMK)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 300000" {...field} /></FormControl>
+                                    <FormControl><Input type="number" placeholder="e.g., 300000" {...field} value={field.value || ''} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
