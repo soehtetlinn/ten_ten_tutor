@@ -525,9 +525,9 @@ export default function EnrolledCoursePage() {
                         return (
                            <div key={index} className="flex flex-col sm:flex-row items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors gap-4">
                                <div className="font-bold text-primary text-lg sm:text-xl flex-shrink-0 w-8 text-center">{`S${index+1}`}</div>
-                               <div className="flex-grow">
-                                   <h3 className="font-semibold">{session.title}</h3>
-                                   <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
+                               <div className="flex-grow min-w-0">
+                                   <h3 className="font-semibold break-words">{session.title}</h3>
+                                   <p className="text-sm text-muted-foreground mt-1 break-words">{session.description}</p>
                                </div>
                                <div className="w-full sm:w-auto flex-shrink-0 sm:ml-4">
                                 {booking ? (
@@ -707,7 +707,7 @@ export default function EnrolledCoursePage() {
                                            <AvatarImage src={member.avatarUrl} data-ai-hint="person" />
                                            <AvatarFallback>{member.name?.charAt(0)}</AvatarFallback>
                                        </Avatar>
-                                       <span>{member.name.toLowerCase()} {member.id === hostStudentAppointment?.studentId && '(host)'}</span>
+                                       <span className="break-words">{member.name} {member.id === hostStudentAppointment?.studentId && '(host)'}</span>
                                     </div>
                                 ))}
                            </div>

@@ -28,7 +28,7 @@ import { format } from "date-fns";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
-  description: z.string().min(1, "Session description is required."),
+  description: z.string().min(1, "Session description is required.").max(250, "Description must be 250 characters or less."),
 });
 
 const courseFormSchema = z.object({

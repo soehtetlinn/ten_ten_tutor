@@ -23,7 +23,7 @@ import Link from "next/link";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Topic title is required."),
-  description: z.string().min(1, "Topic description is required."),
+  description: z.string().min(1, "Topic description is required.").max(250, "Description must be 250 characters or less."),
 });
 
 const pricingTierSchema = z.object({
