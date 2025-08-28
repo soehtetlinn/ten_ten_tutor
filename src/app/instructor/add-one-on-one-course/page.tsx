@@ -20,7 +20,7 @@ import { auth } from "@/lib/firebase";
 import type { Instructor } from "@/lib/types";
 import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
-import { courseTags } from "@/lib/course-categories";
+import { courseTagsByCategory } from "@/lib/course-categories";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -162,7 +162,7 @@ export default function AddPrivateCoursePage() {
                     <FormField
                       control={form.control}
                       name="tags"
-                      render={({ field }) => (
+                      render={() => (
                         <FormItem>
                           <div className="mb-4">
                             <FormLabel>Tags</FormLabel>
@@ -171,39 +171,46 @@ export default function AddPrivateCoursePage() {
                             </FormDescription>
                           </div>
                            <ScrollArea className="h-48 w-full rounded-md border p-4">
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                              {courseTags.map((item) => (
-                                <FormField
-                                  key={item}
-                                  control={form.control}
-                                  name="tags"
-                                  render={({ field }) => {
-                                    return (
-                                      <FormItem
-                                        key={item}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                      >
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(item)}
-                                            onCheckedChange={(checked) => {
-                                              return checked
-                                                ? field.onChange([...field.value, item])
-                                                : field.onChange(
-                                                    field.value?.filter(
-                                                      (value) => value !== item
-                                                    )
-                                                  )
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">
-                                          {item}
-                                        </FormLabel>
-                                      </FormItem>
-                                    )
-                                  }}
-                                />
+                            <div className="space-y-4">
+                              {courseTagsByCategory.map((category) => (
+                                <div key={category.category}>
+                                  <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                      {category.tags.map((item) => (
+                                      <FormField
+                                          key={item}
+                                          control={form.control}
+                                          name="tags"
+                                          render={({ field }) => {
+                                          return (
+                                              <FormItem
+                                              key={item}
+                                              className="flex flex-row items-start space-x-3 space-y-0"
+                                              >
+                                              <FormControl>
+                                                  <Checkbox
+                                                  checked={field.value?.includes(item)}
+                                                  onCheckedChange={(checked) => {
+                                                      return checked
+                                                      ? field.onChange([...(field.value || []), item])
+                                                      : field.onChange(
+                                                          field.value?.filter(
+                                                              (value) => value !== item
+                                                          )
+                                                          )
+                                                  }}
+                                                  />
+                                              </FormControl>
+                                              <FormLabel className="font-normal">
+                                                  {item}
+                                              </FormLabel>
+                                              </FormItem>
+                                          )
+                                          }}
+                                      />
+                                      ))}
+                                  </div>
+                                </div>
                               ))}
                             </div>
                           </ScrollArea>
