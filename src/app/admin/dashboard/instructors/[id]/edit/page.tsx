@@ -16,11 +16,16 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams, notFound } from "next/navigation";
 import type { Instructor } from "@/lib/types";
 import Link from 'next/link';
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { courseTagsByCategory } from "@/lib/course-categories";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   bio: z.string().min(20, "Bio must be at least 20 characters."),
-  subjects: z.string().min(3, "Enter at least one subject."),
+  subjects: z.array(z.string()).refine(value => value.some(item => item), {
+    message: "You have to select at least one subject.",
+  }),
   qualifications: z.string().min(5, "Enter at least one qualification."),
   teachingStyle: z.string().optional(),
   languages: z.string().optional(),
@@ -44,7 +49,7 @@ export default function AdminEditInstructorPage() {
     defaultValues: {
       name: "",
       bio: "",
-      subjects: "",
+      subjects: [],
       qualifications: "",
       teachingStyle: "",
       languages: "",
@@ -67,7 +72,7 @@ export default function AdminEditInstructorPage() {
           form.reset({
             name: fetchedInstructor.name,
             bio: fetchedInstructor.bio,
-            subjects: fetchedInstructor.subjects.join(", "),
+            subjects: fetchedInstructor.subjects || [],
             qualifications: fetchedInstructor.qualifications.join(", "),
             teachingStyle: fetchedInstructor.teachingStyle || "",
             languages: fetchedInstructor.languages?.join(", ") || "",
@@ -95,7 +100,6 @@ export default function AdminEditInstructorPage() {
     try {
         const updatedData = {
             ...data,
-            subjects: data.subjects.split(",").map(s => s.trim()),
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
@@ -169,15 +173,49 @@ export default function AdminEditInstructorPage() {
                 <FormField
                     control={form.control}
                     name="subjects"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Subjects Taught</FormLabel>
-                        <FormControl><Input placeholder="e.g., SAT Math, IGCSE Physics, Calculus" {...field} /></FormControl>
-                        <FormDescription>Separate subjects with a comma.</FormDescription>
-                        <FormMessage />
-                    </FormItem>
+                    render={() => (
+                        <FormItem>
+                          <div className="mb-4">
+                            <FormLabel>Subjects Taught</FormLabel>
+                            <FormDescription>Select all subjects this instructor is qualified to teach.</FormDescription>
+                          </div>
+                          <ScrollArea className="h-60 w-full rounded-md border p-4">
+                            <div className="space-y-4">
+                              {courseTagsByCategory.map((category) => (
+                                <div key={category.category}>
+                                  <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                                  <div className="grid grid-cols-2 gap-4">
+                                      {category.tags.map((item) => (
+                                      <FormField
+                                          key={item}
+                                          control={form.control}
+                                          name="subjects"
+                                          render={({ field }) => (
+                                              <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
+                                                  <FormControl>
+                                                      <Checkbox
+                                                          checked={field.value?.includes(item)}
+                                                          onCheckedChange={(checked) => {
+                                                              return checked
+                                                                  ? field.onChange([...(field.value || []), item])
+                                                                  : field.onChange(field.value?.filter((value) => value !== item))
+                                                          }}
+                                                      />
+                                                  </FormControl>
+                                                  <FormLabel className="font-normal">{item}</FormLabel>
+                                              </FormItem>
+                                          )}
+                                      />
+                                      ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </ScrollArea>
+                          <FormMessage />
+                        </FormItem>
                     )}
-                />
+                    />
                 <FormField
                     control={form.control}
                     name="qualifications"

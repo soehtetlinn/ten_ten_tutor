@@ -14,12 +14,17 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { createInstructor } from '@/lib/instructorService';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { courseTagsByCategory } from '@/lib/course-categories';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter the instructor's name."),
   email: z.string().email("Please enter a valid email address."),
   bio: z.string().min(20, "Bio must be at least 20 characters."),
-  subjects: z.string().min(3, "Enter at least one subject."),
+  subjects: z.array(z.string()).refine(value => value.some(item => item), {
+    message: "You have to select at least one subject.",
+  }),
   qualifications: z.string().min(5, "Enter at least one qualification."),
 });
 
@@ -32,7 +37,7 @@ export default function NewInstructorPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", email: "", bio: "", subjects: "", qualifications: "" },
+    defaultValues: { name: "", email: "", bio: "", subjects: [], qualifications: "" },
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
@@ -47,7 +52,7 @@ export default function NewInstructorPage() {
           name: data.name,
           email: data.email,
           bio: data.bio,
-          subjects: data.subjects.split(",").map(s => s.trim()),
+          subjects: data.subjects,
           qualifications: data.qualifications.split(",").map(q => q.trim()),
       };
       
@@ -116,17 +121,51 @@ export default function NewInstructorPage() {
                 )}
               />
                <FormField
-                control={form.control}
-                name="subjects"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Subjects Taught</FormLabel>
-                    <FormControl><Input placeholder="SAT Math, IGCSE Physics" {...field} /></FormControl>
-                    <FormDescription>Separate subjects with a comma.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  control={form.control}
+                  name="subjects"
+                  render={() => (
+                      <FormItem>
+                        <div className="mb-4">
+                          <FormLabel>Subjects Taught</FormLabel>
+                          <FormDescription>Select all subjects this instructor is qualified to teach.</FormDescription>
+                        </div>
+                        <ScrollArea className="h-60 w-full rounded-md border p-4">
+                          <div className="space-y-4">
+                            {courseTagsByCategory.map((category) => (
+                              <div key={category.category}>
+                                <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    {category.tags.map((item) => (
+                                    <FormField
+                                        key={item}
+                                        control={form.control}
+                                        name="subjects"
+                                        render={({ field }) => (
+                                            <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
+                                                <FormControl>
+                                                    <Checkbox
+                                                        checked={field.value?.includes(item)}
+                                                        onCheckedChange={(checked) => {
+                                                            return checked
+                                                                ? field.onChange([...(field.value || []), item])
+                                                                : field.onChange(field.value?.filter((value) => value !== item))
+                                                        }}
+                                                    />
+                                                </FormControl>
+                                                <FormLabel className="font-normal">{item}</FormLabel>
+                                            </FormItem>
+                                        )}
+                                    />
+                                    ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                        <FormMessage />
+                      </FormItem>
+                  )}
+                />
               <FormField
                 control={form.control}
                 name="qualifications"
