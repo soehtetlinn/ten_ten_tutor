@@ -147,20 +147,6 @@ export default function CoursesPage() {
                     <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No tutoring bundles created yet.</p></CardContent></Card>
                 )}
             </section>
-
-             <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold font-headline">Live Group Classes</h2>
-                     <Button asChild variant="outline">
-                        <Link href="/instructor/add-tutoring-bundle"><PlusCircle className="mr-2 h-4 w-4"/> Add Tutoring Class</Link>
-                    </Button>
-                </div>
-                {groupCourses.length > 0 ? (
-                    <CourseGrid courses={groupCourses} />
-                ) : (
-                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No group classes created yet.</p></CardContent></Card>
-                )}
-            </section>
         </div>
       ) : (
         <Card className="text-center py-12">
