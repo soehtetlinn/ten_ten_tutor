@@ -14,8 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getInstructorById } from '@/lib/instructorService';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -41,25 +40,8 @@ export default function InstructorLoginPage() {
     setIsLoading(true);
     
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-
-      // Verify this is an instructor account
-      const instructorProfile = await getInstructorById(user.uid);
-      if (!instructorProfile) {
-        await signOut(auth); // Sign out the user immediately
-        toast({
-          title: "Login Failed",
-          description: "This appears to be a student account. Please log in through the student portal.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
+      await signInWithEmailAndPassword(auth, data.email, data.password);
       
-      // Set a flag in localStorage to indicate user type
-      localStorage.setItem(`userType_${userCredential.user.uid}`, 'instructor');
-
       toast({
         title: "Login Successful!",
         description: "Welcome back to your dashboard.",

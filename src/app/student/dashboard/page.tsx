@@ -1,101 +1,140 @@
-// src/app/student/dashboard/page.tsx
-"use client";
+// src/lib/types.ts
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { BookCopy, MessageSquare, Award, ArrowRight, Calendar, Bell } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { getStudentById } from "@/lib/studentService";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useState, useEffect } from "react";
+// This type is used for data coming from Firestore, which won't have the full nested instructor object initially.
+export type CourseDocument = Omit<Course, 'instructor'> & {
+  instructor: {
+    id: string;
+    name: string;
+    avatarUrl: string;
+  };
+};
 
-export default function StudentDashboardPage() {
-  const { toast } = useToast();
-  const [user, setUser] = useState(auth.currentUser);
+export type Department = {
+  name: string;
+  subjectLvlLabel: 'Subject' | 'Level';
+  subjectLvlOptions: string[];
+};
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
+export type CourseCategory = {
+  id: string; // This will be the Firestore document ID
+  name: string;
+  departments: Department[];
+};
 
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold font-headline">Student Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Welcome! Let's get learning.</p>
-      </div>
+export type TimeRange = { from: string; to: string };
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">My Courses</CardTitle>
-              <BookCopy className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>View your enrolled courses, progress, and materials.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/student/dashboard/my-courses">View My Courses <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">My Calendar</CardTitle>
-              <Calendar className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>View your upcoming class schedule.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/student/dashboard/calendar">View Calendar <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
+export type WeeklyAvailability = {
+  [day: string]: TimeRange[];
+};
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-                <CardTitle className="font-headline">Chat</CardTitle>
-                <MessageSquare className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>Talk directly with your instructors.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/student/dashboard/chat">Open Chat <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-             <div className="flex items-center justify-between">
-                <CardTitle className="font-headline">My Rewards</CardTitle>
-                <Award className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>Check your points and redeem rewards.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/student/dashboard/rewards">View Rewards <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-       <div className="text-center pt-8">
-          <h2 className="text-2xl font-bold font-headline mb-4">Ready to learn something new?</h2>
-          <Button asChild size="lg">
-              <Link href="/courses">Browse All Courses</Link>
-          </Button>
-      </div>
-    </div>
-  );
+export type DateOverride = {
+  isUnavailable?: boolean;
+  timeRanges?: TimeRange[];
 }
+
+export type DateOverrides = {
+  [date: string]: DateOverride; // Key is 'YYYY-MM-DD'
+}
+
+export type Instructor = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  bio: string;
+  rating: number;
+  reviews: number;
+  subjects: string[];
+  qualifications: string[];
+  weeklyAvailability?: WeeklyAvailability;
+  dateOverrides?: DateOverrides;
+  timezone?: string;
+  teachingStyle?: string;
+  languages?: string[];
+  introVideoUrl?: string;
+  funFact?: string;
+  googleCalendarUrl?: string;
+  subscribers?: string[];
+};
+
+export type Review = {
+  studentId: string;
+  studentName: string;
+  studentAvatar: string;
+  rating: number;
+  comment: string;
+  createdAt: string; // ISO Date string
+};
+
+export type CourseSchedule = {
+  days: string[]; // e.g., ["Monday", "Wednesday"]
+  startTime: string; // e.g., "8:00 PM"
+  endTime: string; // e.g., "9:00 PM"
+  timeZone: string; // e.g., "MMT"
+  startDate: string; // ISO Date string
+  endDate: string; // ISO Date string
+}
+
+export type PricingTier = {
+  sessions: number;
+  priceUSD: number;
+  priceMMK: number;
+};
+
+export type CostSplit = {
+  enabled: boolean;
+  maxStudents: number;
+  extraFeePerStudent?: number;
+};
+
+export type Course = {
+  id: string;
+  title: string;
+  subtitle: string;
+  instructorId: string; 
+  instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
+  imageUrl: string;
+  priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  pricingTiers?: PricingTier[];
+  costSplit?: CostSplit;
+  depositAmountUSD?: number;
+  format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
+  schedule?: CourseSchedule;
+  category: string; 
+  department: string; 
+  subjectLvl: string; 
+  tags: string[];
+  sessionPlan: { title: string; description: string }[];
+  description: string;
+  reviews: Review[];
+  averageRating: number;
+  reviewCount: number;
+};
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  date: string; // ISO string
+  type: 'Virtual' | 'In-Person';
+  cost: 'Free' | 'Paid';
+  price?: number;
+  location?: string;
+  virtualLink?: string;
+  host: {
+    name: string;
+    id?: string;
+  };
+  category: string;
+  relatedCourses?: string[];
+};
+
+export type Student = {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    fcmToken?: string;
+};

@@ -2,170 +2,27 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useParams, notFound, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
-import { Course, Student } from '@/lib/types';
+import { Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Wallet, Upload, Loader2, PartyPopper } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { useToast } from '@/hooks/use-toast';
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { verifyPayment } from '@/ai/flows/verify-payment';
-import { getStudentById } from '@/lib/studentService';
-
-
-function PaymentDialog({ course, student, children }: { course: Course, student: Student | null, children: React.ReactNode }) {
-    const router = useRouter();
-    const { toast } = useToast();
-    const [isVerifying, setIsVerifying] = useState(false);
-    const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-    const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setScreenshotFile(file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setScreenshotPreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-    
-    const handleVerifyPayment = async () => {
-        if (!screenshotFile) {
-            toast({ title: "Please upload a screenshot.", variant: "destructive" });
-            return;
-        }
-
-        setIsVerifying(true);
-        
-        // Simulate a short delay for UX
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-        try {
-            // For now, we'll assume any upload is valid.
-            const result = { isValid: true };
-
-            if (result.isValid) {
-                toast({ title: "Payment Verified!", description: "Your spot is secured. Redirecting you to your dashboard..." });
-                
-                // This is where you would handle the actual enrollment logic after verification
-                // For now, we'll simulate it by redirecting.
-                const storageKey = `enrolledCourses_${student!.id}`;
-                const enrolledCoursesJSON = localStorage.getItem(storageKey);
-                let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
-                
-                if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
-                    enrolledCourses.push({
-                        courseId: course.id,
-                        progress: 0,
-                        status: 'in-progress'
-                    });
-                    localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
-                }
-                
-                router.push(`/student/dashboard/courses/${course.id}`);
-
-            } else {
-                toast({ title: "Payment Verification Failed", description: "There was an issue with your screenshot.", variant: "destructive" });
-            }
-        } catch (error) {
-            console.error(error);
-            toast({ title: "Verification Error", description: "An error occurred. Please try again.", variant: "destructive" });
-        } finally {
-            setIsVerifying(false);
-        }
-    };
-    
-    return (
-        <Dialog>
-            <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Secure Your Spot</DialogTitle>
-                    <DialogDescription>
-                        A deposit of <span className="font-bold text-primary">${course.depositAmountUSD}</span> is required to join this group. Please upload a screenshot of your payment receipt.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                    <div 
-                        className="relative border-2 border-dashed border-muted-foreground rounded-lg p-6 text-center cursor-pointer hover:border-primary"
-                        onClick={() => fileInputRef.current?.click()}
-                    >
-                        <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {screenshotPreview ? "Click to change screenshot" : "Click to upload a screenshot"}
-                        </p>
-                        <Input 
-                            ref={fileInputRef}
-                            type="file" 
-                            className="hidden" 
-                            accept="image/*"
-                            onChange={handleFileChange}
-                        />
-                         {screenshotPreview && (
-                            <Image src={screenshotPreview} alt="Payment screenshot preview" layout="fill" className="rounded-lg object-contain p-2" />
-                         )}
-                    </div>
-                   
-                    <Button onClick={handleVerifyPayment} className="w-full" disabled={isVerifying || !screenshotFile}>
-                        {isVerifying ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
-                        Verify & Secure Spot
-                    </Button>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
 
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const { toast } = useToast();
   const id = params.id as string;
-  const groupId = searchParams.get('group');
 
-  const [user, setUser] = useState<User | null>(null);
-  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
-  const [student, setStudent] = useState<Student | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEnrolling, setIsEnrolling] = useState(false);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        const type = localStorage.getItem(`userType_${currentUser.uid}`);
-        setUserType(type === 'instructor' ? 'instructor' : 'student');
-        if (type === 'student') {
-          const fetchedStudent = await getStudentById(currentUser.uid);
-          setStudent(fetchedStudent);
-        } else {
-          setStudent(null);
-        }
-      } else {
-        setUserType(null);
-        setStudent(null);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -189,62 +46,11 @@ export default function PublicCourseDetailPage() {
     fetchData();
   }, [id]);
 
-  const handleEnrollmentAction = () => {
-    if (!course) return;
-
-    if (userType === 'instructor') {
-        toast({
-            title: "Action Not Allowed",
-            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
-            variant: "destructive"
-        });
-        return;
-    }
-    
-    if (!user || !student) {
-        toast({
-            title: "Please log in",
-            description: "You need to be logged in as a student to continue.",
-            variant: "destructive"
-        });
-        router.push('/student/login');
-        return;
-    }
-    
-    // The action is now handled inside the PaymentDialog
-    // If we reach here, it's for non-splittable courses.
-    setIsEnrolling(true);
-    try {
-      const storageKey = `enrolledCourses_${user.uid}`;
-      const enrolledCoursesJSON = localStorage.getItem(storageKey);
-      let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
-      
-      if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
-        enrolledCourses.push({
-            courseId: course.id,
-            progress: 0,
-            status: 'in-progress'
-        });
-        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
-      }
-
-      toast({
-          title: "Successfully Enrolled!",
-          description: `You can now access "${course.title}" from your dashboard.`
-      });
-      router.push('/student/dashboard/my-courses');
-    
-    } catch (error) {
-        console.error("Enrollment failed", error);
-        toast({
-            title: "Enrollment Failed",
-            description: "Something went wrong. Please try again.",
-            variant: "destructive"
-        })
-    } finally {
-        setIsEnrolling(false);
-    }
-  }
+  const handleRedirectToMessenger = () => {
+    // This will redirect the user to a messenger chat.
+    // Replace 'your-page-id' with your actual Facebook Page ID or Telegram bot link.
+    window.open('https://m.me/your-page-id', '_blank');
+  };
 
   if (isLoading) {
     return <CourseDetailSkeleton />;
@@ -257,7 +63,6 @@ export default function PublicCourseDetailPage() {
   const { instructor, reviews } = course;
   
   const categoryHint = course.category ? course.category.toLowerCase() : '';
-  const actionText = groupId ? "Join Group" : "Start a Group";
 
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
@@ -418,10 +223,10 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnrollmentAction} disabled={isEnrolling}>
-                        {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
+                    <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
+                        Enroll in Group Class
                     </Button>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full" onClick={handleRedirectToMessenger}>
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
                      <div className="text-sm text-muted-foreground pt-4 space-y-3">
@@ -452,18 +257,10 @@ export default function PublicCourseDetailPage() {
                   </CardHeader>
                   <CardFooter className="flex-col !p-6 !items-stretch">
                     <div className="space-y-3">
-                        {course.costSplit?.enabled ? (
-                             <PaymentDialog course={course} student={student}>
-                                <Button size="lg" className="w-full">
-                                    <PartyPopper className="mr-2 h-5 w-5"/> {actionText}
-                                </Button>
-                            </PaymentDialog>
-                        ) : (
-                             <Button size="lg" className="w-full" onClick={handleEnrollmentAction} disabled={isEnrolling}>
-                                {isEnrolling ? "Processing..." : "Enroll Now"}
-                            </Button>
-                        )}
-                        <Button variant="outline" className="w-full">
+                        <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
+                          Enroll Now
+                        </Button>
+                        <Button variant="outline" className="w-full" onClick={handleRedirectToMessenger}>
                             <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                         </Button>
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">

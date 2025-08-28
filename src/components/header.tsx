@@ -29,15 +29,6 @@ const navLinks = [
   { href: "/events", label: "Discover Events" },
 ];
 
-const studentDashboardLinks = [
-    { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/student/dashboard/my-courses", label: "My Courses", icon: BookCopy },
-    { href: "/student/dashboard/calendar", label: "My Calendar", icon: Calendar },
-    { href: "/student/dashboard/chat", label: "Chat", icon: MessageSquare },
-    { href: "/student/dashboard/rewards", label: "Rewards", icon: Award, disabled: true },
-    { href: "/student/dashboard/profile", label: "My Profile", icon: User },
-];
-
 const instructorDashboardLinks = [
     { href: "/instructor/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/instructor/dashboard/courses", label: "My Courses", icon: BookCopy },
@@ -52,16 +43,12 @@ const MobileNav = ({
   setIsSheetOpen,
   isAuthLoading,
   isLoggedIn,
-  isStudent,
-  isInstructor,
   handleLogout
 }: {
   isSheetOpen: boolean,
   setIsSheetOpen: (isOpen: boolean) => void,
   isAuthLoading: boolean,
   isLoggedIn: boolean,
-  isStudent: boolean,
-  isInstructor: boolean,
   handleLogout: () => void
 }) => {
   return (
@@ -104,8 +91,6 @@ const MobileNav = ({
                 </div>
             ) : isLoggedIn ? (
                 <>
-                {isInstructor ? (
-                    <>
                     <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
                     {instructorDashboardLinks.map((link) => (
                         <Link
@@ -118,43 +103,23 @@ const MobileNav = ({
                         <span>{link.label}</span>
                         </Link>
                     ))}
-                    </>
-                ) : isStudent ? (
-                    <>
-                    <p className="px-2 text-sm font-semibold text-muted-foreground">My Dashboard</p>
-                    {studentDashboardLinks.map((link) => (
-                        <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={!link.disabled ? () => setIsSheetOpen(false) : (e) => e.preventDefault()}
-                        className={cn(
-                            "flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80",
-                            link.disabled && "opacity-50 pointer-events-none"
-                        )}
-                        >
-                        <link.icon className="h-5 w-5" />
-                        <span>{link.label}</span>
-                        </Link>
-                    ))}
-                    </>
-                ) : null }
-                <div className="my-2 border-b"></div>
+                    <div className="my-2 border-b"></div>
                     <button
-                    onClick={() => {
-                        handleLogout();
-                        setIsSheetOpen(false);
-                    }}
-                    className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
+                        onClick={() => {
+                            handleLogout();
+                            setIsSheetOpen(false);
+                        }}
+                        className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
                     >
-                    <LogOut className="h-5 w-5" />
-                    <span>Log Out</span>
+                        <LogOut className="h-5 w-5" />
+                        <span>Log Out</span>
                     </button>
                 </>
             ) : (
                 <>
                 {/* Show login/signup if not logged in */}
-                <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Log In</Link>
-                <Link href="/student/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Sign Up</Link>
+                <Link href="/instructor/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Instructor Log In</Link>
+                <Link href="/instructor/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Become an Instructor</Link>
                 </>
             )}
             </nav>
@@ -167,7 +132,6 @@ const MobileNav = ({
 
 export default function Header() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
@@ -176,12 +140,6 @@ export default function Header() {
     setIsAuthLoading(true);
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser) {
-        const type = localStorage.getItem(`userType_${currentUser.uid}`);
-        setUserType(type === 'instructor' ? 'instructor' : 'student');
-      } else {
-        setUserType(null);
-      }
       setIsAuthLoading(false);
     });
     return () => unsubscribe();
@@ -189,11 +147,7 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
-        const uid = auth.currentUser?.uid;
         await signOut(auth);
-        if (uid) {
-            localStorage.removeItem(`userType_${uid}`);
-        }
         router.push('/');
     } catch (error) {
         console.error("Logout Error:", error);
@@ -201,8 +155,6 @@ export default function Header() {
   };
   
   const isLoggedIn = !!user;
-  const isInstructor = userType === 'instructor';
-  const isStudent = userType === 'student';
 
   const AuthContent = () => {
     if (isAuthLoading) {
@@ -221,26 +173,16 @@ export default function Header() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
+                      <DropdownMenuLabel>Welcome, Instructor!</DropdownMenuLabel>
                       <DropdownMenuSeparator />
-                      {isInstructor && (
-                        <DropdownMenuItem asChild>
+                      <DropdownMenuItem asChild>
                           <Link href="/instructor/dashboard">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
                             <span>Instructor Dashboard</span>
                           </Link>
                         </DropdownMenuItem>
-                      )}
-                      {isStudent && (
-                        <DropdownMenuItem asChild>
-                          <Link href="/student/dashboard">
-                            <LayoutDashboard className="mr-2 h-4 w-4" />
-                            <span>Student Dashboard</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      )}
                       <DropdownMenuItem asChild>
-                        <Link href={isInstructor ? "/instructor/dashboard/settings" : "/student/dashboard/profile"}>
+                        <Link href="/instructor/dashboard/settings">
                           <User className="mr-2 h-4 w-4" />
                           <span>My Profile</span>
                         </Link>
@@ -259,37 +201,14 @@ export default function Header() {
 
     return (
         <>
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost">Log In</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                <Link href="/student/login">Log in as Student</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href="/instructor/login">Log in as Instructor</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                <Link href="/admin/dashboard">Admin Dashboard</Link>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button>Sign Up</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                <Link href="/student/signup">Sign up as Student</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                <Link href="/instructor/signup">Sign up as Instructor</Link>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="hidden md:flex items-center gap-2">
+                <Button variant="ghost" asChild>
+                    <Link href="/instructor/login">Instructor Login</Link>
+                </Button>
+                <Button asChild>
+                    <Link href="/instructor/signup">Become an Instructor</Link>
+                </Button>
+            </div>
         </>
     );
   };
@@ -325,8 +244,6 @@ export default function Header() {
               setIsSheetOpen={setIsSheetOpen}
               isAuthLoading={isAuthLoading}
               isLoggedIn={isLoggedIn}
-              isStudent={isStudent}
-              isInstructor={isInstructor}
               handleLogout={handleLogout}
            />
            <Link href="/" className="flex items-center space-x-2">

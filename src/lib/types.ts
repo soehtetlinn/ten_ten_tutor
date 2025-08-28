@@ -21,17 +21,6 @@ export type CourseCategory = {
   departments: Department[];
 };
 
-export type Student = {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl?: string;
-  learningGoals?: string;
-  timezone: string;
-  fcmToken?: string;
-  userType?: 'student' | 'instructor';
-}
-
 export type TimeRange = { from: string; to: string };
 
 export type WeeklyAvailability = {
@@ -142,40 +131,10 @@ export type Event = {
   relatedCourses?: string[];
 };
 
-
-export type Conversation = {
+export type Student = {
     id: string;
-    participants: string[];
-    lastMessage: string;
-    lastMessageTimestamp: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    fcmToken?: string;
 };
-
-export type Message = {
-    id: string;
-    conversationId: string;
-    senderId: string;
-    content: string;
-    timestamp: string;
-};
-
-// Types for Student Dashboard Course Management
-export type SessionBooking = {
-  [sessionId: number]: {
-      date: Date;
-      time: string;
-      status: 'pending' | 'confirmed';
-  }
-}
-
-export type RawAppointment = {
-  id: number;
-  courseId: string;
-  courseTitle: string;
-  studentId: string;
-  studentName: string;
-  studentAvatar: string;
-  date: string; // YYYY-MM-DD
-  time: string; // HH:mm
-  status: 'pending' | 'confirmed' | 'declined';
-  studentTimezone: string;
-}

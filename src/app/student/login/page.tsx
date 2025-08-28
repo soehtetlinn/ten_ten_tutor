@@ -1,147 +1,140 @@
-// src/app/student/login/page.tsx
-"use client";
+// src/lib/types.ts
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useForm, type SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
-import { auth } from '@/lib/firebase';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getStudentById } from '@/lib/studentService';
-
-const formSchema = z.object({
-  email: z.string().email("Please enter a valid email address."),
-  password: z.string().min(1, "Password is required."),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-export default function StudentLoginPage() {
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { toast } = useToast();
-  const router = useRouter();
-
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
-  });
-
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    setIsLoading(true);
-    
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
-
-      // Verify this is a student account
-      const studentProfile = await getStudentById(user.uid);
-      if (!studentProfile) {
-        await signOut(auth); // Sign out the user immediately
-        toast({
-          title: "Login Failed",
-          description: "This appears to be an instructor account. Please log in through the instructor portal.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
-      
-      // Set a flag in localStorage to indicate user type
-      localStorage.setItem(`userType_${user.uid}`, 'student');
-
-      toast({
-        title: "Login Successful!",
-        description: "Welcome back!",
-      });
-
-      // Use window.location to force a full page reload, ensuring the header state is updated.
-      window.location.href = '/student/dashboard';
-
-    } catch (error: any) {
-        console.error("Login Error:", error.code, error.message);
-        let errorMessage = "An unexpected error occurred during login.";
-        if (error.code) {
-            switch (error.code) {
-                case 'auth/invalid-credential':
-                    errorMessage = "Invalid email or password. Please check your credentials and try again.";
-                    break;
-                case 'auth/user-not-found':
-                    errorMessage = "No account found with this email. Please sign up first.";
-                    break;
-                case 'auth/wrong-password':
-                    errorMessage = "Invalid password. Please try again.";
-                    break;
-                 case 'auth/too-many-requests':
-                    errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.";
-                    break;
-                default:
-                    errorMessage = `An error occurred: ${error.message}`;
-            }
-        }
-        toast({
-            title: "Login Failed",
-            description: errorMessage,
-            variant: "destructive",
-        });
-    } finally {
-        setIsLoading(false);
-    }
+// This type is used for data coming from Firestore, which won't have the full nested instructor object initially.
+export type CourseDocument = Omit<Course, 'instructor'> & {
+  instructor: {
+    id: string;
+    name: string;
+    avatarUrl: string;
   };
+};
 
-  return (
-    <div className="flex flex-1 items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl">Student Login</CardTitle>
-          <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email Address</FormLabel>
-                    <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Log In
-              </Button>
-            </form>
-          </Form>
-           <p className="mt-6 text-center text-sm text-muted-foreground">
-              Don't have an account? <Link href="/student/signup" className="font-semibold text-primary hover:underline">Sign Up</Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
-  );
+export type Department = {
+  name: string;
+  subjectLvlLabel: 'Subject' | 'Level';
+  subjectLvlOptions: string[];
+};
+
+export type CourseCategory = {
+  id: string; // This will be the Firestore document ID
+  name: string;
+  departments: Department[];
+};
+
+export type TimeRange = { from: string; to: string };
+
+export type WeeklyAvailability = {
+  [day: string]: TimeRange[];
+};
+
+export type DateOverride = {
+  isUnavailable?: boolean;
+  timeRanges?: TimeRange[];
 }
+
+export type DateOverrides = {
+  [date: string]: DateOverride; // Key is 'YYYY-MM-DD'
+}
+
+export type Instructor = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  bio: string;
+  rating: number;
+  reviews: number;
+  subjects: string[];
+  qualifications: string[];
+  weeklyAvailability?: WeeklyAvailability;
+  dateOverrides?: DateOverrides;
+  timezone?: string;
+  teachingStyle?: string;
+  languages?: string[];
+  introVideoUrl?: string;
+  funFact?: string;
+  googleCalendarUrl?: string;
+  subscribers?: string[];
+};
+
+export type Review = {
+  studentId: string;
+  studentName: string;
+  studentAvatar: string;
+  rating: number;
+  comment: string;
+  createdAt: string; // ISO Date string
+};
+
+export type CourseSchedule = {
+  days: string[]; // e.g., ["Monday", "Wednesday"]
+  startTime: string; // e.g., "8:00 PM"
+  endTime: string; // e.g., "9:00 PM"
+  timeZone: string; // e.g., "MMT"
+  startDate: string; // ISO Date string
+  endDate: string; // ISO Date string
+}
+
+export type PricingTier = {
+  sessions: number;
+  priceUSD: number;
+  priceMMK: number;
+};
+
+export type CostSplit = {
+  enabled: boolean;
+  maxStudents: number;
+  extraFeePerStudent?: number;
+};
+
+export type Course = {
+  id: string;
+  title: string;
+  subtitle: string;
+  instructorId: string; 
+  instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
+  imageUrl: string;
+  priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
+  pricingTiers?: PricingTier[];
+  costSplit?: CostSplit;
+  depositAmountUSD?: number;
+  format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
+  schedule?: CourseSchedule;
+  category: string; 
+  department: string; 
+  subjectLvl: string; 
+  tags: string[];
+  sessionPlan: { title: string; description: string }[];
+  description: string;
+  reviews: Review[];
+  averageRating: number;
+  reviewCount: number;
+};
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  date: string; // ISO string
+  type: 'Virtual' | 'In-Person';
+  cost: 'Free' | 'Paid';
+  price?: number;
+  location?: string;
+  virtualLink?: string;
+  host: {
+    name: string;
+    id?: string;
+  };
+  category: string;
+  relatedCourses?: string[];
+};
+
+export type Student = {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    fcmToken?: string;
+};

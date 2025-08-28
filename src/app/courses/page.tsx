@@ -8,50 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { getAllCourses } from '@/lib/courseService';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
-import { Search, X, Users } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Search, X } from 'lucide-react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
-type RecruitingGroup = {
-  id: string,
-  courseId: string;
-  courseTitle: string;
-  hostStudentName: string;
-  spotsFilled: number;
-  spotsTotal: number;
-  department: string;
-};
-
-
-// A new card component for recruiting groups
-const RecruitingGroupCard = ({ group }: { group: RecruitingGroup }) => (
-    <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
-        <CardContent className="p-6 flex-grow">
-            <p className="text-sm text-primary font-semibold">Recruiting Now</p>
-            <h3 className="font-bold font-headline text-xl mt-1">{group.courseTitle}</h3>
-            <p className="text-sm text-muted-foreground mt-2">Group started by {group.hostStudentName}</p>
-        </CardContent>
-        <CardFooter className="flex-col items-start gap-3 p-6 pt-0">
-             <div className="flex items-center gap-2 text-sm">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <span className="font-semibold">{group.spotsFilled} / {group.spotsTotal}</span>
-                <span className="text-muted-foreground">spots filled</span>
-            </div>
-            <Button asChild className="w-full">
-                <Link href={`/course-details/${group.courseId}?group=${group.id}`}>View & Join Group</Link>
-            </Button>
-        </CardFooter>
-    </Card>
-);
-
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [recruitingGroups, setRecruitingGroups] = useState<RecruitingGroup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
@@ -89,11 +53,6 @@ function CoursesPageContent() {
       }
     }
     fetchCourses();
-    
-    // Fetch recruiting groups from localStorage
-    const storedGroups = JSON.parse(localStorage.getItem('recruitingGroups') || '[]');
-    setRecruitingGroups(storedGroups);
-
   }, []);
   
   // Effect to update filters when URL search param changes
@@ -146,14 +105,6 @@ function CoursesPageContent() {
     return filtered;
   }, [courses, appliedFilters]);
   
-  const filteredRecruitingGroups = useMemo(() => {
-    return recruitingGroups.filter(group => {
-      return (
-        group.courseTitle.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) &&
-        (appliedFilters.department === 'all' || group.department === appliedFilters.department)
-      );
-    });
-  }, [recruitingGroups, appliedFilters]);
 
   const CourseSkeleton = () => (
     <div className="flex flex-col space-y-3">
@@ -208,52 +159,22 @@ function CoursesPageContent() {
             </CardContent>
         </Card>
 
-      <Tabs defaultValue="join-group" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
-          <TabsTrigger value="join-group">Join a Group</TabsTrigger>
-          <TabsTrigger value="browse-all">Browse All Classes</TabsTrigger>
-        </TabsList>
-        <TabsContent value="join-group" className="mt-8">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl md:text-4xl font-bold font-headline">Join an Existing Group & Save</h2>
-                <p className="mt-2 text-lg text-muted-foreground">These private classes are actively recruiting students. Join a group to share the cost!</p>
+        {isLoading ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
             </div>
-             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredRecruitingGroups.map((group) => (
-                    <RecruitingGroupCard key={group.id} group={group} />
+        ) : filteredAndSortedCourses.length > 0 ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredAndSortedCourses.map((course) => (
+                    <CourseCard key={course.id} course={course} />
                 ))}
             </div>
-             {filteredRecruitingGroups.length === 0 && (
-                 <div className="text-center py-20 bg-card rounded-lg">
-                    <h2 className="text-2xl font-semibold">No Recruiting Groups Found</h2>
-                    <p className="mt-2 text-muted-foreground">Try adjusting your filters or be the first to start a group from the "Browse All Classes" tab.</p>
-                </div>
-             )}
-        </TabsContent>
-        <TabsContent value="browse-all" className="mt-8">
-          <div className="text-center mb-8">
-              <h2 className="text-3xl md:text-4xl font-bold font-headline">Or, Browse All Private Classes</h2>
-              <p className="mt-2 text-lg text-muted-foreground">Enroll in a class directly or start your own group to split the cost.</p>
-          </div>
-
-          {isLoading ? (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
-              </div>
-          ) : filteredAndSortedCourses.length > 0 ? (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {filteredAndSortedCourses.map((course) => (
-                      <CourseCard key={course.id} course={course} />
-                  ))}
-              </div>
-          ) : (
-              <div className="text-center py-20 bg-card rounded-lg">
-                  <h2 className="text-2xl font-semibold">No Courses Found</h2>
-                  <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
-              </div>
-          )}
-        </TabsContent>
-      </Tabs>
+        ) : (
+            <div className="text-center py-20 bg-card rounded-lg">
+                <h2 className="text-2xl font-semibold">No Courses Found</h2>
+                <p className="mt-2 text-muted-foreground">Try adjusting your filters or check if courses have been added to the database.</p>
+            </div>
+        )}
     </>
   );
 }
