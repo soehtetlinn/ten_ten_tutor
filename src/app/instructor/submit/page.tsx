@@ -15,7 +15,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { createCourse } from "@/lib/courseService";
 import { getInstructorById } from "@/lib/instructorService";
-import { Loader2, PlusCircle, Trash2, CalendarIcon } from "lucide-react";
+import { Loader2, PlusCircle, Trash2, CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -24,8 +24,9 @@ import type { Instructor } from "@/lib/types";
 import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
-import { courseCategories } from "@/lib/course-categories";
-
+import { courseTags } from "@/lib/course-categories";
+import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -35,8 +36,7 @@ const sessionPlanSchema = z.object({
 const courseFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
-  category: z.string().min(1, "Category is required."),
-  subject: z.string().min(1, "Subject is required."),
+  tags: z.array(z.string()).min(1, "Please select at least one tag."),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters."),
@@ -129,8 +129,7 @@ export default function SubmitCoursePage() {
     defaultValues: {
       title: "",
       subtitle: "",
-      category: "",
-      subject: "",
+      tags: [],
       priceUSD: 0,
       priceMMK: 0,
       description: "",
@@ -151,8 +150,6 @@ export default function SubmitCoursePage() {
     name: "sessionPlan",
   });
   
-  const selectedCategory = form.watch('category');
-
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
     if (!instructor) {
@@ -227,35 +224,69 @@ export default function SubmitCoursePage() {
                             <FormMessage />
                         </FormItem>
                     )} />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField control={form.control} name="category" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Category</FormLabel>
-                                <Select onValueChange={(value) => {
-                                    field.onChange(value);
-                                    form.setValue('subject', '');
-                                }} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {Object.keys(courseCategories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
-                        <FormField control={form.control} name="subject" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Subject</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {selectedCategory && courseCategories[selectedCategory as keyof typeof courseCategories].map(sub => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
-                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name="tags"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Tags</FormLabel>
+                            <Popover>
+                               <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className={cn(
+                                        "w-full justify-between",
+                                        !field.value?.length && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value?.length > 0
+                                        ? `${field.value.length} selected`
+                                        : "Select tags"}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-full p-0">
+                                    <Command>
+                                        <CommandInput placeholder="Search tags..." />
+                                        <CommandEmpty>No tag found.</CommandEmpty>
+                                        <CommandGroup>
+                                            {courseTags.map((tag) => (
+                                            <CommandItem
+                                                value={tag}
+                                                key={tag}
+                                                onSelect={() => {
+                                                    const currentValue = field.value || [];
+                                                    const isSelected = currentValue.includes(tag);
+                                                    const newValue = isSelected
+                                                        ? currentValue.filter((t) => t !== tag)
+                                                        : [...currentValue, tag];
+                                                    form.setValue("tags", newValue);
+                                                }}
+                                            >
+                                                <Check
+                                                className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
+                                                )}
+                                                />
+                                                {tag}
+                                            </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </Command>
+                                </PopoverContent>
+                            </Popover>
+                          <FormDescription>
+                            Select one or more tags that best describe your class.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (

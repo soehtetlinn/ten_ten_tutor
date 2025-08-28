@@ -1,7 +1,7 @@
 // src/app/course-details/[id]/page.tsx
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
@@ -9,7 +9,7 @@ import { Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +35,7 @@ export default function PublicCourseDetailPage() {
         // Fetch related courses
         const allCourses = await getAllCourses();
         const related = allCourses
-          .filter(c => c.category === fetchedCourse.category && c.id !== fetchedCourse.id)
+          .filter(c => c.tags?.some(tag => fetchedCourse.tags?.includes(tag)) && c.id !== fetchedCourse.id)
           .slice(0, 2);
         setRelatedCourses(related);
       } else {
@@ -62,12 +62,16 @@ export default function PublicCourseDetailPage() {
 
   const { instructor, reviews } = course;
   
-  const categoryHint = course.category ? course.category.toLowerCase() : '';
+  const categoryHint = course.tags?.[0] ? course.tags[0].toLowerCase() : 'course';
 
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
         <div className="space-y-4">
-            <p className="text-primary font-semibold">{course.category} &gt; {course.subject}</p>
+             <div className="flex flex-wrap gap-2">
+                {course.tags?.map((tag) => (
+                    <Badge key={tag} variant="secondary">{tag}</Badge>
+                ))}
+            </div>
             <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
             <p className="text-lg text-muted-foreground">{course.subtitle}</p>
             
@@ -255,7 +259,7 @@ export default function PublicCourseDetailPage() {
                       <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK</CardDescription>
                   </CardHeader>
-                  <CardFooter className="flex-col !p-6 !items-stretch">
+                  <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
                         <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
                           Enroll Now
@@ -274,7 +278,7 @@ export default function PublicCourseDetailPage() {
                             </div>
                         </div>
                     </div>
-                  </CardFooter>
+                  </CardContent>
                 </>
             );
     }
