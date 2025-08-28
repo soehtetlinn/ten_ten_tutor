@@ -2,28 +2,24 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import CourseCard from '@/components/course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Course } from '@/lib/types';
 import { getAllCourses } from '@/lib/courseService';
-import { CheckCircle, BookOpen, Users, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 const testimonials = [
   {
     quote: "Dr. Aung Kyaw made complex math problems seem easy. My score improved by 150 points!",
     name: "Myat Thu",
     course: "SAT Math Student",
-    avatar: "https://placehold.co/100x100.png",
   },
   {
     quote: "Ma Thida's feedback was incredibly detailed. I finally understood what IELTS examiners are looking for.",
     name: "Thiri",
     course: "IELTS Writing Student",
-    avatar: "https://placehold.co/100x100.png",
   },
 ];
 
@@ -48,7 +44,7 @@ export default function Home() {
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
       {[...Array(3)].map((_, i) => (
         <div key={i} className="flex flex-col space-y-3">
-          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <Skeleton className="h-[120px] w-full rounded-xl" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-1/4" />
             <Skeleton className="h-6 w-3/4" />
@@ -140,10 +136,6 @@ export default function Home() {
                 <CardContent className="pt-6">
                   <p className="italic text-lg">"{testimonial.quote}"</p>
                   <div className="flex items-center mt-4">
-                    <Avatar>
-                      <AvatarImage src={testimonial.avatar} data-ai-hint="person" />
-                      <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
                     <div className="ml-4">
                       <p className="font-semibold">{testimonial.name}</p>
                       <p className="text-sm text-muted-foreground">{testimonial.course}</p>
@@ -167,9 +159,6 @@ export default function Home() {
                         <Button asChild size="lg" className="mt-6">
                             <Link href="/instructor/submit">Become an Instructor</Link>
                         </Button>
-                    </div>
-                    <div className="hidden md:block">
-                        <Image src="https://placehold.co/600x400.png" alt="Instructor teaching online" data-ai-hint="teacher laptop" width={600} height={400} className="rounded-lg shadow-md" />
                     </div>
                 </div>
             </div>

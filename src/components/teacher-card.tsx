@@ -2,7 +2,6 @@ import type { Instructor } from '@/lib/types';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from './ui/button';
 import { Star } from 'lucide-react';
 
@@ -15,12 +14,6 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
     <Card className="flex flex-col h-full transition-transform transform hover:-translate-y-1 hover:shadow-xl md:text-center">
       {/* Mobile & Tablet Layout: Horizontal */}
       <div className="md:hidden flex p-4 gap-4 items-start">
-        <Link href={`/teachers/${instructor.id}`} className="block flex-shrink-0">
-          <Avatar className="h-16 w-16 shadow-md">
-            <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-            <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-          </Avatar>
-        </Link>
         <div className="flex-grow min-w-0">
            <h3 className="font-bold text-lg font-headline leading-tight">
             <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
@@ -44,17 +37,11 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
       {/* Desktop Layout: Vertical */}
       <div className="hidden md:flex md:flex-col md:h-full">
         <CardHeader>
-          <Link href={`/teachers/${instructor.id}`} className="block">
-            <Avatar className="h-24 w-24 mx-auto shadow-md">
-              <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-              <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-            </Avatar>
-          </Link>
+            <h3 className="font-bold text-xl font-headline">
+                <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
+            </h3>
         </CardHeader>
         <CardContent className="flex-grow">
-          <h3 className="font-bold text-xl font-headline">
-            <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
-          </h3>
           <div className="flex items-center justify-center gap-1 text-amber-400 my-2">
               <Star className="w-4 h-4 fill-current" />
               <span className="font-bold text-foreground">{instructor.rating}</span>

@@ -10,16 +10,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getInstructorById, updateInstructorProfile, uploadInstructorAvatar } from "@/lib/instructorService";
+import { getInstructorById, updateInstructorProfile } from "@/lib/instructorService";
 import { Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams, notFound } from "next/navigation";
 import type { Instructor } from "@/lib/types";
 import Link from 'next/link';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { courseTagsByCategory } from "@/lib/course-categories";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -40,8 +39,6 @@ export default function AdminEditInstructorPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
@@ -61,8 +58,7 @@ export default function AdminEditInstructorPage() {
     },
   });
 
-  useEffect(() => {
-    async function fetchProfile() {
+  const fetchProfile = useCallback(async () => {
       if (!instructorId) {
         notFound();
         return;
@@ -72,7 +68,6 @@ export default function AdminEditInstructorPage() {
         const fetchedInstructor = await getInstructorById(instructorId);
         if (fetchedInstructor) {
           setInstructor(fetchedInstructor);
-          setAvatarPreview(fetchedInstructor.avatarUrl);
           form.reset({
             name: fetchedInstructor.name,
             bio: fetchedInstructor.bio,
@@ -93,47 +88,31 @@ export default function AdminEditInstructorPage() {
       } finally {
         setIsFetchingProfile(false);
       }
-    }
+    }, [instructorId, form, toast]);
+
+
+  useEffect(() => {
     fetchProfile();
-  }, [instructorId, form, toast]);
+  }, [fetchProfile]);
 
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setAvatarFile(file);
-      setAvatarPreview(URL.createObjectURL(file));
-    }
-  };
 
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
     setIsSubmitting(true);
     
     try {
-        let newAvatarUrl = instructor?.avatarUrl;
-
-        // Step 1: If there's a new avatar, upload it first.
-        if (avatarFile) {
-            newAvatarUrl = await uploadInstructorAvatar(instructorId, avatarFile);
-        }
-
-        // Step 2: Prepare all text data for the update.
         const profileUpdateData = {
             ...data,
-            avatarUrl: newAvatarUrl, // Use the new URL
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
         
-        // Step 3: Update the Firestore document with all new data.
         await updateInstructorProfile(instructorId, profileUpdateData);
         
         toast({
             title: "Profile Updated!",
             description: `Changes to ${data.name}'s profile have been saved.`,
         });
-
-        // Step 4: Redirect to the list page to see the changes.
+        
         router.push('/admin/dashboard/instructors');
 
     } catch (error) {
@@ -175,19 +154,6 @@ export default function AdminEditInstructorPage() {
                     <CardDescription>The essentials that will appear at the top of the instructor's profile.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                <FormItem>
-                  <FormLabel>Profile Picture</FormLabel>
-                  <div className="flex items-center gap-4">
-                    <Avatar className="h-20 w-20">
-                      <AvatarImage src={avatarPreview || ''} data-ai-hint="person" />
-                      <AvatarFallback>{instructor?.name.substring(0, 2)}</AvatarFallback>
-                    </Avatar>
-                    <FormControl>
-                      <Input type="file" accept="image/jpeg, image/png" onChange={handleAvatarChange} className="max-w-xs" />
-                    </FormControl>
-                  </div>
-                   <FormDescription>Recommended: JPG or PNG, square aspect ratio.</FormDescription>
-                </FormItem>
                 <FormField
                     control={form.control}
                     name="name"

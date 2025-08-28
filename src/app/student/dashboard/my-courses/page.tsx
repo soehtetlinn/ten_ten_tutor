@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Loader2, BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -81,20 +80,12 @@ export default function MyCoursesPage() {
                         const info = getCourseInfo(course.id);
                         return (
                              <Card key={course.id} className="flex flex-col">
-                                <CardHeader className="p-0">
-                                <Image
-                                    src={course.imageUrl}
-                                    alt={course.title}
-                                    width={400}
-                                    height={200}
-                                    className="w-full h-40 object-cover rounded-t-lg"
-                                />
+                                <CardHeader>
+                                    <Badge variant="secondary" className="mb-2 w-fit">{course.format}</Badge>
+                                    <CardTitle className="font-headline text-lg">{course.title}</CardTitle>
+                                    <CardDescription>by {course.instructor.name}</CardDescription>
                                 </CardHeader>
-                                <CardContent className="pt-4 flex-grow">
-                                <Badge variant="secondary" className="mb-2">{course.format}</Badge>
-                                <h3 className="font-bold font-headline text-lg">{course.title}</h3>
-                                <p className="text-sm text-muted-foreground mt-1">by {course.instructor.name}</p>
-                                
+                                <CardContent className="flex-grow">
                                 {info && info.status === 'in-progress' && (
                                     <div className="mt-4">
                                         <Progress value={info.progress} className="h-2" />

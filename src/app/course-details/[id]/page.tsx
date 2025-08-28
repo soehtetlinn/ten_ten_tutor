@@ -3,12 +3,10 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
 import { Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Wallet } from 'lucide-react';
 import Link from 'next/link';
@@ -95,15 +93,6 @@ export default function PublicCourseDetailPage() {
                 )}
             </div>
         </div>
-
-        <Image
-            src={course.imageUrl}
-            alt={course.title}
-            width={800}
-            height={450}
-            className="w-full rounded-lg shadow-lg"
-            data-ai-hint={`${categoryHint} course`}
-        />
         
         {course.format !== 'Tutoring Bundle' &&
             <Card>
@@ -128,10 +117,6 @@ export default function PublicCourseDetailPage() {
                 <CardContent className="space-y-6">
                     {reviews.map((review, index) => (
                         <div key={index} className="flex gap-4">
-                            <Avatar className="h-10 w-10">
-                                <AvatarImage src={review.studentAvatar} data-ai-hint="person" />
-                                <AvatarFallback>{review.studentName.charAt(0)}</AvatarFallback>
-                            </Avatar>
                             <div>
                                 <div className="flex items-center gap-2">
                                     <p className="font-semibold">{review.studentName}</p>
@@ -154,10 +139,6 @@ export default function PublicCourseDetailPage() {
             <CardHeader><CardTitle className="font-headline">About the Instructor</CardTitle></CardHeader>
             <CardContent>
                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-                    <Avatar className="h-20 w-20 flex-shrink-0">
-                        <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-                        <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-                    </Avatar>
                     <div className="min-w-0">
                         <h3 className="text-xl font-bold">{instructor.name}</h3>
                             <div className="flex items-center justify-center sm:justify-start gap-1 text-amber-400 mt-1">

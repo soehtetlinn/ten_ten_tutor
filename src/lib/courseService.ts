@@ -16,7 +16,6 @@ async function docToCourse(doc: any): Promise<Course> {
     instructor: {
       id: data.instructor?.id || '',
       name: data.instructor?.name || 'Unknown Instructor',
-      avatarUrl: data.instructor?.avatarUrl || 'https://placehold.co/100x100.png',
       // Add default values for properties not stored in the course document
       bio: '',
       rating: 0,
@@ -93,9 +92,7 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         instructor: {
             id: instructor.id,
             name: instructor.name,
-            avatarUrl: instructor.avatarUrl
         },
-        imageUrl: `https://placehold.co/600x400.png`,
         reviews: [],
         averageRating: 0,
         reviewCount: 0,

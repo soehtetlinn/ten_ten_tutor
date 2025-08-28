@@ -6,9 +6,8 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Edit, Star, Trash2, Loader2 } from 'lucide-react';
+import { PlusCircle, Edit, Star, Trash2, Loader2, User } from 'lucide-react';
 import { getAllInstructors, deleteInstructor } from '@/lib/instructorService';
 import type { Instructor } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
@@ -45,7 +44,17 @@ export default function ManageInstructorsPage() {
     }, [toast]);
 
     useEffect(() => {
-        fetchInstructors();
+        const unsubscribe = navigation.addEventListener('focus', () => {
+          fetchInstructors();
+        });
+        
+        fetchInstructors(); // Initial fetch
+
+        return () => {
+          if (unsubscribe) {
+            unsubscribe();
+          }
+        };
     }, [fetchInstructors]);
 
     const handleDeleteClick = (instructor: Instructor) => {
@@ -81,7 +90,6 @@ export default function ManageInstructorsPage() {
         <TableRow>
             <TableCell>
                 <div className="flex items-center gap-4">
-                    <Skeleton className="h-10 w-10 rounded-full" />
                     <Skeleton className="h-4 w-32" />
                 </div>
             </TableCell>
@@ -94,7 +102,6 @@ export default function ManageInstructorsPage() {
     const MobileInstructorSkeleton = () => (
         <Card>
             <CardContent className="p-4 flex items-center gap-4">
-                <Skeleton className="h-12 w-12 rounded-full" />
                 <div className="space-y-2 flex-grow">
                     <Skeleton className="h-5 w-3/4" />
                     <Skeleton className="h-4 w-1/2" />
@@ -143,10 +150,6 @@ export default function ManageInstructorsPage() {
                                         <TableRow key={instructor.id}>
                                             <TableCell>
                                                 <div className="flex items-center gap-4">
-                                                    <Avatar>
-                                                        <AvatarImage src={instructor.avatarUrl} data-ai-hint="person" />
-                                                        <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-                                                    </Avatar>
                                                     <span className="font-medium">{instructor.name}</span>
                                                 </div>
                                             </TableCell>
@@ -194,10 +197,6 @@ export default function ManageInstructorsPage() {
                                 instructors.map(instructor => (
                                     <Card key={instructor.id}>
                                         <CardContent className="p-4 flex items-center gap-4">
-                                            <Avatar className="h-12 w-12">
-                                                <AvatarImage src={instructor.avatarUrl} data-ai-hint="person" />
-                                                <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-                                            </Avatar>
                                             <div className="flex-grow">
                                                 <p className="font-semibold">{instructor.name}</p>
                                                 <div className="flex items-center gap-1 text-sm text-muted-foreground">

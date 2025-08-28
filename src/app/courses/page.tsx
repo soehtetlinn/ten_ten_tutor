@@ -73,7 +73,7 @@ function CoursesPageContent() {
 
   const CourseSkeleton = () => (
     <div className="flex flex-col space-y-3">
-      <Skeleton className="h-[200px] w-full rounded-xl" />
+      <Skeleton className="h-[120px] w-full rounded-xl" />
       <div className="space-y-2">
         <Skeleton className="h-4 w-1/4" />
         <Skeleton className="h-6 w-3/4" />
@@ -153,7 +153,7 @@ function CoursesPageContent() {
 export default function BrowseCoursesPage() {
     const CourseSkeleton = () => (
         <div className="flex flex-col space-y-3">
-          <Skeleton className="h-[200px] w-full rounded-xl" />
+          <Skeleton className="h-[120px] w-full rounded-xl" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-1/4" />
             <Skeleton className="h-6 w-3/4" />

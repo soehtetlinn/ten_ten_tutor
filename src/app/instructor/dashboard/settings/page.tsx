@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getInstructorById, updateInstructorProfile, uploadInstructorAvatar } from "@/lib/instructorService";
+import { getInstructorById, updateInstructorProfile } from "@/lib/instructorService";
 import { Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { Instructor } from "@/lib/types";
@@ -21,7 +21,6 @@ import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { courseTagsByCategory } from "@/lib/course-categories";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -44,8 +43,6 @@ export default function SettingsPage() {
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
   
@@ -73,7 +70,6 @@ export default function SettingsPage() {
           const fetchedInstructor = await getInstructorById(currentUser.uid);
           if (fetchedInstructor) {
             setInstructor(fetchedInstructor);
-            setAvatarPreview(fetchedInstructor.avatarUrl);
             form.reset({
               name: fetchedInstructor.name,
               bio: fetchedInstructor.bio,
@@ -103,14 +99,6 @@ export default function SettingsPage() {
     return () => unsubscribe();
   }, [form, router, toast]);
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setAvatarFile(file);
-      setAvatarPreview(URL.createObjectURL(file));
-    }
-  };
-
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
     if (!user) {
         toast({ title: "Not Authenticated", description: "You must be logged in to update your profile.", variant: "destructive" });
@@ -119,31 +107,18 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     
     try {
-        let newAvatarUrl = instructor?.avatarUrl;
-
-        // Step 1: If there's a new avatar, upload it first and get the new URL.
-        if (avatarFile) {
-            newAvatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
-        }
-
-        // Step 2: Prepare all data for the update, including the new avatar URL.
         const profileUpdateData = {
             ...data,
-            avatarUrl: newAvatarUrl,
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
         
-        // Step 3: Update the Firestore document with all the new data at once.
         await updateInstructorProfile(user.uid, profileUpdateData);
         
         toast({
             title: "Profile Updated!",
             description: "Your changes have been saved successfully.",
         });
-        
-        // No redirect needed, just signal that submission is done.
-        setAvatarFile(null); // Clear the file input state
 
     } catch (error) {
         console.error("Failed to update profile", error);
@@ -162,7 +137,6 @@ export default function SettingsPage() {
   }
 
   if (!user) {
-    // This case is handled by the useEffect redirect, but it's good practice to keep it.
     return (
       <div className="text-center py-20">
         <h2 className="text-2xl font-semibold">Please Log In</h2>
@@ -197,19 +171,6 @@ export default function SettingsPage() {
                     <CardDescription>The essentials that will appear at the top of your profile.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                 <FormItem>
-                  <FormLabel>Profile Picture</FormLabel>
-                  <div className="flex items-center gap-4">
-                    <Avatar className="h-20 w-20">
-                      <AvatarImage src={avatarPreview || ''} data-ai-hint="person" />
-                      <AvatarFallback>{instructor?.name.substring(0, 2)}</AvatarFallback>
-                    </Avatar>
-                    <FormControl>
-                      <Input type="file" accept="image/jpeg, image/png" onChange={handleAvatarChange} className="max-w-xs" />
-                    </FormControl>
-                  </div>
-                   <FormDescription>Recommended: JPG or PNG, square aspect ratio.</FormDescription>
-                </FormItem>
                 <FormField
                     control={form.control}
                     name="name"

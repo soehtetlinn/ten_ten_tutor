@@ -5,7 +5,6 @@ export type CourseDocument = Omit<Course, 'instructor'> & {
   instructor: {
     id: string;
     name: string;
-    avatarUrl: string;
   };
 };
 
@@ -28,7 +27,6 @@ export type Instructor = {
   id: string;
   name: string;
   email: string;
-  avatarUrl: string;
   bio: string;
   rating: number;
   reviews: number;
@@ -48,7 +46,6 @@ export type Instructor = {
 export type Review = {
   studentId: string;
   studentName: string;
-  studentAvatar: string;
   rating: number;
   comment: string;
   createdAt: string; // ISO Date string
@@ -81,7 +78,6 @@ export type Course = {
   subtitle: string;
   instructorId: string; 
   instructor: Instructor; // This is populated with full data on detail pages, and basic data on list pages.
-  imageUrl: string;
   priceUSD: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
   priceMMK: number; // This will be deprecated for bundles but kept for 1-on-1 and group classes for now
   pricingTiers?: PricingTier[];
@@ -101,7 +97,6 @@ export type Event = {
   id: string;
   title: string;
   description: string;
-  imageUrl: string;
   date: string; // ISO string
   type: 'Virtual' | 'In-Person';
   cost: 'Free' | 'Paid';
@@ -120,6 +115,5 @@ export type Student = {
     id: string;
     name: string;
     email: string;
-    avatarUrl: string;
     fcmToken?: string;
 };

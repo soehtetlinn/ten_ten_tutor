@@ -2,7 +2,6 @@
 'use client';
 import { useState, useMemo, useEffect } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { getInstructorById } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
 import { Instructor, Course } from '@/lib/types';
@@ -10,7 +9,6 @@ import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -85,10 +83,6 @@ export default function TeacherProfilePage() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg flex-shrink-0">
-                    <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-                    <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-                  </Avatar>
                   <div className="flex-1">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
@@ -216,7 +210,6 @@ function TeacherProfileSkeleton() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <Skeleton className="h-32 w-32 rounded-full" />
                   <div className="flex-1 space-y-4">
                     <Skeleton className="h-10 w-3/4" />
                     <Skeleton className="h-6 w-1/2" />
