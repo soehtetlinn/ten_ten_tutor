@@ -133,6 +133,7 @@ export default function EnrolledCoursePage() {
   const [user, setUser] = useState<User | null>(null);
   const [student, setStudent] = useState<Student | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const [hostStudentId, setHostStudentId] = useState<string | null>(null);
 
   // State for the calendar in the dialog
   const today = startOfDay(new Date());
@@ -321,6 +322,13 @@ export default function EnrolledCoursePage() {
             const fetchedCourse = await getCourseById(id);
             if (fetchedCourse) {
                 setCourse(fetchedCourse);
+                // Determine the host based on enrollment data
+                const allEnrolled = JSON.parse(localStorage.getItem('allEnrolledCourses') || '[]');
+                const courseEnrollments = allEnrolled.filter((e: any) => e.courseId === id);
+                if (courseEnrollments.length > 0) {
+                    setHostStudentId(courseEnrollments[0].studentId);
+                }
+
             } else {
                 notFound();
             }
@@ -499,7 +507,7 @@ export default function EnrolledCoursePage() {
   }
 
   const { instructor } = course;
-  const isHost = user && hostStudentAppointment?.studentId === user.uid;
+  const isHost = user && hostStudentId === user.uid;
 
 
   return (
