@@ -24,9 +24,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Private Classes" },
   { href: "/tutoring", label: "Tutoring" },
-  { href: "/group-classes", label: "Group Classes"},
   { href: "/teachers", label: "Find a Teacher" },
-  { href: "/events", label: "Discover Events" },
 ];
 
 const instructorDashboardLinks = [
