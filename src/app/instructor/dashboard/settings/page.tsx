@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from "@/hooks/use-toast";
 import { getInstructorById, updateInstructorProfile, uploadInstructorAvatar } from "@/lib/instructorService";
 import { Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Instructor } from "@/lib/types";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -62,7 +62,7 @@ export default function SettingsPage() {
     },
   });
 
-  const fetchProfile = async (user: User) => {
+  const fetchProfile = useCallback(async (user: User) => {
     try {
       const fetchedInstructor = await getInstructorById(user.uid);
       if (fetchedInstructor) {
@@ -86,14 +86,17 @@ export default function SettingsPage() {
       console.error("Failed to fetch instructor", error);
       toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
     }
-  };
+  }, [form, toast]);
+
 
   useEffect(() => {
     const processUser = async (currentUser: User | null) => {
       setIsFetchingProfile(true);
       if (currentUser) {
         setUser(currentUser);
-        await fetchProfile(currentUser);
+        if (!instructor || instructor.id !== currentUser.uid) { // Only fetch if user changes or no instructor is loaded
+            await fetchProfile(currentUser);
+        }
       } else {
         setUser(null);
         setInstructor(null);
@@ -101,16 +104,10 @@ export default function SettingsPage() {
       setIsFetchingProfile(false);
     };
 
-    if (auth.currentUser) {
-      processUser(auth.currentUser);
-    } else {
-       setIsFetchingProfile(true);
-    }
-
     const unsubscribe = onAuthStateChanged(auth, processUser);
     
     return () => unsubscribe();
-  }, [form, toast]);
+  }, [fetchProfile, instructor]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -140,8 +137,12 @@ export default function SettingsPage() {
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
-
+        
         await updateInstructorProfile(user.uid, updatedData);
+
+        // Optimistically update the local state instead of re-fetching
+        setInstructor(prev => prev ? { ...prev, ...updatedData } : null);
+
         toast({
           title: "Profile Updated!",
           description: "Your changes have been saved successfully.",
