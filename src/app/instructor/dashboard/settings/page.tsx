@@ -17,6 +17,7 @@ import type { Instructor } from "@/lib/types";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { courseTagsByCategory } from "@/lib/course-categories";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,6 +47,7 @@ export default function SettingsPage() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
   
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -129,27 +131,27 @@ export default function SettingsPage() {
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
 
-        // First, save the text data immediately
+        // Save text data
         await updateInstructorProfile(user.uid, textData);
-        
-        // Update local state for text fields
-        setInstructor(prev => (prev ? { ...prev, ...textData } : null));
 
-        // Then, handle the avatar upload in the background
+        // Handle avatar upload
         if (avatarFile) {
             const avatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
             await updateInstructorProfile(user.uid, { avatarUrl });
-             // Update local state for avatar
-            setAvatarPreview(avatarUrl);
-            setInstructor(prev => (prev ? { ...prev, avatarUrl } : null));
+            toast({
+              title: "Profile Updated!",
+              description: "Your changes have been saved successfully.",
+            });
+            // Force a reload to ensure the new avatar is displayed everywhere.
+            router.refresh();
+        } else {
+             toast({
+              title: "Profile Updated!",
+              description: "Your changes have been saved successfully.",
+            });
         }
-
-        toast({
-          title: "Profile Updated!",
-          description: "Your changes have been saved successfully.",
-        });
         
-        setAvatarFile(null); // Clear the file after processing
+        setAvatarFile(null);
     } catch (error) {
         console.error("Failed to update profile", error);
         toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });

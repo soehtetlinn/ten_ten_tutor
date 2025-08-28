@@ -116,25 +116,29 @@ export default function AdminEditInstructorPage() {
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
 
-        // First, save the text data immediately
+        // Save text data
         await updateInstructorProfile(instructorId, textData);
 
-        // Then, handle the avatar upload in the background
+        // Handle avatar upload
         if (avatarFile) {
             const avatarUrl = await uploadInstructorAvatar(instructorId, avatarFile);
             await updateInstructorProfile(instructorId, { avatarUrl });
-            // Manually update local state to reflect new avatar instantly
-             setInstructor(prev => (prev ? { ...prev, avatarUrl } : null));
+            toast({
+              title: "Profile Updated!",
+              description: `Changes to ${data.name}'s profile have been saved.`,
+            });
+            // Force a reload to ensure the new avatar is displayed everywhere.
+            router.refresh(); 
+        } else {
+            toast({
+              title: "Profile Updated!",
+              description: `Changes to ${data.name}'s profile have been saved.`,
+            });
         }
         
-        toast({
-          title: "Profile Updated!",
-          description: `Changes to ${data.name}'s profile have been saved.`,
-        });
-        
-        setAvatarFile(null); // Clear file after processing
+        setAvatarFile(null);
+        // No need to manually push, refresh will handle showing the latest data.
 
-        router.push('/admin/dashboard/instructors');
     } catch (error) {
         console.error("Failed to update profile", error);
         toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
