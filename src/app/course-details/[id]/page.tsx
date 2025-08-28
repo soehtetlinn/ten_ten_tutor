@@ -1,3 +1,4 @@
+
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -536,3 +537,5 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
