@@ -123,31 +123,27 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     
     try {
+        let avatarUrlToSave = instructor?.avatarUrl;
+
+        // If a new avatar file is selected, upload it first.
+        if (avatarFile) {
+            avatarUrlToSave = await uploadInstructorAvatar(user.uid, avatarFile);
+        }
+
         const updatedData = {
             ...data,
-            avatarUrl: instructor?.avatarUrl, // Keep existing avatar url for now
+            avatarUrl: avatarUrlToSave,
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
 
-        // Update the profile with text data first
+        // Update the profile with all data, including the new avatar URL if it was uploaded.
         await updateInstructorProfile(user.uid, updatedData);
 
-        // Then, if there's a new avatar, upload it in the background
-        if (avatarFile) {
-            uploadInstructorAvatar(user.uid, avatarFile).then(newAvatarUrl => {
-                // Once uploaded, update the profile again with the new URL
-                updateInstructorProfile(user.uid, { avatarUrl: newAvatarUrl });
-                // We can also update the local state for immediate feedback if needed
-                 setInstructor(prev => prev ? { ...prev, avatarUrl: newAvatarUrl } : null);
-            }).catch(error => {
-                console.error("Avatar upload failed:", error);
-                toast({ title: "Avatar Upload Failed", description: "Your profile was saved, but the new picture could not be uploaded.", variant: "destructive" });
-            });
-        }
-        
-        // Optimistically update the local state with text changes
-        setInstructor(prev => prev ? { ...prev, ...updatedData, avatarUrl: avatarPreview || prev.avatarUrl } : null);
+        // Update local state to reflect changes immediately.
+        setInstructor(prev => prev ? { ...prev, ...updatedData } : null);
+        if(avatarUrlToSave) setAvatarPreview(avatarUrlToSave);
+        setAvatarFile(null); // Clear the file after successful upload.
 
         toast({
           title: "Profile Updated!",
