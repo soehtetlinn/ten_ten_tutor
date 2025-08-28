@@ -13,17 +13,41 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+
+
+const CalendlyEmbed = () => {
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://assets.calendly.com/assets/external/widget.js';
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Clean up the script when the component unmounts
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  return (
+    <div
+      className="calendly-inline-widget"
+      data-url="https://calendly.com/happyvirusandbacteria/30min?hide_event_type_details=1&hide_gdpr_banner=1&background_color=221f26&text_color=e8e0eb&primary_color=6e44c5"
+      style={{ minWidth: '320px', height: '700px' }}
+    ></div>
+  );
+};
 
 
 export default function TeacherProfilePage() {
   const params = useParams();
   const id = params.id as string;
-  const router = useRouter();
 
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
 
   useEffect(() => {
     if (!id) return;
@@ -40,10 +64,6 @@ export default function TeacherProfilePage() {
     fetchData();
   }, [id]);
 
-  const handleRedirectToMessenger = () => {
-    window.open('https://m.me/your-page-id', '_blank');
-  };
-
   
   if (isLoading) {
     return <TeacherProfileSkeleton />;
@@ -54,6 +74,7 @@ export default function TeacherProfilePage() {
   }
   
   const hasTeachingDetails = instructor.teachingStyle || (instructor.languages && instructor.languages.length > 0) || instructor.funFact;
+  const hasCalendarUrl = instructor.googleCalendarUrl && instructor.googleCalendarUrl.trim() !== '';
 
   return (
     <div className="bg-secondary/50">
