@@ -1,3 +1,4 @@
+
 import type { Instructor } from '@/lib/types';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -18,13 +19,8 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
            <h3 className="font-bold text-lg font-headline leading-tight">
             <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
           </h3>
-          <div className="flex items-center gap-1 text-amber-400 my-1">
-              <Star className="w-4 h-4 fill-current" />
-              <span className="font-bold text-foreground text-sm">{instructor.rating}</span>
-              <span className="text-xs text-muted-foreground">({instructor.reviews})</span>
-          </div>
            <div className="flex flex-wrap gap-1 mt-2">
-              {instructor.subjects.slice(0,2).map((subject) => (
+              {instructor.subjects.slice(0,3).map((subject) => (
                   <Badge key={subject} variant="secondary" className="text-xs whitespace-normal text-left">{subject}</Badge>
               ))}
           </div>
@@ -42,14 +38,8 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
             </h3>
         </CardHeader>
         <CardContent className="flex-grow">
-          <div className="flex items-center justify-center gap-1 text-amber-400 my-2">
-              <Star className="w-4 h-4 fill-current" />
-              <span className="font-bold text-foreground">{instructor.rating}</span>
-              <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
-          </div>
-          <p className="text-sm text-muted-foreground line-clamp-3 mt-2">{instructor.bio}</p>
           <div className="flex flex-wrap gap-2 justify-center mt-4">
-              {instructor.subjects.slice(0,3).map((subject) => (
+              {instructor.subjects.slice(0, 3).map((subject) => (
                   <Badge key={subject} variant="secondary" className="whitespace-normal text-left">{subject}</Badge>
               ))}
           </div>
