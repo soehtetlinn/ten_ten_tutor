@@ -1,4 +1,3 @@
-
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -292,13 +291,13 @@ export default function PublicCourseDetailPage() {
         <Card>
             <CardHeader><CardTitle className="font-headline">{course.format === 'Tutoring Bundle' ? 'Potential Topics' : 'What You\'ll Learn'}</CardTitle></CardHeader>
             <CardContent>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                    {course.sessionPlan.map((session, index) => (
-                        <li key={index} className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
-                            <span className="break-words"><span className="font-semibold">{session.title}:</span> {session.description}</span>
-                        </li>
-                    ))}
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                {course.sessionPlan.map((session, index) => (
+                    <li key={index} className="flex items-start">
+                        <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
+                        <span className="break-words"><span className="font-semibold">{session.title}:</span> <span className="break-words">{session.description}</span></span>
+                    </li>
+                ))}
                 </ul>
             </CardContent>
         </Card>
@@ -308,11 +307,11 @@ export default function PublicCourseDetailPage() {
                 <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => (
-                            <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
+                        <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
                             <div className="font-bold text-primary mr-4">{`S${index+1}`}</div>
-                            <div>
-                                <h3 className="font-semibold">{session.title}</h3>
-                                <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
+                            <div className="min-w-0">
+                                <h3 className="font-semibold break-words">{session.title}</h3>
+                                <p className="text-sm text-muted-foreground mt-1 break-words">{session.description}</p>
                             </div>
                         </div>
                     ))}
@@ -356,7 +355,7 @@ export default function PublicCourseDetailPage() {
                         <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
                         <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <div>
+                    <div className="min-w-0">
                         <h3 className="text-xl font-bold">{instructor.name}</h3>
                             <div className="flex items-center justify-center sm:justify-start gap-1 text-amber-400 mt-1">
                             <Star className="w-5 h-5 fill-current" />
@@ -365,7 +364,7 @@ export default function PublicCourseDetailPage() {
                         </div>
                     </div>
                 </div>
-                <p className="mt-4 text-muted-foreground">{instructor.bio}</p>
+                <p className="mt-4 text-muted-foreground whitespace-pre-wrap">{instructor.bio}</p>
                 <Button variant="secondary" className="mt-4" asChild>
                     <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
                 </Button>
@@ -537,5 +536,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
