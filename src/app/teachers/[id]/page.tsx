@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { getInstructorById } from '@/lib/instructorService';
+import { getInstructorById, updateInstructorProfile } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
 import { Instructor, Course, Student } from '@/lib/types';
 import CourseCard from '@/components/course-card';
@@ -19,6 +19,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useToast } from '@/hooks/use-toast';
 import { getStudentById } from '@/lib/studentService';
+import { arrayRemove, arrayUnion } from 'firebase/firestore';
 
 
 const CalendlyEmbed = () => {
@@ -55,6 +56,9 @@ export default function TeacherProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [student, setStudent] = useState<Student | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubscribing, setIsSubscribing] = useState(false);
+
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async currentUser => {
@@ -67,6 +71,12 @@ export default function TeacherProfilePage() {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (student && instructor) {
+        const subscriptions = instructor.subscribers || [];
+        setIsSubscribed(subscriptions.includes(student.id));
+    }
+  }, [student, instructor]);
 
   useEffect(() => {
     if (!id) return;
@@ -83,6 +93,50 @@ export default function TeacherProfilePage() {
     fetchData();
   }, [id]);
 
+  const handleSubscription = async () => {
+    if (!user || !student) {
+      toast({ title: "Please Log In", description: "You need to be logged in as a student to subscribe.", variant: "destructive" });
+      router.push('/student/login');
+      return;
+    }
+
+    if (!student.fcmToken) {
+        toast({
+            title: "Enable Notifications First",
+            description: "Please enable push notifications in your settings before subscribing.",
+            variant: "destructive",
+            action: <Button onClick={() => router.push('/notifications')}>Go to Settings</Button>
+        });
+        return;
+    }
+    
+    setIsSubscribing(true);
+    try {
+        if (isSubscribed) {
+            // Unsubscribe
+            await updateInstructorProfile(id, {
+                subscribers: arrayRemove(student.id)
+            });
+            toast({ title: "Unsubscribed", description: `You will no longer receive notifications from ${instructor?.name}.` });
+        } else {
+            // Subscribe
+            await updateInstructorProfile(id, {
+                subscribers: arrayUnion(student.id)
+            });
+            toast({ title: "Subscribed!", description: `You'll be notified when ${instructor?.name} publishes a new course.` });
+        }
+        // Refetch instructor data to update the UI state
+        const updatedInstructor = await getInstructorById(id);
+        setInstructor(updatedInstructor);
+    } catch(error) {
+        console.error("Subscription error:", error);
+        toast({ title: "Error", description: "Could not update your subscription. Please try again.", variant: "destructive" });
+    } finally {
+        setIsSubscribing(false);
+    }
+  }
+
+  
   if (isLoading) {
     return <TeacherProfileSkeleton />;
   }
@@ -121,7 +175,7 @@ export default function TeacherProfilePage() {
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
                     </div>
-                     <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
+                     <div className="flex flex-col sm:flex-row gap-4 mt-6">
                         <Dialog>
                             <DialogTrigger asChild>
                                 <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
@@ -133,6 +187,10 @@ export default function TeacherProfilePage() {
                                 <CalendlyEmbed />
                             </DialogContent>
                         </Dialog>
+                         <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={handleSubscription} disabled={isSubscribing}>
+                            {isSubscribed ? <BellRing className="mr-2 h-4 w-4" /> : <Bell className="mr-2 h-4 w-4" />}
+                            {isSubscribed ? "Subscribed" : "Notify Me"}
+                        </Button>
                         <Button size="lg" variant="outline" className="w-full sm:w-auto">
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>

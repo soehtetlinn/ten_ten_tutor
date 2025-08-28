@@ -90,7 +90,7 @@ export default function MyCoursesPage() {
 
   if (!user) {
     return (
-      <div className="text-center py-20">
+      <div className="text-center py-10 sm:py-20">
         <h2 className="text-2xl font-semibold">Please Log In</h2>
         <p className="mt-2 text-muted-foreground">You need to be logged in to view your courses.</p>
         <Button asChild className="mt-4">
@@ -103,7 +103,7 @@ export default function MyCoursesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-headline">My Courses</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold font-headline">My Courses</h1>
         <p className="text-muted-foreground mt-1">
           Continue your learning journey and access all your course materials.
         </p>
@@ -116,13 +116,13 @@ export default function MyCoursesPage() {
         </TabsList>
         <TabsContent value="in-progress">
           {inProgressCourses.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {inProgressCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />
               ))}
             </div>
           ) : (
-             <div className="text-center py-20 bg-card rounded-lg mt-6">
+             <div className="text-center py-10 sm:py-20 bg-card rounded-lg mt-6">
                 <CardHeader>
                     <CardTitle>No Courses In Progress</CardTitle>
                     <CardContent>
@@ -137,13 +137,13 @@ export default function MyCoursesPage() {
         </TabsContent>
         <TabsContent value="completed">
            {completedCourses.length > 0 ? (
-             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
               {completedCourses.map(({ course, progress }) => (
                 <EnrolledCourseCard key={course.id} course={course} progress={progress} />
               ))}
             </div>
           ) : (
-             <div className="text-center py-20 bg-card rounded-lg mt-6">
+             <div className="text-center py-10 sm:py-20 bg-card rounded-lg mt-6">
                 <CardHeader>
                     <CardTitle>No Completed Courses</CardTitle>
                     <CardContent>
