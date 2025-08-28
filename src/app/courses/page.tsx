@@ -88,7 +88,7 @@ function CoursesPageContent() {
                             <SelectItem value="all">All Subjects</SelectItem>
                             {Object.entries(courseCategories).map(([category, subjects]) => (
                                 <SelectGroup key={category}>
-                                    <SelectLabel>{category}</SelectLabel>
+                                    <SelectLabel className="text-base font-bold mt-2">{category}</SelectLabel>
                                     {subjects.map(sub => (
                                         <SelectItem key={sub} value={sub}>{sub}</SelectItem>
                                     ))}
