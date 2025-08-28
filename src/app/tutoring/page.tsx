@@ -1,7 +1,7 @@
 // src/app/tutoring/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
-import type { Course, CourseCategory } from '@/lib/types';
+import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
@@ -10,11 +10,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { getAllCategories } from '@/lib/taxonomyService';
+import { allSubjects } from '@/lib/course-categories';
 
 function TutoringPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [categories, setCategories] = useState<CourseCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
@@ -22,24 +21,17 @@ function TutoringPageContent() {
   
   // State for filter inputs will now directly drive the filtering
   const [searchTerm, setSearchTerm] = useState('');
-  const [department, setDepartment] = useState(searchParams.get('department') || 'all');
+  const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
 
   useEffect(() => {
     async function fetchData() {
       setIsLoading(true);
       try {
-        const [fetchedCourses, fetchedCategories] = await Promise.all([
-            getAllCourses(),
-            getAllCategories()
-        ]);
-        
+        const fetchedCourses = await getAllCourses();
         setCourses(fetchedCourses.filter(c => c.format === 'Tutoring Bundle'));
-        setCategories(fetchedCategories);
-        
       } catch (error) {
           console.error("Failed to fetch data:", error);
           setCourses([]);
-          setCategories([]);
       } finally {
         setIsLoading(false);
       }
@@ -47,20 +39,11 @@ function TutoringPageContent() {
     fetchData();
   }, []);
 
-  const allDepartments = useMemo(() => {
-      const departmentsSet = new Set<string>();
-      categories.forEach(category => {
-          category.departments.forEach(dept => {
-              departmentsSet.add(dept.name);
-          });
-      });
-      return Array.from(departmentsSet).sort();
-  }, [categories]);
   
   // Effect to update filters when URL search param changes
   useEffect(() => {
-      const departmentParam = searchParams.get('department') || 'all';
-      setDepartment(departmentParam);
+      const subjectParam = searchParams.get('subject') || 'all';
+      setSubject(subjectParam);
   }, [searchParams]);
 
   const filteredCourses = useMemo(() => {
@@ -69,10 +52,10 @@ function TutoringPageContent() {
         (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
          course.instructor.name.toLowerCase().includes(searchTerm.toLowerCase())) &&
-        (department === 'all' || course.department === department)
+        (subject === 'all' || course.subject === subject)
       );
     });
-  }, [courses, searchTerm, department]);
+  }, [courses, searchTerm, subject]);
   
 
   const CourseSkeleton = () => (
@@ -96,13 +79,13 @@ function TutoringPageContent() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
+                    <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
                         <SelectTrigger>
-                            <SelectValue placeholder="All Departments" />
+                            <SelectValue placeholder="All Subjects" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Departments</SelectItem>
-                            {allDepartments.map((dep) => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                            <SelectItem value="all">All Subjects</SelectItem>
+                            {allSubjects.map((sub) => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>

@@ -9,8 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSearchParams, useRouter } from 'next/navigation';
-
-const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
+import { allSubjects } from '@/lib/course-categories';
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -20,7 +19,7 @@ function CoursesPageContent() {
   
   // State for filter inputs will now directly drive the filtering
   const [searchTerm, setSearchTerm] = useState('');
-  const [department, setDepartment] = useState(searchParams.get('department') || 'all');
+  const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
 
   useEffect(() => {
     async function fetchCourses() {
@@ -43,9 +42,9 @@ function CoursesPageContent() {
     fetchCourses();
   }, []);
   
-  // Update department from URL params
+  // Update subject from URL params
   useEffect(() => {
-      setDepartment(searchParams.get('department') || 'all');
+      setSubject(searchParams.get('subject') || 'all');
   }, [searchParams]);
 
 
@@ -54,7 +53,7 @@ function CoursesPageContent() {
       return (
         (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
          course.description.toLowerCase().includes(searchTerm.toLowerCase())) &&
-        (department === 'all' || course.department === department)
+        (subject === 'all' || course.subject === subject)
       );
     });
 
@@ -63,7 +62,7 @@ function CoursesPageContent() {
     filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 
     return filtered;
-  }, [courses, searchTerm, department]);
+  }, [courses, searchTerm, subject]);
   
 
   const CourseSkeleton = () => (
@@ -87,13 +86,13 @@ function CoursesPageContent() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
+                    <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
                         <SelectTrigger>
-                            <SelectValue placeholder="All Departments" />
+                            <SelectValue placeholder="All Subjects" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Departments</SelectItem>
-                            {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
+                            <SelectItem value="all">All Subjects</SelectItem>
+                            {allSubjects.map((sub, index) => <SelectItem key={`${sub}-${index}`} value={sub}>{sub}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>

@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import type { Instructor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
+import { courseCategories } from "@/lib/course-categories";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -30,8 +31,7 @@ const courseFormSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
   category: z.string().min(1, "Category is required."),
-  department: z.string().min(1, "Department is required."),
-  subjectLvl: z.string().min(1, "Subject/Level is required."),
+  subject: z.string().min(1, "Subject is required."),
   format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
@@ -59,13 +59,7 @@ type CourseFormValues = z.infer<typeof courseFormSchema>;
 
 
 const daysOfWeek = [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const categories = {
-    'Academic': { departments: ['History', 'Social Science', 'Physical Science'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['World History', 'US History', 'Psychology', 'Sociology', 'Physics', 'Chemistry', 'Biology'] },
-    'Test Prep': { departments: ['SAT', 'GED', 'IGCSE', 'IELTS'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Math', 'Reading & Writing', 'Science Section', 'Speaking', 'Listening'] },
-    'Career': { departments: ['Coding', 'Content Writing', 'Graphic Designing'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] },
-    'Self-Development': { departments: ['Mindfulness', 'Public Relations', 'Social Skills'], subjectLvlLabel: 'Subject', subjectLvlOptions: ['Meditation Basics', 'Crisis Communication', 'Networking Skills'] },
-    'Language': { departments: ['English', 'Chinese', 'Japanese'], subjectLvlLabel: 'Level', subjectLvlOptions: ['Beginner', 'Intermediate', 'Advanced'] }
-};
+
 
 export default function AdminSubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,8 +83,7 @@ export default function AdminSubmitCoursePage() {
       title: "",
       subtitle: "",
       category: "",
-      department: "",
-      subjectLvl: "",
+      subject: "",
       priceUSD: 0,
       priceMMK: 0,
       description: "",
@@ -108,12 +101,12 @@ export default function AdminSubmitCoursePage() {
     name: "sessionPlan",
   });
   
-  const selectedCategoryName = form.watch('category') as keyof typeof categories;
+  const selectedCategoryName = form.watch('category');
   const courseFormat = form.watch('format');
 
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
-    const { title, sessionPlan, learningObjectives, department } = form.getValues();
+    const { title, sessionPlan, learningObjectives, subject } = form.getValues();
     const courseOutline = sessionPlan.map(s => `- ${s.title}: ${s.description}`).join('\n');
     
     try {
@@ -121,7 +114,7 @@ export default function AdminSubmitCoursePage() {
         courseTitle: title,
         courseOutline: courseOutline,
         targetAudience: "Burmese teens and working adults",
-        learningObjectives: learningObjectives || `Learn about ${department}`,
+        learningObjectives: learningObjectives || `Learn about ${subject}`,
       });
       form.setValue("description", result.courseDescription, { shouldValidate: true });
       toast({ title: "Description Generated!", description: "The AI-generated description has been added." });
@@ -208,10 +201,9 @@ export default function AdminSubmitCoursePage() {
                         </FormItem>
                     )} />
                     
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                       <FormField control={form.control} name="category" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><Select onValueChange={(value) => { field.onChange(value); form.setValue('department', ''); form.setValue('subjectLvl', ''); }} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent>{Object.keys(categories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                        <FormField control={form.control} name="department" render={({ field }) => ( <FormItem><FormLabel>Department</FormLabel><Select onValueChange={(value) => {field.onChange(value); form.setValue('subjectLvl', '');}} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && categories[selectedCategoryName].departments.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                        <FormField control={form.control} name="subjectLvl" render={({ field }) => ( <FormItem><FormLabel>{selectedCategoryName ? categories[selectedCategoryName].subjectLvlLabel : 'Subject/Level'}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select one" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && categories[selectedCategoryName].subjectLvlOptions.map(opt => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                       <FormField control={form.control} name="category" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><Select onValueChange={(value) => { field.onChange(value); form.setValue('subject', ''); }} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent>{Object.keys(courseCategories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
+                        <FormField control={form.control} name="subject" render={({ field }) => ( <FormItem><FormLabel>Subject</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && courseCategories[selectedCategoryName as keyof typeof courseCategories].map(sub => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

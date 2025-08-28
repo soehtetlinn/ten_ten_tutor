@@ -9,18 +9,6 @@ export type CourseDocument = Omit<Course, 'instructor'> & {
   };
 };
 
-export type Department = {
-  name: string;
-  subjectLvlLabel: 'Subject' | 'Level';
-  subjectLvlOptions: string[];
-};
-
-export type CourseCategory = {
-  id: string; // This will be the Firestore document ID
-  name: string;
-  departments: Department[];
-};
-
 export type TimeRange = { from: string; to: string };
 
 export type WeeklyAvailability = {
@@ -102,9 +90,7 @@ export type Course = {
   format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
   schedule?: CourseSchedule;
   category: string; 
-  department: string; 
-  subjectLvl: string; 
-  tags: string[];
+  subject: string;
   sessionPlan: { title: string; description: string }[];
   description: string;
   reviews: Review[];
@@ -129,12 +115,4 @@ export type Event = {
   };
   category: string;
   relatedCourses?: string[];
-};
-
-export type Student = {
-    id: string;
-    name: string;
-    email: string;
-    avatarUrl: string;
-    fcmToken?: string;
 };

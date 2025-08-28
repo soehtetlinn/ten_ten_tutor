@@ -139,7 +139,7 @@ export async function addReviewToCourse(courseId: string, review: Review) {
     });
 }
 
-export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews'>>) {
+export async function updateCourse(courseId: string, courseData: Partial<Omit<Course, 'id' | 'instructor' | 'reviews' | 'averageRating' | 'reviewCount'>>) {
     const courseDocRef = doc(db, 'courses', courseId);
     
     const updateData: any = { ...courseData };

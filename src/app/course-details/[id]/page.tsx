@@ -67,7 +67,7 @@ export default function PublicCourseDetailPage() {
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
         <div className="space-y-4">
-            <p className="text-primary font-semibold">{course.category} &gt; {course.department}</p>
+            <p className="text-primary font-semibold">{course.category} &gt; {course.subject}</p>
             <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
             <p className="text-lg text-muted-foreground">{course.subtitle}</p>
             
