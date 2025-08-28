@@ -24,13 +24,11 @@ function CoursesPageContent() {
   // State for filter inputs
   const [searchTerm, setSearchTerm] = useState('');
   const [department, setDepartment] = useState(searchParams.get('department') || 'all');
-  const [sortBy, setSortBy] = useState('newest');
 
   // State for applied filters
   const [appliedFilters, setAppliedFilters] = useState({
     searchTerm: '',
     department: searchParams.get('department') || 'all',
-    sortBy: 'newest',
   });
 
 
@@ -63,18 +61,16 @@ function CoursesPageContent() {
 
   const handleApplyFilters = () => {
     router.push(pathname);
-    setAppliedFilters({ searchTerm, department, sortBy });
+    setAppliedFilters({ searchTerm, department });
   };
 
   const handleClearFilters = () => {
     setSearchTerm('');
     setDepartment('all');
-    setSortBy('newest');
     if(searchParams.get('department')) router.push(pathname);
     setAppliedFilters({
         searchTerm: '',
         department: 'all',
-        sortBy: 'newest',
     });
   }
 
@@ -87,20 +83,9 @@ function CoursesPageContent() {
       );
     });
 
-    switch (appliedFilters.sortBy) {
-        case 'price-asc':
-            filtered.sort((a, b) => a.priceUSD - b.priceUSD);
-            break;
-        case 'price-desc':
-            filtered.sort((a, b) => b.priceUSD - a.priceUSD);
-            break;
-        case 'newest':
-        default:
-            // Assuming newer courses have higher IDs for now.
-            // In a real app, you'd sort by a createdAt timestamp.
-            filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
-            break;
-    }
+    // Default sort by newest, assuming newer courses have higher IDs for now.
+    // In a real app, you'd sort by a createdAt timestamp.
+    filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 
     return filtered;
   }, [courses, appliedFilters]);
@@ -121,33 +106,23 @@ function CoursesPageContent() {
     <>
       <Card className="mb-8">
             <CardContent className="p-4 md:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <Input
-                    placeholder="Search by keyword..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="lg:col-span-2"
+                        placeholder="Search by keyword..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="lg:col-span-2"
                     />
                     <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="All Departments" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Departments</SelectItem>
-                        {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
-                    </SelectContent>
-                    </Select>
-                    <Select value={sortBy} onValueChange={setSortBy}>
                         <SelectTrigger>
-                            <SelectValue placeholder="Sort by" />
+                            <SelectValue placeholder="All Departments" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="newest">Sort by: Newest</SelectItem>
-                            <SelectItem value="price-asc">Sort by: Price (Low to High)</SelectItem>
-                            <SelectItem value="price-desc">Sort by: Price (High to High)</SelectItem>
+                            <SelectItem value="all">All Departments</SelectItem>
+                            {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-4">
+                    <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-3">
                         <Button onClick={handleApplyFilters} className="w-full lg:w-auto">
                             <Search className="mr-2 h-4 w-4" /> Apply Filters
                         </Button>
