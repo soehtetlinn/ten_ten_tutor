@@ -152,7 +152,7 @@ export default function CoursesPage() {
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-2xl font-bold font-headline">Live Group Classes</h2>
                      <Button asChild variant="outline">
-                        <Link href="/instructor/submit"><PlusCircle className="mr-2 h-4 w-4"/> Add New Group Class</Link>
+                        <Link href="/instructor/add-tutoring-bundle"><PlusCircle className="mr-2 h-4 w-4"/> Add Tutoring Class</Link>
                     </Button>
                 </div>
                 {groupCourses.length > 0 ? (
@@ -175,9 +175,9 @@ export default function CoursesPage() {
                         </Link>
                     </Button>
                      <Button asChild variant="secondary">
-                        <Link href="/instructor/submit">
+                        <Link href="/instructor/add-tutoring-bundle">
                             <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Group Class
+                            Add Tutoring Class
                         </Link>
                     </Button>
                  </div>
