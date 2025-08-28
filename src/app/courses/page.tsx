@@ -1,15 +1,16 @@
+
 // src/app/courses/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { allSubjects } from '@/lib/course-categories';
+import { courseCategories } from '@/lib/course-categories';
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -17,7 +18,6 @@ function CoursesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  // State for filter inputs will now directly drive the filtering
   const [searchTerm, setSearchTerm] = useState('');
   const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
 
@@ -27,7 +27,6 @@ function CoursesPageContent() {
       try {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
-          // Only show Private courses on this page
           setCourses(fetchedCourses.filter(c => c.format === 'Private Class'));
         } else {
           setCourses([]);
@@ -48,19 +47,14 @@ function CoursesPageContent() {
   }, [searchParams]);
 
 
-  const filteredAndSortedCourses = useMemo(() => {
+  const filteredCourses = useMemo(() => {
     let filtered = courses.filter(course => {
       return (
         (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-         course.description.toLowerCase().includes(searchTerm.toLowerCase())) &&
+         course.subtitle.toLowerCase().includes(searchTerm.toLowerCase())) &&
         (subject === 'all' || course.subject === subject)
       );
     });
-
-    // Default sort by newest, assuming newer courses have higher IDs for now.
-    // In a real app, you'd sort by a createdAt timestamp.
-    filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
-
     return filtered;
   }, [courses, searchTerm, subject]);
   
@@ -92,7 +86,14 @@ function CoursesPageContent() {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">All Subjects</SelectItem>
-                            {allSubjects.map((sub, index) => <SelectItem key={`${sub}-${index}`} value={sub}>{sub}</SelectItem>)}
+                            {Object.entries(courseCategories).map(([category, subjects]) => (
+                                <SelectGroup key={category}>
+                                    <SelectLabel>{category}</SelectLabel>
+                                    {subjects.map(sub => (
+                                        <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                                    ))}
+                                </SelectGroup>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
@@ -103,9 +104,9 @@ function CoursesPageContent() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
             </div>
-        ) : filteredAndSortedCourses.length > 0 ? (
+        ) : filteredCourses.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredAndSortedCourses.map((course) => (
+                {filteredCourses.map((course) => (
                     <CourseCard key={course.id} course={course} />
                 ))}
             </div>

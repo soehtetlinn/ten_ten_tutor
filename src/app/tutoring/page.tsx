@@ -1,3 +1,4 @@
+
 // src/app/tutoring/page.tsx
 'use client';
 import { useState, useEffect, useMemo, Suspense } from 'react';
@@ -8,9 +9,9 @@ import { getAllCourses } from '@/lib/courseService';
 import { BookUser } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { allSubjects } from '@/lib/course-categories';
+import { courseCategories } from '@/lib/course-categories';
 
 function TutoringPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -19,7 +20,6 @@ function TutoringPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   
-  // State for filter inputs will now directly drive the filtering
   const [searchTerm, setSearchTerm] = useState('');
   const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
 
@@ -50,7 +50,7 @@ function TutoringPageContent() {
     return courses.filter(course => {
       return (
         (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-         course.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+         course.subtitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
          course.instructor.name.toLowerCase().includes(searchTerm.toLowerCase())) &&
         (subject === 'all' || course.subject === subject)
       );
@@ -84,8 +84,15 @@ function TutoringPageContent() {
                             <SelectValue placeholder="All Subjects" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All Subjects</SelectItem>
-                            {allSubjects.map((sub) => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}
+                             <SelectItem value="all">All Subjects</SelectItem>
+                            {Object.entries(courseCategories).map(([category, subjects]) => (
+                                <SelectGroup key={category}>
+                                    <SelectLabel>{category}</SelectLabel>
+                                    {subjects.map(sub => (
+                                        <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                                    ))}
+                                </SelectGroup>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
