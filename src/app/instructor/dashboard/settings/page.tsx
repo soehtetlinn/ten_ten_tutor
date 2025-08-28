@@ -12,7 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useToast } from "@/hooks/use-toast";
 import { getInstructorById, updateInstructorProfile, uploadInstructorAvatar } from "@/lib/instructorService";
 import { Loader2 } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import type { Instructor } from "@/lib/types";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -64,50 +64,44 @@ export default function SettingsPage() {
     },
   });
 
-  const fetchProfile = useCallback(async (user: User) => {
-    try {
-      const fetchedInstructor = await getInstructorById(user.uid);
-      if (fetchedInstructor) {
-        setInstructor(fetchedInstructor);
-        setAvatarPreview(fetchedInstructor.avatarUrl);
-        form.reset({
-          name: fetchedInstructor.name,
-          bio: fetchedInstructor.bio,
-          subjects: fetchedInstructor.subjects || [],
-          qualifications: fetchedInstructor.qualifications.join(", "),
-          teachingStyle: fetchedInstructor.teachingStyle || "",
-          languages: fetchedInstructor.languages?.join(", ") || "",
-          introVideoUrl: fetchedInstructor.introVideoUrl || "",
-          funFact: fetchedInstructor.funFact || "",
-          googleCalendarUrl: fetchedInstructor.googleCalendarUrl || "",
-        });
-      } else {
-        setInstructor(null);
-      }
-    } catch (error) {
-      console.error("Failed to fetch instructor", error);
-      toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
-    }
-  }, [form, toast]);
-
-
   useEffect(() => {
-    const processUser = async (currentUser: User | null) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setIsFetchingProfile(true);
       if (currentUser) {
         setUser(currentUser);
-        await fetchProfile(currentUser);
+        try {
+          const fetchedInstructor = await getInstructorById(currentUser.uid);
+          if (fetchedInstructor) {
+            setInstructor(fetchedInstructor);
+            setAvatarPreview(fetchedInstructor.avatarUrl);
+            form.reset({
+              name: fetchedInstructor.name,
+              bio: fetchedInstructor.bio,
+              subjects: fetchedInstructor.subjects || [],
+              qualifications: fetchedInstructor.qualifications.join(", "),
+              teachingStyle: fetchedInstructor.teachingStyle || "",
+              languages: fetchedInstructor.languages?.join(", ") || "",
+              introVideoUrl: fetchedInstructor.introVideoUrl || "",
+              funFact: fetchedInstructor.funFact || "",
+              googleCalendarUrl: fetchedInstructor.googleCalendarUrl || "",
+            });
+          } else {
+            setInstructor(null);
+          }
+        } catch (error) {
+          console.error("Failed to fetch instructor", error);
+          toast({ title: "Error", description: "Could not load instructor profile.", variant: "destructive" });
+        }
       } else {
         setUser(null);
         setInstructor(null);
+        router.push('/instructor/login');
       }
       setIsFetchingProfile(false);
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, processUser);
+    });
     
     return () => unsubscribe();
-  }, [fetchProfile]);
+  }, [form, router, toast]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -125,33 +119,32 @@ export default function SettingsPage() {
     setIsSubmitting(true);
     
     try {
-        const textData = {
+        let newAvatarUrl = instructor?.avatarUrl;
+
+        // Step 1: If there's a new avatar, upload it first and get the new URL.
+        if (avatarFile) {
+            newAvatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
+        }
+
+        // Step 2: Prepare all data for the update, including the new avatar URL.
+        const profileUpdateData = {
             ...data,
+            avatarUrl: newAvatarUrl,
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
-
-        // Save text data
-        await updateInstructorProfile(user.uid, textData);
-
-        // Handle avatar upload
-        if (avatarFile) {
-            const avatarUrl = await uploadInstructorAvatar(user.uid, avatarFile);
-            await updateInstructorProfile(user.uid, { avatarUrl });
-            toast({
-              title: "Profile Updated!",
-              description: "Your changes have been saved successfully.",
-            });
-            // Force a reload to ensure the new avatar is displayed everywhere.
-            router.refresh();
-        } else {
-             toast({
-              title: "Profile Updated!",
-              description: "Your changes have been saved successfully.",
-            });
-        }
         
-        setAvatarFile(null);
+        // Step 3: Update the Firestore document with all the new data at once.
+        await updateInstructorProfile(user.uid, profileUpdateData);
+        
+        toast({
+            title: "Profile Updated!",
+            description: "Your changes have been saved successfully.",
+        });
+        
+        // No redirect needed, just signal that submission is done.
+        setAvatarFile(null); // Clear the file input state
+
     } catch (error) {
         console.error("Failed to update profile", error);
         toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
@@ -169,6 +162,7 @@ export default function SettingsPage() {
   }
 
   if (!user) {
+    // This case is handled by the useEffect redirect, but it's good practice to keep it.
     return (
       <div className="text-center py-20">
         <h2 className="text-2xl font-semibold">Please Log In</h2>

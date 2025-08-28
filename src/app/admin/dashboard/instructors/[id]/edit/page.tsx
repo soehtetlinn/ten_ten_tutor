@@ -110,38 +110,35 @@ export default function AdminEditInstructorPage() {
     setIsSubmitting(true);
     
     try {
-        const textData = {
+        let newAvatarUrl = instructor?.avatarUrl;
+
+        // Step 1: If there's a new avatar, upload it first.
+        if (avatarFile) {
+            newAvatarUrl = await uploadInstructorAvatar(instructorId, avatarFile);
+        }
+
+        // Step 2: Prepare all text data for the update.
+        const profileUpdateData = {
             ...data,
+            avatarUrl: newAvatarUrl, // Use the new URL
             qualifications: data.qualifications.split(",").map(q => q.trim()),
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
-
-        // Save text data
-        await updateInstructorProfile(instructorId, textData);
-
-        // Handle avatar upload
-        if (avatarFile) {
-            const avatarUrl = await uploadInstructorAvatar(instructorId, avatarFile);
-            await updateInstructorProfile(instructorId, { avatarUrl });
-            toast({
-              title: "Profile Updated!",
-              description: `Changes to ${data.name}'s profile have been saved.`,
-            });
-            // Force a reload to ensure the new avatar is displayed everywhere.
-            router.refresh(); 
-        } else {
-            toast({
-              title: "Profile Updated!",
-              description: `Changes to ${data.name}'s profile have been saved.`,
-            });
-        }
         
-        setAvatarFile(null);
-        // No need to manually push, refresh will handle showing the latest data.
+        // Step 3: Update the Firestore document with all new data.
+        await updateInstructorProfile(instructorId, profileUpdateData);
+        
+        toast({
+            title: "Profile Updated!",
+            description: `Changes to ${data.name}'s profile have been saved.`,
+        });
+
+        // Step 4: Redirect to the list page to see the changes.
+        router.push('/admin/dashboard/instructors');
 
     } catch (error) {
         console.error("Failed to update profile", error);
-        toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
+        toast({ title: "Update Failed", description: "Could not save the changes.", variant: "destructive" });
     } finally {
         setIsSubmitting(false);
     }

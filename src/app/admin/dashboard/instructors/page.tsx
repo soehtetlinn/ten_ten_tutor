@@ -33,21 +33,19 @@ export default function ManageInstructorsPage() {
 
     const fetchInstructors = useCallback(async () => {
         setIsLoading(true);
-        const fetchedInstructors = await getAllInstructors();
-        setInstructors(fetchedInstructors);
-        setIsLoading(false);
-    }, []);
+        try {
+            const fetchedInstructors = await getAllInstructors();
+            setInstructors(fetchedInstructors);
+        } catch (error) {
+            console.error("Error fetching instructors:", error);
+            toast({ title: "Error", description: "Could not load instructors.", variant: "destructive" });
+        } finally {
+            setIsLoading(false);
+        }
+    }, [toast]);
 
     useEffect(() => {
         fetchInstructors();
-        
-        // Re-fetch data when the window gains focus to ensure data is fresh
-        const handleFocus = () => fetchInstructors();
-        window.addEventListener('focus', handleFocus);
-        return () => {
-            window.removeEventListener('focus', handleFocus);
-        };
-
     }, [fetchInstructors]);
 
     const handleDeleteClick = (instructor: Instructor) => {
@@ -60,7 +58,8 @@ export default function ManageInstructorsPage() {
         setIsDeleting(true);
         try {
             await deleteInstructor(instructorToDelete.id);
-            setInstructors(prevInstructors => prevInstructors.filter(i => i.id !== instructorToDelete.id));
+            // After deleting, re-fetch all instructors to ensure the list is up-to-date.
+            await fetchInstructors(); 
             toast({
                 title: "Instructor Deleted",
                 description: `The profile for ${instructorToDelete.name} has been successfully deleted.`,
