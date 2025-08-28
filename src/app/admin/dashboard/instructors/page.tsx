@@ -1,7 +1,7 @@
 // src/app/admin/dashboard/instructors/page.tsx
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,15 +31,24 @@ export default function ManageInstructorsPage() {
     const [instructorToDelete, setInstructorToDelete] = useState<Instructor | null>(null);
     const { toast } = useToast();
 
-    useEffect(() => {
-        async function fetchInstructors() {
-            setIsLoading(true);
-            const fetchedInstructors = await getAllInstructors();
-            setInstructors(fetchedInstructors);
-            setIsLoading(false);
-        }
-        fetchInstructors();
+    const fetchInstructors = useCallback(async () => {
+        setIsLoading(true);
+        const fetchedInstructors = await getAllInstructors();
+        setInstructors(fetchedInstructors);
+        setIsLoading(false);
     }, []);
+
+    useEffect(() => {
+        fetchInstructors();
+        
+        // Re-fetch data when the window gains focus to ensure data is fresh
+        const handleFocus = () => fetchInstructors();
+        window.addEventListener('focus', handleFocus);
+        return () => {
+            window.removeEventListener('focus', handleFocus);
+        };
+
+    }, [fetchInstructors]);
 
     const handleDeleteClick = (instructor: Instructor) => {
         setInstructorToDelete(instructor);
