@@ -15,7 +15,6 @@ export default function CourseCard({ course }: CourseCardProps) {
   const instructorName = course.instructor?.name || 'Instructor';
   const instructorAvatar = course.instructor?.avatarUrl || '';
   const firstTag = course.tags && course.tags.length > 0 ? course.tags[0].toLowerCase() : 'course';
-  const category = course.category ? course.category.toLowerCase() : 'general';
 
   const canSplit = course.costSplit?.enabled;
   const maxStudents = course.costSplit?.maxStudents;
@@ -30,11 +29,15 @@ export default function CourseCard({ course }: CourseCardProps) {
             width={600}
             height={400}
             className="w-full h-48 object-cover"
-            data-ai-hint={`${category} ${firstTag}`}
+            data-ai-hint={`${firstTag} course`}
           />
         </Link>
         <div className="p-6">
-            {course.category && <Badge variant="secondary" className="mb-2">{course.category}</Badge>}
+            <div className="flex flex-wrap gap-1 mb-2">
+                {course.tags?.slice(0, 3).map(tag => (
+                    <Badge key={tag} variant="secondary">{tag}</Badge>
+                ))}
+            </div>
             <CardTitle className="font-headline text-xl leading-tight">
                 <Link href={`/course-details/${course.id}`}>{course.title}</Link>
             </CardTitle>

@@ -19,7 +19,11 @@ import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import type { Instructor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
-import { courseCategories } from "@/lib/course-categories";
+import { courseTags } from "@/lib/course-categories";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Session title is required."),
@@ -30,8 +34,7 @@ const courseFormSchema = z.object({
   instructorId: z.string().min(1, "Please select an instructor."),
   title: z.string().min(5, "Title must be at least 5 characters."),
   subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
-  category: z.string().min(1, "Category is required."),
-  subject: z.string().min(1, "Subject is required."),
+  tags: z.array(z.string()).min(1, "Please select at least one tag."),
   format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
@@ -82,8 +85,7 @@ export default function AdminSubmitCoursePage() {
       instructorId: "",
       title: "",
       subtitle: "",
-      category: "",
-      subject: "",
+      tags: [],
       priceUSD: 0,
       priceMMK: 0,
       description: "",
@@ -101,12 +103,11 @@ export default function AdminSubmitCoursePage() {
     name: "sessionPlan",
   });
   
-  const selectedCategoryName = form.watch('category');
   const courseFormat = form.watch('format');
 
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
-    const { title, sessionPlan, learningObjectives, subject } = form.getValues();
+    const { title, sessionPlan, learningObjectives, tags } = form.getValues();
     const courseOutline = sessionPlan.map(s => `- ${s.title}: ${s.description}`).join('\n');
     
     try {
@@ -114,7 +115,7 @@ export default function AdminSubmitCoursePage() {
         courseTitle: title,
         courseOutline: courseOutline,
         targetAudience: "Burmese teens and working adults",
-        learningObjectives: learningObjectives || `Learn about ${subject}`,
+        learningObjectives: learningObjectives || `Learn about ${tags.join(', ')}`,
       });
       form.setValue("description", result.courseDescription, { shouldValidate: true });
       toast({ title: "Description Generated!", description: "The AI-generated description has been added." });
@@ -201,10 +202,68 @@ export default function AdminSubmitCoursePage() {
                         </FormItem>
                     )} />
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                       <FormField control={form.control} name="category" render={({ field }) => ( <FormItem><FormLabel>Category</FormLabel><Select onValueChange={(value) => { field.onChange(value); form.setValue('subject', ''); }} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger></FormControl><SelectContent>{Object.keys(courseCategories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                        <FormField control={form.control} name="subject" render={({ field }) => ( <FormItem><FormLabel>Subject</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategoryName}><FormControl><SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger></FormControl><SelectContent>{selectedCategoryName && courseCategories[selectedCategoryName as keyof typeof courseCategories].map(sub => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem> )} />
-                    </div>
+                    <FormField
+                      control={form.control}
+                      name="tags"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Tags</FormLabel>
+                            <Popover>
+                               <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className={cn(
+                                        "w-full justify-between",
+                                        !field.value?.length && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value?.length > 0
+                                        ? `${field.value.length} selected`
+                                        : "Select tags"}
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-full p-0">
+                                    <Command>
+                                        <CommandInput placeholder="Search tags..." />
+                                        <CommandEmpty>No tag found.</CommandEmpty>
+                                        <CommandGroup>
+                                            {courseTags.map((tag) => (
+                                            <CommandItem
+                                                value={tag}
+                                                key={tag}
+                                                onSelect={() => {
+                                                    const currentValue = field.value || [];
+                                                    const isSelected = currentValue.includes(tag);
+                                                    const newValue = isSelected
+                                                        ? currentValue.filter((t) => t !== tag)
+                                                        : [...currentValue, tag];
+                                                    form.setValue("tags", newValue);
+                                                }}
+                                            >
+                                                <Check
+                                                className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    (field.value || []).includes(tag) ? "opacity-100" : "opacity-0"
+                                                )}
+                                                />
+                                                {tag}
+                                            </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </Command>
+                                </PopoverContent>
+                            </Popover>
+                          <FormDescription>
+                            Select one or more tags that best describe your course.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormField control={form.control} name="format" render={({ field }) => (

@@ -1,10 +1,8 @@
 // src/lib/course-categories.ts
-export const courseCategories = {
-    "Exam Prep": ["SAT", "ACT", "IGCSE", "GED", "Duolingo"],
-    "Language": ["English", "Japanese", "Chinese"],
-    "Academic": ["Mathematics", "Physics", "Chemistry", "Biology", "History", "Social Science"],
-    "Career": ["Coding", "Content Writing", "Graphic Designing"],
-    "Self-Development": ["Mindfulness", "Public Relations", "Social Skills"]
-};
-
-export const allSubjects = Object.values(courseCategories).flat();
+export const courseTags = [
+    "SAT", "ACT", "IGCSE", "GED", "Duolingo", "IELTS",
+    "English", "Japanese", "Chinese",
+    "Mathematics", "Physics", "Chemistry", "Biology", "History", "Social Science",
+    "Coding", "Content Writing", "Graphic Designing",
+    "Mindfulness", "Public Relations", "Social Skills"
+];

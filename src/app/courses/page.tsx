@@ -5,22 +5,26 @@ import { useState, useEffect, useMemo, Suspense } from 'react';
 import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { courseCategories } from '@/lib/course-categories';
+import { useSearchParams } from 'next/navigation';
+import { courseTags } from '@/lib/course-categories';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Check, ChevronsUpDown, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
   const searchParams = useSearchParams();
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [subject, setSubject] = useState(searchParams.get('subject') || 'all');
-
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  
   useEffect(() => {
     async function fetchCourses() {
       setIsLoading(true);
@@ -41,22 +45,24 @@ function CoursesPageContent() {
     fetchCourses();
   }, []);
   
-  // Update subject from URL params
   useEffect(() => {
-      setSubject(searchParams.get('subject') || 'all');
+      const tagsFromUrl = searchParams.get('tags');
+      if (tagsFromUrl) {
+          setSelectedTags(tagsFromUrl.split(','));
+      }
   }, [searchParams]);
 
-
   const filteredCourses = useMemo(() => {
-    let filtered = courses.filter(course => {
-      return (
-        (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-         course.subtitle.toLowerCase().includes(searchTerm.toLowerCase())) &&
-        (subject === 'all' || course.subject === subject)
-      );
+    return courses.filter(course => {
+      const searchMatch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          course.subtitle.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const tagsMatch = selectedTags.length === 0 ||
+                        selectedTags.some(tag => course.tags?.includes(tag));
+
+      return searchMatch && tagsMatch;
     });
-    return filtered;
-  }, [courses, searchTerm, subject]);
+  }, [courses, searchTerm, selectedTags]);
   
 
   const CourseSkeleton = () => (
@@ -73,32 +79,76 @@ function CoursesPageContent() {
   return (
     <>
       <Card className="mb-8">
-            <CardContent className="p-4 md:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                        placeholder="Search by keyword..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    <Select value={subject} onValueChange={setSubject} disabled={isLoading}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="All Subjects" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Subjects</SelectItem>
-                            {Object.entries(courseCategories).map(([category, subjects]) => (
-                                <SelectGroup key={category}>
-                                    <SelectLabel className="text-base font-bold mt-2">{category}</SelectLabel>
-                                    {subjects.map(sub => (
-                                        <SelectItem key={sub} value={sub}>{sub}</SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            ))}
-                        </SelectContent>
-                    </Select>
+        <CardContent className="p-4 md:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                    placeholder="Search by keyword..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            className="w-full justify-between"
+                        >
+                            <span className="truncate">
+                                {selectedTags.length > 0 ? `${selectedTags.length} tags selected` : "Filter by tags..."}
+                            </span>
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                        <Command>
+                            <CommandInput placeholder="Search tags..." />
+                            <CommandEmpty>No tags found.</CommandEmpty>
+                            <CommandGroup>
+                                {courseTags.map((tag) => (
+                                    <CommandItem
+                                        key={tag}
+                                        value={tag}
+                                        onSelect={() => {
+                                            const isSelected = selectedTags.includes(tag);
+                                            if (isSelected) {
+                                                setSelectedTags(selectedTags.filter((t) => t !== tag));
+                                            } else {
+                                                setSelectedTags([...selectedTags, tag]);
+                                            }
+                                        }}
+                                    >
+                                        <Check
+                                            className={cn(
+                                                "mr-2 h-4 w-4",
+                                                selectedTags.includes(tag) ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {tag}
+                                    </CommandItem>
+                                ))}
+                            </CommandGroup>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+            </div>
+            {selectedTags.length > 0 && (
+                <div className="pt-4 flex flex-wrap gap-2 items-center">
+                    {selectedTags.map(tag => (
+                        <Badge key={tag} variant="secondary" className="pr-1">
+                            {tag}
+                            <button
+                                onClick={() => setSelectedTags(selectedTags.filter(t => t !== tag))}
+                                className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            >
+                                <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                            </button>
+                        </Badge>
+                    ))}
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="h-auto py-0.5 px-2 text-xs">Clear all</Button>
                 </div>
-            </CardContent>
-        </Card>
+            )}
+        </CardContent>
+    </Card>
 
         {isLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">

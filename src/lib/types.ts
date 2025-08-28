@@ -89,8 +89,7 @@ export type Course = {
   depositAmountUSD?: number;
   format: 'Private Class' | 'Tutoring Bundle' | 'Group Course';
   schedule?: CourseSchedule;
-  category: string; 
-  subject: string;
+  tags: string[];
   sessionPlan: { title: string; description: string }[];
   description: string;
   reviews: Review[];
