@@ -20,7 +20,7 @@ function TeachersPageContent() {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
-  const [allSubjects, setAllSubjects] = useState<string[]>([]);
+  const [availableSubjects, setAvailableSubjects] = useState<string[]>([]);
 
   useEffect(() => {
     async function fetchInstructors() {
@@ -28,7 +28,7 @@ function TeachersPageContent() {
       try {
         const fetchedInstructors = await getAllInstructors();
         setInstructors(fetchedInstructors);
-        setAllSubjects([...new Set(fetchedInstructors.flatMap(i => i.subjects || []))].sort());
+        setAvailableSubjects([...new Set(fetchedInstructors.flatMap(i => i.subjects || []))].sort());
       } catch (error) {
         console.error("Failed to fetch instructors:", error);
         setInstructors([]);
@@ -68,11 +68,10 @@ function TeachersPageContent() {
   };
   
   const TeacherSkeleton = () => (
-    <div className="flex flex-col items-center space-y-3 text-center">
-      <Skeleton className="h-24 w-24 rounded-full" />
-      <div className="space-y-2 w-full">
-        <Skeleton className="h-6 w-3/4 mx-auto" />
-        <Skeleton className="h-4 w-1/2 mx-auto" />
+    <div className="flex flex-col space-y-3">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-12 w-full" />
       </div>
     </div>
@@ -97,7 +96,7 @@ function TeachersPageContent() {
                   <Label className="font-semibold">Filter by Subject</Label>
                   <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
                       {courseTagsByCategory.map(category => {
-                        const relevantSubjects = category.tags.filter(tag => allSubjects.includes(tag));
+                        const relevantSubjects = category.tags.filter(tag => availableSubjects.includes(tag));
                         if (relevantSubjects.length === 0) return null;
                         
                         return (
@@ -152,11 +151,10 @@ function TeachersPageContent() {
 
 export default function BrowseTeachersPage() {
     const TeacherSkeleton = () => (
-      <div className="flex flex-col items-center space-y-3 text-center">
-        <Skeleton className="h-24 w-24 rounded-full" />
+      <div className="flex flex-col space-y-3">
         <div className="space-y-2 w-full">
-          <Skeleton className="h-6 w-3/4 mx-auto" />
-          <Skeleton className="h-4 w-1/2 mx-auto" />
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-12 w-full" />
         </div>
       </div>
