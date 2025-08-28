@@ -22,6 +22,7 @@ function CoursesPageContent() {
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
   
   useEffect(() => {
     async function fetchCourses() {
@@ -29,7 +30,9 @@ function CoursesPageContent() {
       try {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
-          setCourses(fetchedCourses.filter(c => c.format === 'Private Class'));
+          const privateCourses = fetchedCourses.filter(c => c.format === 'Private Class');
+          setCourses(privateCourses);
+          setAvailableTags([...new Set(privateCourses.flatMap(c => c.tags || []))].sort());
         } else {
           setCourses([]);
         }
@@ -100,11 +103,15 @@ function CoursesPageContent() {
               <div>
                   <Label className="font-semibold">Filter by Tags</Label>
                   <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
-                      {courseTagsByCategory.map(category => (
+                      {courseTagsByCategory.map(category => {
+                        const relevantTags = category.tags.filter(tag => availableTags.includes(tag));
+                        if (relevantTags.length === 0) return null;
+
+                        return (
                           <div key={category.category}>
                             <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
                             <div className="space-y-2">
-                                {category.tags.map(tag => (
+                                {relevantTags.map(tag => (
                                     <div key={tag} className="flex items-center space-x-2">
                                         <Checkbox
                                             id={`tag-${tag}`}
@@ -116,7 +123,8 @@ function CoursesPageContent() {
                                 ))}
                             </div>
                           </div>
-                      ))}
+                        )
+                      })}
                   </div>
               </div>
                {selectedTags.length > 0 && (
