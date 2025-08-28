@@ -6,11 +6,9 @@ import CourseCard from '@/components/course-card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
 import { getAllCourses } from '@/lib/courseService';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, X } from 'lucide-react';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 const testPrepDepartments = ['SAT', 'GED', 'IGCSE', 'IELTS'];
 
@@ -18,19 +16,11 @@ function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   
-  // State for filter inputs
+  // State for filter inputs will now directly drive the filtering
   const [searchTerm, setSearchTerm] = useState('');
   const [department, setDepartment] = useState(searchParams.get('department') || 'all');
-
-  // State for applied filters
-  const [appliedFilters, setAppliedFilters] = useState({
-    searchTerm: '',
-    department: searchParams.get('department') || 'all',
-  });
-
 
   useEffect(() => {
     async function fetchCourses() {
@@ -53,33 +43,18 @@ function CoursesPageContent() {
     fetchCourses();
   }, []);
   
-  // Effect to update filters when URL search param changes
+  // Update department from URL params
   useEffect(() => {
-      const department = searchParams.get('department') || 'all';
-      setAppliedFilters(prev => ({...prev, department}));
+      setDepartment(searchParams.get('department') || 'all');
   }, [searchParams]);
 
-  const handleApplyFilters = () => {
-    router.push(pathname);
-    setAppliedFilters({ searchTerm, department });
-  };
-
-  const handleClearFilters = () => {
-    setSearchTerm('');
-    setDepartment('all');
-    if(searchParams.get('department')) router.push(pathname);
-    setAppliedFilters({
-        searchTerm: '',
-        department: 'all',
-    });
-  }
 
   const filteredAndSortedCourses = useMemo(() => {
     let filtered = courses.filter(course => {
       return (
-        (course.title.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase()) ||
-         course.description.toLowerCase().includes(appliedFilters.searchTerm.toLowerCase())) &&
-        (appliedFilters.department === 'all' || course.department === appliedFilters.department)
+        (course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+         course.description.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        (department === 'all' || course.department === department)
       );
     });
 
@@ -88,7 +63,7 @@ function CoursesPageContent() {
     filtered.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 
     return filtered;
-  }, [courses, appliedFilters]);
+  }, [courses, searchTerm, department]);
   
 
   const CourseSkeleton = () => (
@@ -106,12 +81,11 @@ function CoursesPageContent() {
     <>
       <Card className="mb-8">
             <CardContent className="p-4 md:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input
                         placeholder="Search by keyword..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="lg:col-span-2"
                     />
                     <Select value={department} onValueChange={setDepartment} disabled={isLoading}>
                         <SelectTrigger>
@@ -122,14 +96,6 @@ function CoursesPageContent() {
                             {testPrepDepartments.map((dep, index) => <SelectItem key={`${dep}-${index}`} value={dep}>{dep}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                    <div className="flex flex-col sm:flex-row gap-2 md:col-span-2 lg:col-span-3">
-                        <Button onClick={handleApplyFilters} className="w-full lg:w-auto">
-                            <Search className="mr-2 h-4 w-4" /> Apply Filters
-                        </Button>
-                        <Button onClick={handleClearFilters} variant="ghost" className="w-full lg:w-auto">
-                            <X className="mr-2 h-4 w-4" /> Clear Filters
-                        </Button>
-                    </div>
                 </div>
             </CardContent>
         </Card>
