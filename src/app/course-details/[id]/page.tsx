@@ -68,7 +68,9 @@ export default function PublicCourseDetailPage() {
         <div className="space-y-4">
              <div className="flex flex-wrap gap-2">
                 {course.tags?.map((tag) => (
-                    <Badge key={tag} variant="secondary">{tag}</Badge>
+                    <Link key={tag} href={`/courses?tags=${encodeURIComponent(tag)}`}>
+                      <Badge variant="secondary" className="transition-colors hover:bg-primary/20">{tag}</Badge>
+                    </Link>
                 ))}
             </div>
             <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
@@ -317,3 +319,5 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
