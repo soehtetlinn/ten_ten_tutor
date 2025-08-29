@@ -161,7 +161,7 @@ export default function BrowseTutoringPage() {
       );
 
   return (
-    <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
+    <div className="container py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <BookUser className="mx-auto h-12 w-12 text-primary mb-4" />
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Tutoring Bundles</h1>

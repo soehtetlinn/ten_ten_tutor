@@ -27,7 +27,7 @@ export default function RootLayout({
       <body className={`font-body antialiased ${inter.variable}`}>
         <div className="flex flex-col min-h-screen">
           <Header />
-          <main className="flex-grow flex flex-col">
+          <main className="flex-grow flex flex-col container max-w-screen-xl mx-auto">
             {children}
           </main>
           <Footer />

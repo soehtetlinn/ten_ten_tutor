@@ -384,7 +384,7 @@ export default function PublicCourseDetailPage() {
 
   return (
     <div className="bg-secondary/20">
-      <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
+      <div className="container py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
             <MainContent />
             <StickySidebar />
@@ -396,7 +396,7 @@ export default function PublicCourseDetailPage() {
 
 function CourseDetailSkeleton() {
   return (
-    <div className="container max-w-screen-xl py-12 animate-pulse px-4 sm:px-6 lg:px-8">
+    <div className="container py-12 animate-pulse px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
             <div className="lg:col-span-2 space-y-8">
                 <div className="space-y-4">

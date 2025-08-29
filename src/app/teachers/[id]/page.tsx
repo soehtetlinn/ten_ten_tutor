@@ -85,7 +85,7 @@ export default function TeacherProfilePage() {
 
   return (
     <div className="bg-secondary/50">
-      <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
+      <div className="container py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column - Main Content */}
           <div className="lg:col-span-2 space-y-12">
@@ -242,7 +242,7 @@ export default function TeacherProfilePage() {
 function TeacherProfileSkeleton() {
   return (
     <div className="bg-secondary/50 animate-pulse">
-      <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
+      <div className="container py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-12">

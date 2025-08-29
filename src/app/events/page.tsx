@@ -140,7 +140,7 @@ export default function CommunityEventsPage() {
     );
 
   return (
-    <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
+    <div className="container py-12 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between mb-12">
         <div className="text-left">
             <h1 className="text-4xl md:text-5xl font-bold font-headline">Community Events</h1>
