@@ -35,7 +35,7 @@ export default function PublicCourseDetailPage() {
         const allCourses = await getAllCourses();
         const related = allCourses
           .filter(c => c.tags?.some(tag => fetchedCourse.tags?.includes(tag)) && c.id !== fetchedCourse.id)
-          .slice(0, 2);
+          .slice(0, 5);
         setRelatedCourses(related);
       } else {
         setCourse(null);
