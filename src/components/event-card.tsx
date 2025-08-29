@@ -1,3 +1,4 @@
+
 // src/components/event-card.tsx
 import type { Event } from '@/lib/types';
 import Link from 'next/link';
@@ -29,13 +30,17 @@ export default function EventCard({ event }: EventCardProps) {
           />
         </Link>
         <div className="p-6">
-            {event.category && <Badge variant="secondary" className="mb-2">{event.category}</Badge>}
+            {event.category && (
+              <Link href={`/events?category=${encodeURIComponent(event.category)}`}>
+                  <Badge variant="secondary" className="mb-2 transition-colors hover:bg-primary/20">{event.category}</Badge>
+              </Link>
+            )}
             <CardTitle className="font-headline text-xl leading-tight">
                 <Link href={`/events/${event.id}`}>{event.title}</Link>
             </CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow space-y-3">
+      <CardContent className="flex-grow space-y-3 px-6">
         <div className="flex items-center text-sm text-muted-foreground">
             <Calendar className="h-4 w-4 mr-2" />
             <span>{format(new Date(event.date), 'MMM d, yyyy')}</span>
@@ -45,7 +50,7 @@ export default function EventCard({ event }: EventCardProps) {
             <span>{event.type === 'In-Person' ? event.location?.split(',')[0] : 'Virtual'}</span>
         </div>
       </CardContent>
-      <CardFooter className="flex justify-between items-center">
+      <CardFooter className="flex justify-between items-center p-6">
         <div className="font-bold text-lg text-primary">
           {event.cost === 'Free' ? 'Free' : `$${event.price}`}
         </div>
