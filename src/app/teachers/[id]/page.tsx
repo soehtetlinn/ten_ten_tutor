@@ -2,6 +2,7 @@
 'use client';
 import { useState, useMemo, useEffect } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { getInstructorById } from '@/lib/instructorService';
 import { getCoursesByInstructor } from '@/lib/courseService';
 import { Instructor, Course } from '@/lib/types';
@@ -9,8 +10,9 @@ import CourseCard from '@/components/course-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles } from 'lucide-react';
+import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -62,6 +64,12 @@ export default function TeacherProfilePage() {
     fetchData();
   }, [id]);
 
+  const handleRedirectToMessenger = () => {
+    // This will redirect the user to a messenger chat.
+    // Replace 'your-page-id' with your actual Facebook Page ID or Telegram bot link.
+    window.open('https://m.me/your-page-id', '_blank');
+  };
+
   
   if (isLoading) {
     return <TeacherProfileSkeleton />;
@@ -83,6 +91,10 @@ export default function TeacherProfilePage() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg flex-shrink-0">
+                    <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
+                    <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                  </Avatar>
                   <div className="flex-1">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
@@ -97,6 +109,22 @@ export default function TeacherProfilePage() {
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
                     </div>
+                     <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
+                            </DialogTrigger>
+                             <DialogContent className={cn(
+                                "p-0 w-full h-full max-w-full sm:w-auto sm:h-auto sm:max-w-4xl sm:rounded-lg",
+                                "bg-card"
+                             )}>
+                                <CalendlyEmbed />
+                            </DialogContent>
+                        </Dialog>
+                        <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={handleRedirectToMessenger}>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
+                        </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -105,7 +133,7 @@ export default function TeacherProfilePage() {
             <Card>
               <CardHeader><CardTitle className="font-headline flex items-center gap-2"><BookOpen size={24} /> About Me</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-muted-foreground whitespace-pre-wrap">{instructor.bio}</p>
+                <p className="text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
                 <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Award size={20} /> Qualifications</h4>
                 <ul className="list-disc list-inside text-muted-foreground space-y-1">
                   {instructor.qualifications.map(q => <li key={q}>{q}</li>)}
@@ -141,6 +169,22 @@ export default function TeacherProfilePage() {
                  </Card>
             )}
 
+            <Card>
+                <CardHeader><CardTitle className="font-headline">Availability Preview</CardTitle></CardHeader>
+                <CardContent>
+                    <div className="aspect-video w-full">
+                        <iframe src="https://calendar.google.com/calendar/embed?src=happyvirusandbacteria%40gmail.com&ctz=America%2FIndiana%2FIndianapolis"
+                            className="w-full h-full rounded-lg"
+                            style={{ border: 0 }}
+                            width="800"
+                            height="600"
+                            frameBorder="0"
+                            scrolling="no">
+                        </iframe>
+                    </div>
+                </CardContent>
+            </Card>
+            
             {instructorCourses.length > 0 && (
                 <Card>
                     <CardHeader><CardTitle className="font-headline">Courses by {instructor.name}</CardTitle></CardHeader>
@@ -210,6 +254,7 @@ function TeacherProfileSkeleton() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
+                  <Skeleton className="h-32 w-32 rounded-full" />
                   <div className="flex-1 space-y-4">
                     <Skeleton className="h-10 w-3/4" />
                     <Skeleton className="h-6 w-1/2" />

@@ -98,7 +98,7 @@ export default function PublicCourseDetailPage() {
         <Card>
             <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
             <CardContent>
-                <p className="text-muted-foreground whitespace-pre-wrap">{course.description}</p>
+                <p className="text-muted-foreground whitespace-pre-wrap break-words">{course.description}</p>
             </CardContent>
         </Card>
         
