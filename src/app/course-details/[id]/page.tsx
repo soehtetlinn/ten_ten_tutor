@@ -239,9 +239,6 @@ export default function PublicCourseDetailPage() {
                         <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
                           Enroll Now
                         </Button>
-                        <Button variant="outline" className="w-full" onClick={handleRedirectToMessenger}>
-                            <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
-                        </Button>
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
                                 <BookOpen className="h-5 w-5 text-primary"/>
