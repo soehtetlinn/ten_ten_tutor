@@ -12,10 +12,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing } from 'lucide-react';
+import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing, ExternalLink } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 
 const CalendlyEmbed = () => {
@@ -171,19 +172,14 @@ export default function TeacherProfilePage() {
 
             {hasCalendarUrl && (
                 <Card>
-                    <CardHeader><CardTitle className="font-headline">Availability Preview</CardTitle></CardHeader>
+                    <CardHeader><CardTitle className="font-headline">My Availability</CardTitle></CardHeader>
                     <CardContent>
-                        <div className="aspect-video w-full">
-                            <iframe 
-                                src={instructor.googleCalendarUrl}
-                                className="w-full h-full rounded-lg"
-                                style={{ border: 0 }}
-                                width="800"
-                                height="600"
-                                frameBorder="0"
-                                scrolling="no">
-                            </iframe>
-                        </div>
+                        <p className="text-muted-foreground mb-4">View my complete schedule and availability on Google Calendar.</p>
+                        <Button asChild>
+                            <Link href={instructor.googleCalendarUrl} target="_blank" rel="noopener noreferrer">
+                                View Full Schedule <ExternalLink className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
             )}
