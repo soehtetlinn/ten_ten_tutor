@@ -1,3 +1,4 @@
+
 import type { Course } from '@/lib/types';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +18,9 @@ export default function CourseCard({ course }: CourseCardProps) {
       <CardHeader className="p-6">
         <div className="flex flex-wrap gap-1 mb-2">
             {course.tags?.slice(0, 2).map(tag => (
-                <Badge key={tag} variant="secondary">{tag}</Badge>
+                <Link key={tag} href={`/courses?tags=${encodeURIComponent(tag)}`}>
+                    <Badge variant="secondary" className="transition-colors hover:bg-primary/20">{tag}</Badge>
+                </Link>
             ))}
         </div>
         <CardTitle className="font-headline text-lg leading-tight">
