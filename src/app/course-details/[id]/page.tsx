@@ -94,6 +94,13 @@ export default function PublicCourseDetailPage() {
                 )}
             </div>
         </div>
+
+        <Card>
+            <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground whitespace-pre-wrap">{course.description}</p>
+            </CardContent>
+        </Card>
         
         {course.format !== 'Tutoring Bundle' &&
             <Card>
