@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import Header from '@/components/header';
 import Footer from '@/components/footer';
-import ChatWidget from '@/components/chat-widget';
 import { Inter } from 'next/font/google';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -33,7 +32,6 @@ export default function RootLayout({
           </main>
           <Footer />
         </div>
-        <ChatWidget />
         <Toaster />
       </body>
     </html>
