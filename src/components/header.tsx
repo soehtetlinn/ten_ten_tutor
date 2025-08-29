@@ -32,7 +32,7 @@ const navLinks = [
 const instructorDashboardLinks = [
     { href: "/instructor/dashboard/courses", label: "My Courses", icon: BookCopy },
     { href: "/instructor/dashboard/training", label: "My Training", icon: Video },
-    { href: "/instructor/dashboard/settings", label: "Settings", icon: Settings },
+    { href: "/instructor/dashboard/settings", label: "My Profile", icon: User },
 ];
 
 const MobileNav = ({ 
