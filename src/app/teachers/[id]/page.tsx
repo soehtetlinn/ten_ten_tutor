@@ -133,42 +133,38 @@ export default function TeacherProfilePage() {
 
             <Card>
               <CardHeader><CardTitle className="font-headline flex items-center gap-2"><BookOpen size={24} /> About Me</CardTitle></CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
-                <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Award size={20} /> Qualifications</h4>
-                <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                  {instructor.qualifications.map(q => <li key={q}>{q}</li>)}
-                </ul>
+              <CardContent className="space-y-6">
+                <div>
+                    <p className="text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
+                    <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Award size={20} /> Qualifications</h4>
+                    <ul className="list-disc list-inside text-muted-foreground space-y-1">
+                      {instructor.qualifications.map(q => <li key={q}>{q}</li>)}
+                    </ul>
+                </div>
+                {hasTeachingDetails && <div className="border-t pt-6 space-y-6">
+                    {instructor.teachingStyle && (
+                        <div>
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><BrainCircuit size={20} /> My Teaching Style</h4>
+                            <p className="text-muted-foreground whitespace-pre-wrap">{instructor.teachingStyle}</p>
+                        </div>
+                    )}
+                    {instructor.languages && instructor.languages.length > 0 && (
+                        <div>
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Languages size={20} /> Languages</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {instructor.languages.map(lang => <Badge key={lang} variant="outline">{lang}</Badge>)}
+                            </div>
+                        </div>
+                    )}
+                      {instructor.funFact && (
+                        <div>
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Sparkles size={20} /> Fun Fact</h4>
+                            <p className="text-muted-foreground">{instructor.funFact}</p>
+                        </div>
+                    )}
+                </div>}
               </CardContent>
             </Card>
-            
-            {hasTeachingDetails && (
-                 <Card>
-                    <CardHeader><CardTitle className="font-headline">Teaching Details</CardTitle></CardHeader>
-                    <CardContent className="space-y-6">
-                        {instructor.teachingStyle && (
-                            <div>
-                                <h4 className="font-semibold mb-2 flex items-center gap-2"><BrainCircuit size={20} /> My Teaching Style</h4>
-                                <p className="text-muted-foreground whitespace-pre-wrap">{instructor.teachingStyle}</p>
-                            </div>
-                        )}
-                        {instructor.languages && instructor.languages.length > 0 && (
-                            <div>
-                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Languages size={20} /> Languages</h4>
-                                <div className="flex flex-wrap gap-2">
-                                    {instructor.languages.map(lang => <Badge key={lang} variant="outline">{lang}</Badge>)}
-                                </div>
-                            </div>
-                        )}
-                         {instructor.funFact && (
-                            <div>
-                                <h4 className="font-semibold mb-2 flex items-center gap-2"><Sparkles size={20} /> Fun Fact</h4>
-                                <p className="text-muted-foreground">{instructor.funFact}</p>
-                            </div>
-                        )}
-                    </CardContent>
-                 </Card>
-            )}
 
             {hasCalendarUrl && (
                 <Card>
