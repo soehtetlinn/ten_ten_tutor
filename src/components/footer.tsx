@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { GraduationCap, Facebook, Twitter, Instagram } from 'lucide-react';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -8,8 +9,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-2 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-                <GraduationCap className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg font-headline">Ten-Ten Tutor</span>
+                <Image src="/logo.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
             </Link>
             <p className="text-sm text-muted-foreground max-w-xs">Accessible academic and test prep for Burmese teens and working adults worldwide.</p>
             <div className="flex space-x-4">

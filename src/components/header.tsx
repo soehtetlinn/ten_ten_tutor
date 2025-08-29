@@ -19,6 +19,8 @@ import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
+import Image from 'next/image';
+
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -61,10 +63,7 @@ const MobileNav = ({
         <SheetHeader className="p-6 text-left flex-shrink-0">
           <SheetTitle>
             <Link href="/" onClick={() => setIsSheetOpen(false)}>
-              <div className="flex items-center space-x-2">
-                <GraduationCap className="h-6 w-6 text-primary" />
-                <span className="font-bold font-headline">Ten-Ten Tutor</span>
-              </div>
+              <Image src="/logo.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
             </Link>
           </SheetTitle>
         </SheetHeader>
@@ -217,10 +216,7 @@ export default function Header() {
         {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <GraduationCap className="h-6 w-6 text-primary" />
-            <span className="hidden font-bold sm:inline-block font-headline">
-              Ten-Ten Tutor
-            </span>
+            <Image src="/logo.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
           </Link>
           <nav className="flex items-center gap-6 text-sm">
             {navLinks.map((link) => (
@@ -245,10 +241,7 @@ export default function Header() {
               handleLogout={handleLogout}
            />
            <Link href="/" className="flex items-center space-x-2">
-            <GraduationCap className="h-6 w-6 text-primary" />
-             <span className="font-bold sm:inline-block font-headline">
-              Ten-Ten Tutor
-            </span>
+             <Image src="/logo.png" alt="Ten-Ten Tutor Logo" width={140} height={32} />
           </Link>
         </div>
 
