@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing, ExternalLink } from 'lucide-react';
+import { Star, Award, BookOpen, MessageSquare, CheckCircle, Video, Languages, Sparkles, Bell, BellRing, ExternalLink, BrainCircuit } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -148,7 +148,7 @@ export default function TeacherProfilePage() {
                     <CardContent className="space-y-6">
                         {instructor.teachingStyle && (
                             <div>
-                                <h4 className="font-semibold mb-2">My Teaching Style</h4>
+                                <h4 className="font-semibold mb-2 flex items-center gap-2"><BrainCircuit size={20} /> My Teaching Style</h4>
                                 <p className="text-muted-foreground whitespace-pre-wrap">{instructor.teachingStyle}</p>
                             </div>
                         )}
