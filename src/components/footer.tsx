@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-2 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-                <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
+                <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={150} height={34} />
             </Link>
             <p className="text-sm text-muted-foreground max-w-xs">Accessible academic and test prep for Burmese teens and working adults worldwide.</p>
             <div className="flex space-x-4">
