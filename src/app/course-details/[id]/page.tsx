@@ -4,24 +4,47 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { getCourseById, getAllCourses } from '@/lib/courseService';
 import { Course } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Wallet } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet, Info } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
   const id = params.id as string;
-
+  const [user, setUser] = useState<User | null>(null);
+  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isEnrolling, setIsEnrolling] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        const type = localStorage.getItem(`userType_${currentUser.uid}`);
+        setUserType(type === 'instructor' ? 'instructor' : 'student');
+      } else {
+        setUserType(null);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -45,11 +68,63 @@ export default function PublicCourseDetailPage() {
     fetchData();
   }, [id]);
 
-  const handleRedirectToMessenger = () => {
-    // This will redirect the user to a messenger chat.
-    // Replace 'your-page-id' with your actual Facebook Page ID or Telegram bot link.
-    window.open('https://m.me/your-page-id', '_blank');
-  };
+  const handleEnroll = () => {
+    if (!course) return;
+    
+    if (!user) {
+        toast({
+            title: "Please log in",
+            description: "You need to be logged in as a student to enroll in a course.",
+            variant: "destructive"
+        });
+        router.push('/student/login');
+        return;
+    }
+
+    if (userType === 'instructor') {
+        toast({
+            title: "Action Not Allowed",
+            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
+            variant: "destructive"
+        });
+        return;
+    }
+
+
+    setIsEnrolling(true);
+
+    try {
+      const storageKey = `enrolledCourses_${user.uid}`;
+      const enrolledCoursesJSON = localStorage.getItem(storageKey);
+      let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
+      
+      if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
+        enrolledCourses.push({
+            courseId: course.id,
+            progress: 0,
+            status: 'in-progress'
+        });
+        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
+      }
+
+      toast({
+          title: "Successfully Enrolled!",
+          description: `You can now access "${course.title}" from your dashboard.`
+      });
+
+      router.push('/student/dashboard/my-courses');
+    
+    } catch (error) {
+        console.error("Enrollment failed", error);
+        toast({
+            title: "Enrollment Failed",
+            description: "Something went wrong. Please try again.",
+            variant: "destructive"
+        })
+    } finally {
+        setIsEnrolling(false);
+    }
+  }
 
   if (isLoading) {
     return <CourseDetailSkeleton />;
@@ -127,6 +202,10 @@ export default function PublicCourseDetailPage() {
                 <CardContent className="space-y-6">
                     {reviews.map((review, index) => (
                         <div key={index} className="flex gap-4">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={review.studentAvatar} data-ai-hint="person" />
+                                <AvatarFallback>{review.studentName.charAt(0)}</AvatarFallback>
+                            </Avatar>
                             <div>
                                 <div className="flex items-center gap-2">
                                     <p className="font-semibold">{review.studentName}</p>
@@ -149,6 +228,10 @@ export default function PublicCourseDetailPage() {
             <CardHeader><CardTitle className="font-headline">About the Instructor</CardTitle></CardHeader>
             <CardContent>
                  <div className="flex items-start gap-4">
+                    <Avatar className="h-20 w-20">
+                        <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
+                        <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0">
                         <h3 className="text-xl font-bold">{instructor.name}</h3>
                             <div className="flex items-center gap-1 text-amber-400 mt-1">
@@ -204,10 +287,10 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
-                        Enroll in Group Class
+                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
+                        {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
                     </Button>
-                    <Button variant="outline" className="w-full" onClick={handleRedirectToMessenger}>
+                    <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
                      <div className="text-sm text-muted-foreground pt-4 space-y-3">
@@ -238,8 +321,8 @@ export default function PublicCourseDetailPage() {
                   </CardHeader>
                   <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
-                        <Button size="lg" className="w-full" onClick={handleRedirectToMessenger}>
-                          Enroll Now
+                        <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
+                          {isEnrolling ? "Enrolling..." : "Enroll Now"}
                         </Button>
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
@@ -248,7 +331,23 @@ export default function PublicCourseDetailPage() {
                             </div>
                             <div className="flex items-center gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
-                                <span>{course.costSplit?.enabled ? `Up to ${course.costSplit.maxStudents} students` : "1-on-1 Exclusive"}</span>
+                                {course.costSplit?.enabled ? (
+                                    <div className="flex items-center gap-1.5">
+                                        <span>Splittable up to {course.costSplit.maxStudents} students</span>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger>
+                                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    </div>
+                                ) : (
+                                    <span>1-on-1 Exclusive</span>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -319,5 +418,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
