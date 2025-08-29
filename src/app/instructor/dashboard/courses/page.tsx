@@ -17,19 +17,12 @@ const CourseGrid = ({ courses }: { courses: Course[] }) => (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {courses.map(course => (
         <Card key={course.id} className="flex flex-col">
-            <CardHeader className="p-0">
-                <Image
-                src={course.imageUrl}
-                alt={course.title}
-                width={400}
-                height={200}
-                className="w-full h-40 object-cover rounded-t-lg"
-                />
+            <CardHeader>
+                <Badge variant="secondary" className="w-fit">{course.format}</Badge>
+                <CardTitle className="font-headline text-lg !mt-2">{course.title}</CardTitle>
             </CardHeader>
-            <CardContent className="pt-4 flex-grow">
-            <Badge variant="secondary" className="mb-2">{course.format}</Badge>
-            <h3 className="font-bold font-headline text-lg">{course.title}</h3>
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{course.subtitle}</p>
+            <CardContent className="flex-grow">
+                <p className="text-sm text-muted-foreground line-clamp-2">{course.subtitle}</p>
             </CardContent>
             <CardFooter className="flex gap-2">
                 <Button variant="outline" size="sm" className="w-full" asChild>
