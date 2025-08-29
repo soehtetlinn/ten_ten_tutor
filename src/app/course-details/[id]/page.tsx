@@ -148,17 +148,17 @@ export default function PublicCourseDetailPage() {
         <Card>
             <CardHeader><CardTitle className="font-headline">About the Instructor</CardTitle></CardHeader>
             <CardContent>
-                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+                 <div className="flex items-start gap-4">
                     <div className="min-w-0">
                         <h3 className="text-xl font-bold">{instructor.name}</h3>
-                            <div className="flex items-center justify-center sm:justify-start gap-1 text-amber-400 mt-1">
+                            <div className="flex items-center gap-1 text-amber-400 mt-1">
                             <Star className="w-5 h-5 fill-current" />
                             <span className="font-bold text-foreground text-base">{instructor.rating}</span>
                             <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
                         </div>
                     </div>
                 </div>
-                <p className="mt-4 text-muted-foreground whitespace-pre-wrap">{instructor.bio}</p>
+                <p className="mt-4 text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
                 <Button variant="secondary" className="mt-4" asChild>
                     <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
                 </Button>
