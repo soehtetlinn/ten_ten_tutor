@@ -63,7 +63,7 @@ const MobileNav = ({
         <SheetHeader className="p-6 text-left flex-shrink-0">
           <SheetTitle>
             <Link href="/" onClick={() => setIsSheetOpen(false)}>
-              <Image src="https://i.imgur.com/Jq4w5zG.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
+              <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
             </Link>
           </SheetTitle>
         </SheetHeader>
@@ -216,7 +216,7 @@ export default function Header() {
         {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Image src="https://i.imgur.com/Jq4w5zG.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
+            <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={173} height={39} />
           </Link>
           <nav className="flex items-center gap-6 text-sm">
             {navLinks.map((link) => (
@@ -241,7 +241,7 @@ export default function Header() {
               handleLogout={handleLogout}
            />
            <Link href="/" className="flex items-center space-x-2">
-             <Image src="https://i.imgur.com/Jq4w5zG.png" alt="Ten-Ten Tutor Logo" width={140} height={32} />
+             <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={140} height={32} />
           </Link>
         </div>
 
