@@ -26,7 +26,6 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/courses", label: "Private Classes" },
   { href: "/tutoring", label: "Tutoring" },
-  { href: "/teachers", label: "Find a Teacher" },
 ];
 
 const instructorDashboardLinks = [
@@ -209,11 +208,11 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center px-6">
+      <div className="container flex h-14 max-w-screen-2xl items-center">
         {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={130} height={30} />
+            <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={110} height={25} />
           </Link>
           <nav className="flex items-center gap-6 text-sm">
             {navLinks.map((link) => (

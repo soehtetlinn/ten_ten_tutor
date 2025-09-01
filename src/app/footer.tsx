@@ -5,7 +5,7 @@ import Image from 'next/image';
 export default function Footer() {
   return (
     <footer className="border-t border-border/40 bg-background/95">
-      <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
+      <div className="container max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-2 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
@@ -22,7 +22,6 @@ export default function Footer() {
             <h3 className="font-semibold mb-4 font-headline">Platform</h3>
             <ul className="space-y-2">
               <li><Link href="/courses" className="text-sm text-muted-foreground hover:text-primary">Courses</Link></li>
-              <li><Link href="/teachers" className="text-sm text-muted-foreground hover:text-primary">Teachers</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">About Us</Link></li>
               <li><Link href="/instructor/submit" className="text-sm text-muted-foreground hover:text-primary">Become an Instructor</Link></li>
             </ul>
