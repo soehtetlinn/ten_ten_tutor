@@ -67,7 +67,7 @@ export default function Home() {
         <p className="max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground mb-8">
           Burmese instructors. Flexible schedule. Real exam success.
         </p>
-        <div className="flex flex-col sm:flex-row justify-center gap-4">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/courses">
               Browse Private Classes <ArrowRight className="ml-2 h-5 w-5" />
@@ -109,7 +109,7 @@ export default function Home() {
         </div>
         {isLoading ? <CourseListSkeleton /> : (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 justify-center">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
               {tutoringBundles.slice(0, 3).map((course) => (
                 <CourseCard key={course.id} course={course} />
               ))}
@@ -132,7 +132,7 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 gap-8 mt-12">
             {testimonials.map((testimonial) => (
-              <Card key={testimonial.name} className="bg-card flex flex-col">
+              <Card key={testimonial.name} className="bg-card flex flex-col h-full">
                 <CardContent className="pt-6 flex-grow">
                   <p className="italic text-lg">"{testimonial.quote}"</p>
                 </CardContent>
