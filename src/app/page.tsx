@@ -132,16 +132,18 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-2 gap-8 mt-12">
             {testimonials.map((testimonial) => (
-              <Card key={testimonial.name} className="bg-card">
-                <CardContent className="pt-6">
+              <Card key={testimonial.name} className="bg-card flex flex-col">
+                <CardContent className="pt-6 flex-grow">
                   <p className="italic text-lg">"{testimonial.quote}"</p>
-                  <div className="flex items-center mt-4">
+                </CardContent>
+                <CardFooter>
+                  <div className="flex items-center">
                     <div className="ml-4">
                       <p className="font-semibold">{testimonial.name}</p>
                       <p className="text-sm text-muted-foreground">{testimonial.course}</p>
                     </div>
                   </div>
-                </CardContent>
+                </CardFooter>
               </Card>
             ))}
           </div>
