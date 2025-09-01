@@ -74,7 +74,7 @@ export default function Home() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/teachers">Find a Teacher</Link>
+            <Link href="/tutoring">Browse tutoring classes</Link>
           </Button>
         </div>
       </section>
