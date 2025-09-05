@@ -1,3 +1,4 @@
+
 // src/components/header.tsx
 "use client";
 
@@ -20,22 +21,10 @@ import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
 import Image from 'next/image';
-
-
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/courses", label: "Private Classes" },
-  { href: "/tutoring", label: "Tutoring" },
-];
-
-const instructorDashboardLinks = [
-    { href: "/instructor/dashboard/courses", label: "My Courses", icon: BookCopy },
-    { href: "/instructor/dashboard/training", label: "My Training", icon: Video },
-    { href: "/instructor/dashboard/settings", label: "My Profile", icon: User },
-];
+import { useLanguage } from "@/contexts/language-context";
 
 const LanguageToggle = () => {
-    const [currentLanguage, setCurrentLanguage] = useState('EN');
+    const { language, setLanguage, t } = useLanguage();
 
     return (
         <DropdownMenu>
@@ -46,13 +35,13 @@ const LanguageToggle = () => {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Select Language</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('selectLanguage')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setCurrentLanguage('EN')}>
-                    English
+                <DropdownMenuItem onSelect={() => setLanguage('en')}>
+                    {t('english')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setCurrentLanguage('MM')}>
-                    Burmese (မြန်မာ)
+                <DropdownMenuItem onSelect={() => setLanguage('my')}>
+                    {t('burmese')}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
@@ -64,14 +53,26 @@ const MobileNav = ({
   setIsSheetOpen,
   isAuthLoading,
   isLoggedIn,
-  handleLogout
+  handleLogout,
+  t,
 }: {
   isSheetOpen: boolean,
   setIsSheetOpen: (isOpen: boolean) => void,
   isAuthLoading: boolean,
   isLoggedIn: boolean,
-  handleLogout: () => void
+  handleLogout: () => void,
+  t: (key: any) => string;
 }) => {
+  const navLinks = [
+    { href: "/", label: t('home') },
+    { href: "/courses", label: t('privateClasses') },
+    { href: "/tutoring", label: t('tutoring') },
+  ];
+  const instructorDashboardLinks = [
+      { href: "/instructor/dashboard/courses", label: t('myAccount'), icon: BookCopy },
+      { href: "/instructor/dashboard/training", label: t('myProfile'), icon: Video },
+      { href: "/instructor/dashboard/settings", label: t('logOut'), icon: User },
+  ];
   return (
     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <SheetTrigger asChild>
@@ -84,7 +85,7 @@ const MobileNav = ({
         <SheetHeader className="p-6 text-left flex-shrink-0">
           <SheetTitle>
             <Link href="/" onClick={() => setIsSheetOpen(false)}>
-              <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={110} height={25} />
+              <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={90} height={20} />
             </Link>
           </SheetTitle>
         </SheetHeader>
@@ -109,7 +110,7 @@ const MobileNav = ({
                 </div>
             ) : isLoggedIn ? (
                 <>
-                    <p className="px-2 text-sm font-semibold text-muted-foreground">Instructor Dashboard</p>
+                    <p className="px-2 text-sm font-semibold text-muted-foreground">{t('instructorDashboard')}</p>
                     {instructorDashboardLinks.map((link) => (
                         <Link
                         key={link.href}
@@ -130,14 +131,14 @@ const MobileNav = ({
                         className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
                     >
                         <LogOut className="h-5 w-5" />
-                        <span>Log Out</span>
+                        <span>{t('logOut')}</span>
                     </button>
                 </>
             ) : (
                 <>
                 {/* Show login/signup if not logged in */}
-                <Link href="/instructor/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Instructor Log In</Link>
-                <Link href="/instructor/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Become an Instructor</Link>
+                <Link href="/instructor/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">{t('instructorLogin')}</Link>
+                <Link href="/instructor/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">{t('becomeAnInstructor')}</Link>
                 </>
             )}
             </nav>
@@ -153,6 +154,13 @@ export default function Header() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const navLinks = [
+    { href: "/", label: t('home') },
+    { href: "/courses", label: t('privateClasses') },
+    { href: "/tutoring", label: t('tutoring') },
+  ];
 
   useEffect(() => {
     setIsAuthLoading(true);
@@ -186,7 +194,7 @@ export default function Header() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost">
-                        My Account
+                        {t('myAccount')}
                         <ChevronDown className="ml-2 h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -196,19 +204,19 @@ export default function Header() {
                       <DropdownMenuItem asChild>
                           <Link href="/instructor/dashboard">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
-                            <span>Instructor Dashboard</span>
+                            <span>{t('instructorDashboard')}</span>
                           </Link>
                         </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link href="/instructor/dashboard/settings">
                           <User className="mr-2 h-4 w-4" />
-                          <span>My Profile</span>
+                          <span>{t('myProfile')}</span>
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={handleLogout}>
                           <LogOut className="mr-2 h-4 w-4" />
-                          <span>Log Out</span>
+                          <span>{t('logOut')}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -221,10 +229,10 @@ export default function Header() {
         <>
             <div className="hidden md:flex items-center gap-2">
                 <Button variant="ghost" asChild>
-                    <Link href="/instructor/login">Instructor Login</Link>
+                    <Link href="/instructor/login">{t('instructorLogin')}</Link>
                 </Button>
                 <Button asChild>
-                    <Link href="/instructor/signup">Become an Instructor</Link>
+                    <Link href="/instructor/signup">{t('becomeAnInstructor')}</Link>
                 </Button>
             </div>
         </>
@@ -237,7 +245,7 @@ export default function Header() {
         {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={110} height={25} />
+            <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={90} height={20} />
           </Link>
           <nav className="flex items-center gap-6 text-sm">
             {navLinks.map((link) => (
@@ -260,9 +268,10 @@ export default function Header() {
               isAuthLoading={isAuthLoading}
               isLoggedIn={isLoggedIn}
               handleLogout={handleLogout}
+              t={t}
            />
            <Link href="/" className="flex items-center space-x-2">
-             <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={110} height={25} />
+             <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={90} height={20} />
           </Link>
         </div>
 

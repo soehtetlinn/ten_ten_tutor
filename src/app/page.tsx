@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Course } from '@/lib/types';
 import { getAllCourses } from '@/lib/courseService';
 import { ArrowRight } from 'lucide-react';
+import { useLanguage } from '@/contexts/language-context';
 
 const testimonials = [
   {
@@ -26,6 +27,7 @@ const testimonials = [
 export default function Home() {
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { t } = useLanguage();
 
   useEffect(() => {
     async function fetchCourses() {
@@ -60,21 +62,21 @@ export default function Home() {
       {/* Hero Section */}
       <section className="text-center py-20 md:py-32 px-4 sm:px-6 lg:px-8">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight mb-6">
-          Find your perfect class.
+          {t('findYourPerfectClass')}
           <br />
-          <span className="text-primary">Learn 1-on-1, on your time.</span>
+          <span className="text-primary">{t('learn1on1')}</span>
         </h1>
         <p className="max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground mb-8">
-          Burmese instructors. Flexible schedule. Real exam success.
+          {t('heroSubtitle')}
         </p>
         <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/courses">
-              Browse Private Classes <ArrowRight className="ml-2 h-5 w-5" />
+              {t('browsePrivateClasses')} <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/tutoring">Browse tutoring classes</Link>
+            <Link href="/tutoring">{t('browseTutoringBundles')}</Link>
           </Button>
         </div>
       </section>
@@ -82,8 +84,8 @@ export default function Home() {
       {/* Private Classes Section */}
       <section className="px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Private Classes</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('privateClassesTitle')}</h2>
+            <p className="mt-4 text-lg text-muted-foreground">{t('privateClassesSubtitle')}</p>
         </div>
         {isLoading ? <CourseListSkeleton /> : (
             <>
@@ -94,7 +96,7 @@ export default function Home() {
               </div>
               <div className="text-center mt-12">
                   <Button asChild size="lg" variant="outline">
-                      <Link href="/courses">View All Private Classes</Link>
+                      <Link href="/courses">{t('viewAllPrivateClasses')}</Link>
                   </Button>
               </div>
             </>
@@ -104,19 +106,19 @@ export default function Home() {
       {/* Tutoring Bundles Section */}
       <section className="px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Tutoring Bundles</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('tutoringBundlesTitle')}</h2>
+            <p className="mt-4 text-lg text-muted-foreground">{t('tutoringBundlesSubtitle')}</p>
         </div>
         {isLoading ? <CourseListSkeleton /> : (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 justify-center">
               {tutoringBundles.slice(0, 3).map((course) => (
                 <CourseCard key={course.id} course={course} />
               ))}
             </div>
              <div className="text-center mt-12">
                 <Button asChild size="lg" variant="outline">
-                    <Link href="/tutoring">View All Tutoring Bundles</Link>
+                    <Link href="/tutoring">{t('viewAllTutoringBundles')}</Link>
                 </Button>
             </div>
           </>
@@ -127,8 +129,8 @@ export default function Home() {
       <section className="bg-secondary py-20 md:py-28">
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline">Success Stories from Our Students</h2>
-            <p className="mt-4 text-lg text-muted-foreground">See how Ten-Ten Tutor has made a difference.</p>
+            <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('successStoriesTitle')}</h2>
+            <p className="mt-4 text-lg text-muted-foreground">{t('successStoriesSubtitle')}</p>
           </div>
           <div className="grid md:grid-cols-2 gap-8 mt-12">
             {testimonials.map((testimonial) => (
@@ -156,10 +158,10 @@ export default function Home() {
             <div className="bg-primary/10 rounded-lg p-8 md:p-12">
                 <div className="grid md:grid-cols-2 gap-8 items-center">
                     <div>
-                        <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">Share Your Expertise</h2>
-                        <p className="mt-4 text-lg text-muted-foreground">Join our community of instructors and start earning by teaching subjects you're passionate about.</p>
+                        <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">{t('shareYourExpertise')}</h2>
+                        <p className="mt-4 text-lg text-muted-foreground">{t('shareExpertiseSubtitle')}</p>
                         <Button asChild size="lg" className="mt-6">
-                            <Link href="/instructor/submit">Become an Instructor</Link>
+                            <Link href="/instructor/submit">{t('becomeAnInstructor')}</Link>
                         </Button>
                     </div>
                 </div>
