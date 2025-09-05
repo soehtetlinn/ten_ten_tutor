@@ -110,22 +110,6 @@ export default function TeacherProfilePage() {
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
                     </div>
-                     <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
-                        <Dialog>
-                            <DialogTrigger asChild>
-                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
-                            </DialogTrigger>
-                             <DialogContent className={cn(
-                                "p-0 w-full h-full max-w-full sm:w-auto sm:h-auto sm:max-w-4xl sm:rounded-lg",
-                                "bg-card"
-                             )}>
-                                <CalendlyEmbed />
-                            </DialogContent>
-                        </Dialog>
-                        <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={handleRedirectToMessenger}>
-                            <MessageSquare className="mr-2 h-4 w-4" /> Message
-                        </Button>
-                    </div>
                   </div>
                 </div>
               </CardContent>
