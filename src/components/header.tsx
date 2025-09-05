@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2 } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2, Languages } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,31 @@ const instructorDashboardLinks = [
     { href: "/instructor/dashboard/training", label: "My Training", icon: Video },
     { href: "/instructor/dashboard/settings", label: "My Profile", icon: User },
 ];
+
+const LanguageToggle = () => {
+    const [currentLanguage, setCurrentLanguage] = useState('EN');
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                    <Languages className="h-5 w-5" />
+                    <span className="sr-only">Change language</span>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Select Language</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setCurrentLanguage('EN')}>
+                    English
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setCurrentLanguage('MM')}>
+                    Burmese (မြန်မာ)
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+};
 
 const MobileNav = ({ 
   isSheetOpen, 
@@ -242,6 +267,7 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-2">
+          <LanguageToggle />
           <AuthContent />
         </div>
       </div>
