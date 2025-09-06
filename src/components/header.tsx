@@ -15,12 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2, Languages } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -28,28 +23,28 @@ import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
 import Image from 'next/image';
 import { useLanguage } from "@/contexts/language-context";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
 
 const LanguageToggle = () => {
     const { language, setLanguage } = useLanguage();
 
-    const toggleLanguage = () => {
-        setLanguage(language === 'en' ? 'my' : 'en');
+    const toggleLanguage = (checked: boolean) => {
+        setLanguage(checked ? 'my' : 'en');
     };
 
     return (
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={toggleLanguage}>
-                        <Languages className="h-5 w-5" />
-                        <span className="sr-only">Change language</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Switch to {language === 'en' ? 'Burmese' : 'English'}</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
+        <div className="flex items-center space-x-2">
+            <Label htmlFor="language-switch" className={cn("text-sm font-medium", language === 'en' ? 'text-primary' : 'text-muted-foreground')}>EN</Label>
+            <Switch
+                id="language-switch"
+                checked={language === 'my'}
+                onCheckedChange={toggleLanguage}
+                aria-label="Language toggle"
+            />
+            <Label htmlFor="language-switch" className={cn("text-sm font-medium", language === 'my' ? 'text-primary' : 'text-muted-foreground')}>MY</Label>
+        </div>
     );
 };
 
@@ -280,7 +275,7 @@ export default function Header() {
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-2">
+        <div className="flex flex-1 items-center justify-end space-x-4">
           <LanguageToggle />
           <AuthContent />
         </div>
