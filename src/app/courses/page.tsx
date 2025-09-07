@@ -101,29 +101,18 @@ function CoursesPageContent() {
         <SheetTrigger asChild>
           <Button variant="outline">
             <ListFilter className="mr-2 h-4 w-4" />
-            Filter
+            Filter by Tags
           </Button>
         </SheetTrigger>
         <SheetContent>
             <SheetHeader>
-              <SheetTitle>Filter Classes</SheetTitle>
+              <SheetTitle>Filter by Tags</SheetTitle>
               <SheetDescription>
-                Refine your search by keyword or tags.
+                Refine your search by selecting relevant tags.
               </SheetDescription>
             </SheetHeader>
             <div className="py-4 space-y-6">
-                 <div>
-                  <Label htmlFor="search" className="font-semibold">Search</Label>
-                  <Input
-                      id="search"
-                      placeholder="Search by keyword..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="mt-2"
-                  />
-              </div>
               <div>
-                  <Label className="font-semibold">Filter by Tags</Label>
                   <ScrollArea className="mt-2 space-y-4 h-96 pr-4">
                       {courseTagsByCategory.map(category => {
                         const relevantTags = category.tags.filter(tag => availableTags.includes(tag));
@@ -161,7 +150,13 @@ function CoursesPageContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex flex-col md:flex-row gap-4">
+          <Input
+              placeholder="Search by keyword..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="flex-grow"
+          />
         <FilterSheet />
       </div>
        <main>

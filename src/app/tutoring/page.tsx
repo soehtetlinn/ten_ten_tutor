@@ -98,29 +98,18 @@ function TutoringPageContent() {
         <SheetTrigger asChild>
           <Button variant="outline">
             <ListFilter className="mr-2 h-4 w-4" />
-            Filter
+            Filter by Tags
           </Button>
         </SheetTrigger>
         <SheetContent>
             <SheetHeader>
-              <SheetTitle>Filter Bundles</SheetTitle>
+              <SheetTitle>Filter by Tags</SheetTitle>
               <SheetDescription>
-                Refine your search by keyword, instructor, or tags.
+                Refine your search by selecting relevant tags.
               </SheetDescription>
             </SheetHeader>
             <div className="py-4 space-y-6">
                 <div>
-                  <Label htmlFor="search" className="font-semibold">Search</Label>
-                  <Input
-                      id="search"
-                      placeholder="Search bundles or instructors..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="mt-2"
-                  />
-                </div>
-                <div>
-                    <Label className="font-semibold">Filter by Tags</Label>
                     <ScrollArea className="mt-2 h-96 pr-2">
                       <div className="space-y-4">
                         {courseTagsByCategory.map(category => {
@@ -160,7 +149,13 @@ function TutoringPageContent() {
 
   return (
     <div className="space-y-6">
-        <div className="flex justify-end">
+        <div className="flex flex-col md:flex-row gap-4">
+            <Input
+                placeholder="Search bundles or instructors..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="flex-grow"
+            />
             <FilterSheet />
         </div>
         <main>

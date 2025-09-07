@@ -93,29 +93,18 @@ function TeachersPageContent() {
         <SheetTrigger asChild>
           <Button variant="outline">
             <ListFilter className="mr-2 h-4 w-4" />
-            Filter
+            Filter by Subject
           </Button>
         </SheetTrigger>
         <SheetContent>
             <SheetHeader>
-              <SheetTitle>Filter Instructors</SheetTitle>
+              <SheetTitle>Filter by Subject</SheetTitle>
               <SheetDescription>
-                Refine your search by name or subject.
+                Refine your search by selecting subjects.
               </SheetDescription>
             </SheetHeader>
             <div className="py-4 space-y-6">
                 <div>
-                  <Label htmlFor="search" className="font-semibold">Search</Label>
-                  <Input
-                      id="search"
-                      placeholder="Search by name or keyword..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="mt-2"
-                  />
-                </div>
-                <div>
-                    <Label className="font-semibold">Filter by Subject</Label>
                     <ScrollArea className="mt-2 h-96 pr-2">
                       <div className="space-y-4">
                         {courseTagsByCategory.map(category => {
@@ -155,7 +144,13 @@ function TeachersPageContent() {
 
   return (
     <div className="space-y-6">
-       <div className="flex justify-end">
+       <div className="flex flex-col md:flex-row gap-4">
+          <Input
+              placeholder="Search by name or keyword..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="flex-grow"
+          />
           <FilterSheet />
        </div>
        <main>
