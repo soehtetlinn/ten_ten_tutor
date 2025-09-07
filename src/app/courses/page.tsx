@@ -12,8 +12,19 @@ import { courseTagsByCategory } from '@/lib/course-categories';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { X } from 'lucide-react';
+import { X, ListFilter } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter,
+  SheetClose
+} from "@/components/ui/sheet"
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function CoursesPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -84,13 +95,24 @@ function CoursesPageContent() {
       </div>
     </div>
   );
-
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-      <aside className="md:col-span-1">
-        <Card>
-          <CardContent className="p-4 space-y-6">
-              <div>
+  
+  const FilterSheet = () => (
+     <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">
+            <ListFilter className="mr-2 h-4 w-4" />
+            Filter
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Filter Classes</SheetTitle>
+              <SheetDescription>
+                Refine your search by keyword or tags.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="py-4 space-y-6">
+                 <div>
                   <Label htmlFor="search" className="font-semibold">Search</Label>
                   <Input
                       id="search"
@@ -102,13 +124,13 @@ function CoursesPageContent() {
               </div>
               <div>
                   <Label className="font-semibold">Filter by Tags</Label>
-                  <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
+                  <ScrollArea className="mt-2 space-y-4 h-96 pr-4">
                       {courseTagsByCategory.map(category => {
                         const relevantTags = category.tags.filter(tag => availableTags.includes(tag));
                         if (relevantTags.length === 0) return null;
 
                         return (
-                          <div key={category.category}>
+                          <div key={category.category} className="mb-4">
                             <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
                             <div className="space-y-2">
                                 {relevantTags.map(tag => (
@@ -125,17 +147,24 @@ function CoursesPageContent() {
                           </div>
                         )
                       })}
-                  </div>
+                  </ScrollArea>
               </div>
-               {selectedTags.length > 0 && (
-                <div className="pt-2">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="w-full text-xs">Clear all filters</Button>
-                </div>
-              )}
-          </CardContent>
-        </Card>
-      </aside>
-      <main className="md:col-span-3">
+            </div>
+             <SheetFooter>
+                {selectedTags.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="w-full text-xs">Clear all filters</Button>
+                )}
+            </SheetFooter>
+        </SheetContent>
+      </Sheet>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-end">
+        <FilterSheet />
+      </div>
+       <main>
         {isLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}

@@ -12,6 +12,17 @@ import { courseTagsByCategory } from '@/lib/course-categories';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { ListFilter } from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter
+} from "@/components/ui/sheet";
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function TeachersPageContent() {
   const [instructors, setInstructors] = useState<Instructor[]>([]);
@@ -77,12 +88,23 @@ function TeachersPageContent() {
     </div>
   );
 
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-      <aside className="md:col-span-1">
-        <Card>
-          <CardContent className="p-4 space-y-6">
-              <div>
+  const FilterSheet = () => (
+     <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">
+            <ListFilter className="mr-2 h-4 w-4" />
+            Filter
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Filter Instructors</SheetTitle>
+              <SheetDescription>
+                Refine your search by name or subject.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="py-4 space-y-6">
+                <div>
                   <Label htmlFor="search" className="font-semibold">Search</Label>
                   <Input
                       id="search"
@@ -91,43 +113,52 @@ function TeachersPageContent() {
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="mt-2"
                   />
-              </div>
-              <div>
-                  <Label className="font-semibold">Filter by Subject</Label>
-                  <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
-                      {courseTagsByCategory.map(category => {
-                        const relevantSubjects = category.tags.filter(tag => availableSubjects.includes(tag));
-                        if (relevantSubjects.length === 0) return null;
-                        
-                        return (
-                          <div key={category.category}>
-                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
-                            <div className="space-y-2">
-                                {relevantSubjects.map(subject => (
-                                    <div key={subject} className="flex items-center space-x-2">
-                                        <Checkbox
-                                            id={`subject-${subject}`}
-                                            checked={selectedSubjects.includes(subject)}
-                                            onCheckedChange={() => handleSubjectChange(subject)}
-                                        />
-                                        <Label htmlFor={`subject-${subject}`} className="font-normal cursor-pointer flex-1">{subject}</Label>
-                                    </div>
-                                ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                  </div>
-              </div>
-               {selectedSubjects.length > 0 && (
-                <div className="pt-2">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedSubjects([])} className="w-full text-xs">Clear all filters</Button>
                 </div>
-              )}
-          </CardContent>
-        </Card>
-      </aside>
-      <main className="md:col-span-3">
+                <div>
+                    <Label className="font-semibold">Filter by Subject</Label>
+                    <ScrollArea className="mt-2 h-96 pr-2">
+                      <div className="space-y-4">
+                        {courseTagsByCategory.map(category => {
+                          const relevantSubjects = category.tags.filter(tag => availableSubjects.includes(tag));
+                          if (relevantSubjects.length === 0) return null;
+                          
+                          return (
+                            <div key={category.category}>
+                              <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                              <div className="space-y-2">
+                                  {relevantSubjects.map(subject => (
+                                      <div key={subject} className="flex items-center space-x-2">
+                                          <Checkbox
+                                              id={`subject-${subject}`}
+                                              checked={selectedSubjects.includes(subject)}
+                                              onCheckedChange={() => handleSubjectChange(subject)}
+                                          />
+                                          <Label htmlFor={`subject-${subject}`} className="font-normal cursor-pointer flex-1">{subject}</Label>
+                                      </div>
+                                  ))}
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </ScrollArea>
+                </div>
+            </div>
+             <SheetFooter>
+                {selectedSubjects.length > 0 && (
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedSubjects([])} className="w-full text-xs">Clear all filters</Button>
+                )}
+            </SheetFooter>
+        </SheetContent>
+      </Sheet>
+  );
+
+  return (
+    <div className="space-y-6">
+       <div className="flex justify-end">
+          <FilterSheet />
+       </div>
+       <main>
         {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[...Array(6)].map((_, i) => <TeacherSkeleton key={i} />)}

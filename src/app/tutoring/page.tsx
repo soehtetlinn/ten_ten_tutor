@@ -5,7 +5,7 @@ import type { Course } from '@/lib/types';
 import CourseCard from '@/components/course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getAllCourses } from '@/lib/courseService';
-import { BookUser } from 'lucide-react';
+import { BookUser, ListFilter } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useSearchParams } from 'next/navigation';
@@ -13,6 +13,16 @@ import { courseTagsByCategory } from '@/lib/course-categories';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter
+} from "@/components/ui/sheet";
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function TutoringPageContent() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -83,12 +93,23 @@ function TutoringPageContent() {
     </div>
   );
 
-  return (
-     <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-      <aside className="md:col-span-1">
-        <Card>
-          <CardContent className="p-4 space-y-6">
-              <div>
+   const FilterSheet = () => (
+     <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">
+            <ListFilter className="mr-2 h-4 w-4" />
+            Filter
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Filter Bundles</SheetTitle>
+              <SheetDescription>
+                Refine your search by keyword, instructor, or tags.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="py-4 space-y-6">
+                <div>
                   <Label htmlFor="search" className="font-semibold">Search</Label>
                   <Input
                       id="search"
@@ -97,60 +118,69 @@ function TutoringPageContent() {
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="mt-2"
                   />
-              </div>
-              <div>
-                  <Label className="font-semibold">Filter by Tags</Label>
-                  <div className="mt-2 space-y-4 max-h-96 overflow-y-auto pr-2">
-                      {courseTagsByCategory.map(category => {
-                        const relevantTags = category.tags.filter(tag => availableTags.includes(tag));
-                        if (relevantTags.length === 0) return null;
-
-                        return (
-                          <div key={category.category}>
-                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
-                            <div className="space-y-2">
-                                {relevantTags.map(tag => (
-                                    <div key={tag} className="flex items-center space-x-2">
-                                        <Checkbox
-                                            id={`tag-${tag}`}
-                                            checked={selectedTags.includes(tag)}
-                                            onCheckedChange={() => handleTagChange(tag)}
-                                        />
-                                        <Label htmlFor={`tag-${tag}`} className="font-normal cursor-pointer flex-1">{tag}</Label>
-                                    </div>
-                                ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                  </div>
-              </div>
-               {selectedTags.length > 0 && (
-                <div className="pt-2">
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="w-full text-xs">Clear all filters</Button>
                 </div>
-              )}
-          </CardContent>
-        </Card>
-      </aside>
-      <main className="md:col-span-3">
-        {isLoading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
+                <div>
+                    <Label className="font-semibold">Filter by Tags</Label>
+                    <ScrollArea className="mt-2 h-96 pr-2">
+                      <div className="space-y-4">
+                        {courseTagsByCategory.map(category => {
+                          const relevantTags = category.tags.filter(tag => availableTags.includes(tag));
+                          if (relevantTags.length === 0) return null;
+
+                          return (
+                            <div key={category.category}>
+                              <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                              <div className="space-y-2">
+                                  {relevantTags.map(tag => (
+                                      <div key={tag} className="flex items-center space-x-2">
+                                          <Checkbox
+                                              id={`tag-${tag}`}
+                                              checked={selectedTags.includes(tag)}
+                                              onCheckedChange={() => handleTagChange(tag)}
+                                          />
+                                          <Label htmlFor={`tag-${tag}`} className="font-normal cursor-pointer flex-1">{tag}</Label>
+                                      </div>
+                                  ))}
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </ScrollArea>
+                </div>
             </div>
-        ) : filteredCourses.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredCourses.map((course) => (
-                    <CourseCard key={course.id} course={course} />
-                ))}
-            </div>
-        ) : (
-            <div className="text-center py-20 bg-card rounded-lg col-span-full">
-                <h2 className="text-2xl font-semibold">No Tutoring Bundles Found</h2>
-                <p className="mt-2 text-muted-foreground">Try adjusting your filters or check back later for new tutoring options.</p>
-            </div>
-        )}
-      </main>
+             <SheetFooter>
+                 {selectedTags.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedTags([])} className="w-full text-xs">Clear all filters</Button>
+                )}
+            </SheetFooter>
+        </SheetContent>
+      </Sheet>
+  );
+
+  return (
+    <div className="space-y-6">
+        <div className="flex justify-end">
+            <FilterSheet />
+        </div>
+        <main>
+          {isLoading ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {[...Array(6)].map((_, i) => <CourseSkeleton key={i} />)}
+              </div>
+          ) : filteredCourses.length > 0 ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredCourses.map((course) => (
+                      <CourseCard key={course.id} course={course} />
+                  ))}
+              </div>
+          ) : (
+              <div className="text-center py-20 bg-card rounded-lg col-span-full">
+                  <h2 className="text-2xl font-semibold">No Tutoring Bundles Found</h2>
+                  <p className="mt-2 text-muted-foreground">Try adjusting your filters or check back later for new tutoring options.</p>
+              </div>
+          )}
+        </main>
     </div>
   );
 }
