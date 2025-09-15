@@ -10,7 +10,7 @@ export default function InstructorDashboardLayout({
 }) {
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex flex-grow">
+      <div className="flex">
         <Sidebar collapsible="icon" className="hidden md:block pt-14">
           <div className="flex flex-col h-full">
             <SidebarMenu className="flex-grow">
