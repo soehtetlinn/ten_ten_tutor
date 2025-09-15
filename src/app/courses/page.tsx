@@ -27,7 +27,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 function CoursesPageContent() {
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const searchParams = useSearchParams();
   
@@ -42,14 +42,14 @@ function CoursesPageContent() {
         const fetchedCourses = await getAllCourses();
         if (fetchedCourses) {
           const privateCourses = fetchedCourses.filter(c => c.format === 'Private Class');
-          setCourses(privateCourses);
+          setAllCourses(privateCourses);
           setAvailableTags([...new Set(privateCourses.flatMap(c => c.tags || []))].sort());
         } else {
-          setCourses([]);
+          setAllCourses([]);
         }
       } catch (error) {
           console.error("Failed to fetch courses:", error);
-          setCourses([]);
+          setAllCourses([]);
       } finally {
         setIsLoading(false);
       }
@@ -65,7 +65,7 @@ function CoursesPageContent() {
   }, [searchParams]);
 
   const filteredCourses = useMemo(() => {
-    return courses.filter(course => {
+    return allCourses.filter(course => {
       const searchMatch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           course.subtitle.toLowerCase().includes(searchTerm.toLowerCase());
       
@@ -74,7 +74,7 @@ function CoursesPageContent() {
 
       return searchMatch && tagsMatch;
     });
-  }, [courses, searchTerm, selectedTags]);
+  }, [allCourses, searchTerm, selectedTags]);
 
   const handleTagChange = (tag: string) => {
     setSelectedTags(prev => 
