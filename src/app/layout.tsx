@@ -30,7 +30,7 @@ export default function RootLayout({
         <LanguageProvider>
           <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="flex-grow flex flex-col container max-w-screen-xl mx-auto">
+            <main className="container max-w-screen-xl mx-auto flex-grow">
               {children}
             </main>
             <Footer />
