@@ -163,7 +163,6 @@ export default function SubmitCoursePage() {
         const courseDataForApi = {
             ...data,
             format: 'Group Course' as const, // Hardcode the format
-            instructorId: instructor.id,
         };
         await createCourse(courseDataForApi, instructor);
         
@@ -201,7 +200,7 @@ export default function SubmitCoursePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-8">
+    <div className="space-y-6 max-w-4xl mx-auto py-8 px-4">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Live Group Class</h1>
         <p className="text-muted-foreground mt-1">Fill out the details below to create your new scheduled group class.</p>
