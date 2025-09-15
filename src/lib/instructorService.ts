@@ -1,6 +1,7 @@
 // src/lib/instructorService.ts
-import { db } from './firebase';
+import { db, storage } from './firebase';
 import { collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import type { Instructor } from './types';
 
 // This is an async function to mimic a real API call.
@@ -46,6 +47,7 @@ export async function createInstructor(uid: string, data: InstructorProfileData)
     const newInstructorData: Omit<Instructor, 'id'> = {
         name: data.name,
         email: data.email,
+        avatarUrl: `https://placehold.co/128x128.png?text=${data.name.charAt(0)}`,
         bio: data.bio,
         subjects: data.subjects,
         qualifications: data.qualifications,
@@ -67,4 +69,35 @@ export async function deleteInstructor(id: string): Promise<void> {
     // We also don't yet handle deleting an instructor's courses, which would need to be addressed in a real app.
     const instructorDocRef = doc(db, 'instructors', id);
     await deleteDoc(instructorDocRef);
+}
+
+
+/**
+ * Uploads a new avatar for an instructor, updates their profile, and returns the new URL.
+ * @param instructorId The UID of the instructor.
+ * @param file The image file to upload.
+ * @returns The public URL of the uploaded image.
+ */
+export async function uploadInstructorAvatar(instructorId: string, file: File): Promise<string> {
+    if (!instructorId || !file) {
+        throw new Error("Instructor ID and file are required for upload.");
+    }
+    
+    // Create a storage reference
+    const filePath = `avatars/${instructorId}/${file.name}`;
+    const storageRef = ref(storage, filePath);
+
+    // Upload the file
+    const uploadResult = await uploadBytes(storageRef, file);
+
+    // Get the download URL
+    const downloadURL = await getDownloadURL(uploadResult.ref);
+
+    // Update the instructor's profile in Firestore
+    const instructorDocRef = doc(db, 'instructors', instructorId);
+    await updateDoc(instructorDocRef, {
+        avatarUrl: downloadURL,
+    });
+    
+    return downloadURL;
 }

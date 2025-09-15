@@ -10,9 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getInstructorById, updateInstructorProfile } from "@/lib/instructorService";
-import { Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { getInstructorById, updateInstructorProfile, uploadInstructorAvatar } from "@/lib/instructorService";
+import { Loader2, Camera } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import type { Instructor } from "@/lib/types";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { courseTagsByCategory } from "@/lib/course-categories";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -43,6 +44,10 @@ export default function SettingsPage() {
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { toast } = useToast();
   const router = useRouter();
   
@@ -81,6 +86,7 @@ export default function SettingsPage() {
               funFact: fetchedInstructor.funFact || "",
               googleCalendarUrl: fetchedInstructor.googleCalendarUrl || "",
             });
+            setAvatarPreview(fetchedInstructor.avatarUrl);
           } else {
             setInstructor(null);
           }
@@ -98,6 +104,34 @@ export default function SettingsPage() {
     
     return () => unsubscribe();
   }, [form, router, toast]);
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (!user || !event.target.files || event.target.files.length === 0) return;
+
+      const file = event.target.files[0];
+
+      // Simple validation for file type and size (e.g., < 2MB)
+      if (!file.type.startsWith('image/')) {
+          toast({ title: 'Invalid File Type', description: 'Please upload an image file.', variant: 'destructive' });
+          return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+          toast({ title: 'File Too Large', description: 'Please upload an image smaller than 2MB.', variant: 'destructive' });
+          return;
+      }
+
+      setIsUploading(true);
+      try {
+          const newAvatarUrl = await uploadInstructorAvatar(user.uid, file);
+          setAvatarPreview(newAvatarUrl); // Update preview immediately
+          toast({ title: 'Avatar Updated!', description: 'Your new profile picture has been saved.' });
+      } catch (error) {
+          console.error('Avatar upload failed', error);
+          toast({ title: 'Upload Failed', description: 'Could not upload your new avatar.', variant: 'destructive' });
+      } finally {
+          setIsUploading(false);
+      }
+  };
 
   const onSubmit: SubmitHandler<ProfileFormValues> = async (data) => {
     if (!user) {
@@ -171,6 +205,34 @@ export default function SettingsPage() {
                     <CardDescription>The essentials that will appear at the top of your profile.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+
+                <div className="flex flex-col items-center gap-4">
+                    <div className="relative">
+                        <Avatar className="w-24 h-24 text-4xl">
+                            <AvatarImage src={avatarPreview || instructor.avatarUrl} alt={instructor.name} />
+                            <AvatarFallback>{instructor.name?.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="icon"
+                            className="absolute -bottom-2 -right-2 rounded-full h-8 w-8 border-2 border-background"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploading}
+                        >
+                            {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                            <span className="sr-only">Upload Avatar</span>
+                        </Button>
+                        <Input 
+                            type="file" 
+                            ref={fileInputRef} 
+                            className="hidden" 
+                            accept="image/png, image/jpeg, image/gif"
+                            onChange={handleAvatarUpload}
+                        />
+                    </div>
+                </div>
+
                 <FormField
                     control={form.control}
                     name="name"

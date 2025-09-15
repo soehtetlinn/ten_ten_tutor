@@ -27,6 +27,7 @@ export type Instructor = {
   id: string;
   name: string;
   email: string;
+  avatarUrl: string;
   bio: string;
   rating: number;
   reviews: number;
