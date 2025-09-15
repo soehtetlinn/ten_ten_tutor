@@ -146,7 +146,7 @@ export default function CoursesPage() {
             <CardContent className="space-y-4">
                 <h2 className="text-2xl font-semibold">No Courses Found</h2>
                 <p className="mt-2 text-muted-foreground">Create your first course to get started.</p>
-                 <div className="flex justify-center gap-4 mt-4">
+                 <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
                     <Button asChild>
                         <Link href="/instructor/add-one-on-one-course">
                             <PlusCircle className="mr-2 h-4 w-4" />
