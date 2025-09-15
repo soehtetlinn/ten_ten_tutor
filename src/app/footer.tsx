@@ -1,17 +1,23 @@
+
+"use client";
+
 import Link from 'next/link';
 import { GraduationCap, Facebook, Twitter, Instagram } from 'lucide-react';
 import Image from 'next/image';
+import { useLanguage } from '@/contexts/language-context';
 
 export default function Footer() {
+  const { t } = useLanguage();
+
   return (
-    <footer className="border-t border-border/40 bg-background/95">
+    <footer className="bg-background/95">
       <div className="container max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-2 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
                 <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={150} height={34} />
             </Link>
-            <p className="text-sm text-muted-foreground max-w-xs">Accessible academic and test prep for Burmese teens and working adults worldwide.</p>
+            <p className="text-sm text-muted-foreground max-w-xs">{t('footerDescription')}</p>
             <div className="flex space-x-4">
               <Link href="#" aria-label="Facebook" className="text-muted-foreground hover:text-primary"><Facebook size={20} /></Link>
               <Link href="#" aria-label="Twitter" className="text-muted-foreground hover:text-primary"><Twitter size={20} /></Link>
@@ -19,32 +25,32 @@ export default function Footer() {
             </div>
           </div>
           <div>
-            <h3 className="font-semibold mb-4 font-headline">Platform</h3>
+            <h3 className="font-semibold mb-4 font-headline">{t('platform')}</h3>
             <ul className="space-y-2">
-              <li><Link href="/courses" className="text-sm text-muted-foreground hover:text-primary">Courses</Link></li>
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">About Us</Link></li>
-              <li><Link href="/instructor/submit" className="text-sm text-muted-foreground hover:text-primary">Become an Instructor</Link></li>
+              <li><Link href="/courses" className="text-sm text-muted-foreground hover:text-primary">{t('courses')}</Link></li>
+              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('aboutUs')}</Link></li>
+              <li><Link href="/instructor/submit" className="text-sm text-muted-foreground hover:text-primary">{t('becomeAnInstructor')}</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="font-semibold mb-4 font-headline">Support</h3>
+            <h3 className="font-semibold mb-4 font-headline">{t('support')}</h3>
             <ul className="space-y-2">
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">FAQ</Link></li>
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">Contact Us</Link></li>
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">Terms of Service</Link></li>
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link></li>
+              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('faq')}</Link></li>
+              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('contactUs')}</Link></li>
+              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('termsOfService')}</Link></li>
+              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('privacyPolicy')}</Link></li>
             </ul>
           </div>
            <div>
-            <h3 className="font-semibold mb-4 font-headline">Languages</h3>
+            <h3 className="font-semibold mb-4 font-headline">{t('languages')}</h3>
             <ul className="space-y-2">
-                <li><button className="text-sm text-primary font-semibold">English</button></li>
-                <li><button className="text-sm text-muted-foreground hover:text-primary">Burmese (မြန်မာဘာသာ)</button></li>
+                <li><button className="text-sm text-primary font-semibold">{t('english')}</button></li>
+                <li><button className="text-sm text-muted-foreground hover:text-primary">{t('burmese')}</button></li>
             </ul>
           </div>
         </div>
         <div className="mt-8 pt-8 border-t border-border/40 text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Ten-Ten Tutor. All rights reserved.</p>
+          <p>{t('copyright').replace('{year}', new Date().getFullYear().toString())}</p>
         </div>
       </div>
     </footer>
