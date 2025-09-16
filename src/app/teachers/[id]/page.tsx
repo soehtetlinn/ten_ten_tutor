@@ -92,10 +92,7 @@ export default function TeacherProfilePage() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-                  <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg flex-shrink-0">
-                    <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-                    <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
-                  </Avatar>
+                  
                   <div className="flex-1">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
@@ -180,22 +177,6 @@ export default function TeacherProfilePage() {
           {/* Right Column - Placeholder or additional info */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
-                {instructor.introVideoUrl && (
-                  <Card>
-                    <CardHeader><CardTitle className="flex items-center gap-2"><Video size={20} /> Meet {instructor.name.split(' ')[0]}</CardTitle></CardHeader>
-                    <CardContent>
-                        <div className="aspect-video">
-                        <iframe
-                            className="w-full h-full rounded-lg"
-                            src={instructor.introVideoUrl.replace("watch?v=", "embed/")}
-                            title="YouTube video player"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        ></iframe>
-                        </div>
-                    </CardContent>
-                  </Card>  
-                )}
              </div>
           </div>
         </div>
