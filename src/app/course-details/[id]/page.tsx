@@ -1,4 +1,5 @@
 
+
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -224,27 +225,29 @@ export default function PublicCourseDetailPage() {
             </Card>
         )}
         
-        <Card>
-            <CardHeader><CardTitle className="font-headline">About The Instructor</CardTitle></CardHeader>
-            <CardContent>
-                 <div className="flex items-start gap-4">
-                    <Avatar className="h-20 w-20">
+        <Card className="overflow-hidden">
+            <CardHeader className="bg-secondary/30">
+                <CardTitle className="font-headline">About The Instructor</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+                 <div className="flex flex-col md:flex-row items-center md:items-start gap-6 text-center md:text-left">
+                    <Avatar className="w-28 h-28 md:w-32 md:h-32 shadow-md flex-shrink-0">
                         <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-                        <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                        <AvatarFallback className="text-4xl">{instructor.name.substring(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <div className="min-w-0">
-                        <h3 className="text-xl font-bold">{instructor.name}</h3>
-                            <div className="flex items-center gap-1 text-amber-400 mt-1">
+                    <div className="flex-grow">
+                        <h3 className="text-2xl font-bold font-headline">{instructor.name}</h3>
+                        <div className="flex items-center justify-center md:justify-start gap-1 text-amber-400 mt-1">
                             <Star className="w-5 h-5 fill-current" />
                             <span className="font-bold text-foreground text-base">{instructor.rating}</span>
                             <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
                         </div>
+                        <p className="mt-3 text-muted-foreground whitespace-pre-wrap break-words line-clamp-4">{instructor.bio}</p>
+                        <Button variant="secondary" className="mt-4" asChild>
+                           <Link href={`/teachers/${instructor.id}`}>View Full Profile & Courses</Link>
+                        </Button>
                     </div>
                 </div>
-                <p className="mt-4 text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
-                <Button variant="secondary" className="mt-4" asChild>
-                    <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
-                </Button>
             </CardContent>
         </Card>
 
