@@ -315,21 +315,32 @@ export default function PublicCourseDetailPage() {
         default: // Private Class
             cardContent = (
                 <>
-                  <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">{course.priceMMK.toLocaleString()} MMK</CardTitle>
-                      <div className="flex items-center gap-2">
-                        <CardDescription>or ${course.priceUSD.toLocaleString()}</CardDescription>
-                        <Popover>
-                            <PopoverTrigger>
-                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                            </PopoverTrigger>
-                            <PopoverContent>
-                                <p>For price in other currencies, click enroll now and ask us</p>
-                            </PopoverContent>
-                        </Popover>
-                      </div>
-                  </CardHeader>
-                  <CardContent className="flex-col !items-stretch">
+                    <CardHeader>
+                        <div className='grid grid-cols-2 divide-x divide-border'>
+                            <div className="pr-4 text-center">
+                                <CardDescription>MMK</CardDescription>
+                                <p className="text-2xl font-bold text-primary">{course.priceMMK.toLocaleString()}</p>
+                            </div>
+                             <div className="pl-4 text-center">
+                                <CardDescription>USD</CardDescription>
+                                <p className="text-2xl font-bold text-primary">${course.priceUSD.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div className="text-center pt-2">
+                             <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="link" size="sm" className="text-xs text-muted-foreground">
+                                        <Info className="h-3 w-3 mr-1" />
+                                        Other currency questions?
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="text-sm">
+                                    <p>For price in other currencies, click enroll now and ask us</p>
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
                         <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
                           {isEnrolling ? 'Enrolling...' : 'Enroll Now'}
@@ -426,5 +437,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
