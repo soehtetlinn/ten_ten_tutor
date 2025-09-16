@@ -171,6 +171,16 @@ export default function PublicCourseDetailPage() {
                 )}
             </div>
         </div>
+        
+        <div className="aspect-video relative w-full">
+            <Image
+                src={course.imageUrl}
+                alt={course.title}
+                fill
+                className="w-full h-full object-cover rounded-lg shadow-lg"
+                data-ai-hint={`${categoryHint} course`}
+            />
+        </div>
 
         <Card>
             <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
