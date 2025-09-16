@@ -92,7 +92,10 @@ export default function TeacherProfilePage() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-                  
+                   <Avatar className="h-24 w-24 sm:h-32 sm:w-32 shadow-lg flex-shrink-0">
+                    <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
+                    <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                  </Avatar>
                   <div className="flex-1">
                     <h1 className="text-3xl md:text-4xl font-bold font-headline">{instructor.name}</h1>
                     <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
@@ -106,6 +109,22 @@ export default function TeacherProfilePage() {
                       {instructor.subjects.map((subject) => (
                         <Badge key={subject} variant="secondary">{subject}</Badge>
                       ))}
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center sm:justify-start">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="lg" className="w-full sm:w-auto">Book a Session</Button>
+                            </DialogTrigger>
+                             <DialogContent className={cn(
+                                "p-0 w-full h-full max-w-full sm:w-auto sm:h-auto sm:max-w-4xl sm:rounded-lg",
+                                "bg-card"
+                             )}>
+                                <CalendlyEmbed />
+                            </DialogContent>
+                        </Dialog>
+                        <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={handleRedirectToMessenger}>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
+                        </Button>
                     </div>
                   </div>
                 </div>
@@ -151,12 +170,16 @@ export default function TeacherProfilePage() {
                 <Card>
                     <CardHeader><CardTitle className="font-headline">My Availability</CardTitle></CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground mb-4">View my complete schedule and availability on Google Calendar.</p>
-                        <Button asChild>
-                            <Link href={instructor.googleCalendarUrl} target="_blank" rel="noopener noreferrer">
-                                View Full Schedule <ExternalLink className="ml-2 h-4 w-4" />
-                            </Link>
-                        </Button>
+                        <div className="aspect-video w-full">
+                           <iframe src={instructor.googleCalendarUrl}
+                                className="w-full h-full rounded-lg"
+                                style={{ border: 0 }}
+                                width="800"
+                                height="600"
+                                frameBorder="0"
+                                scrolling="no">
+                            </iframe>
+                        </div>
                     </CardContent>
                 </Card>
             )}
@@ -177,6 +200,41 @@ export default function TeacherProfilePage() {
           {/* Right Column - Placeholder or additional info */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
+                {instructor.introVideoUrl && (
+                  <Card>
+                    <CardHeader><CardTitle className="flex items-center gap-2"><Video size={20} /> Meet {instructor.name.split(' ')[0]}</CardTitle></CardHeader>
+                    <CardContent>
+                        <div className="aspect-video">
+                        <iframe
+                            className="w-full h-full rounded-lg"
+                            src={instructor.introVideoUrl.replace("watch?v=", "embed/")}
+                            title="YouTube video player"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        ></iframe>
+                        </div>
+                    </CardContent>
+                  </Card>  
+                )}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Why learn with {instructor.name}?</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-muted-foreground">
+                        <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Personalized 1-on-1 attention to meet your learning goals.</span>
+                        </div>
+                         <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Flexible scheduling to fit your busy life.</span>
+                        </div>
+                         <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                            <span>Expert guidance from a highly-rated and qualified instructor.</span>
+                        </div>
+                    </CardContent>
+                </Card>
              </div>
           </div>
         </div>
@@ -188,7 +246,7 @@ export default function TeacherProfilePage() {
 function TeacherProfileSkeleton() {
   return (
     <div className="bg-secondary/50 animate-pulse">
-      <div className="container py-12 md:py-20 px-4 sm:px-6 lg:px-8">
+      <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-12">
