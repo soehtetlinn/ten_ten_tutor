@@ -18,7 +18,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 
 export default function PublicCourseDetailPage() {
@@ -319,16 +319,14 @@ export default function PublicCourseDetailPage() {
                       <CardTitle className="text-4xl font-bold font-headline text-primary">{course.priceMMK.toLocaleString()} MMK</CardTitle>
                       <div className="flex items-center gap-2">
                         <CardDescription>or ${course.priceUSD.toLocaleString()}</CardDescription>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger>
-                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>For price in other currencies, click enroll now and ask us</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        <Popover>
+                            <PopoverTrigger>
+                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                            </PopoverTrigger>
+                            <PopoverContent>
+                                <p>For price in other currencies, click enroll now and ask us</p>
+                            </PopoverContent>
+                        </Popover>
                       </div>
                   </CardHeader>
                   <CardContent className="flex-col !items-stretch">
@@ -346,16 +344,14 @@ export default function PublicCourseDetailPage() {
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>Splittable up to {course.costSplit.maxStudents} students</span>
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger>
-                                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
+                                        <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                            </PopoverContent>
+                                        </Popover>
                                     </div>
                                 ) : (
                                     <span>1-on-1 Exclusive</span>
@@ -430,3 +426,5 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
