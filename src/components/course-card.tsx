@@ -38,7 +38,7 @@ export default function CourseCard({ course }: CourseCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center p-6 pt-0">
         <div className="font-bold text-lg text-primary">
-          {course.format === 'Tutoring Bundle' ? 'from ' : ''}${course.priceUSD.toLocaleString()}
+          {course.format === 'Tutoring Bundle' ? 'from ' : ''}{course.priceMMK.toLocaleString()} MMK
         </div>
         <Button asChild variant="outline" size="sm">
             <Link href={`/course-details/${course.id}`}>View Details</Link>
