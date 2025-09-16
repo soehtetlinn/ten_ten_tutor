@@ -84,7 +84,7 @@ export default function TeacherProfilePage() {
   const hasCalendarUrl = instructor.googleCalendarUrl && instructor.googleCalendarUrl.trim() !== '';
 
   return (
-    <div className="bg-secondary/50">
+    <div className="bg-secondary/20">
       <div className="container py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column - Main Content */}
@@ -233,7 +233,7 @@ export default function TeacherProfilePage() {
 
 function TeacherProfileSkeleton() {
   return (
-    <div className="bg-secondary/50 animate-pulse">
+    <div className="bg-secondary/20 animate-pulse">
       <div className="container max-w-screen-xl py-12 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Left Column */}
@@ -241,7 +241,7 @@ function TeacherProfileSkeleton() {
             <Card>
               <CardContent className="pt-8">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <Skeleton className="h-32 w-32 rounded-full" />
+                  <Skeleton className="h-32 w-32 rounded-md" />
                   <div className="flex-1 space-y-4">
                     <Skeleton className="h-10 w-3/4" />
                     <Skeleton className="h-6 w-1/2" />
@@ -283,3 +283,5 @@ function TeacherProfileSkeleton() {
     </div>
   )
 }
+
+    
