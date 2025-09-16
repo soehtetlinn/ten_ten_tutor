@@ -120,10 +120,14 @@ export default function TeacherProfilePage() {
               <CardContent className="space-y-6">
                 <div>
                     <p className="text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
-                    <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Award size={20} /> Qualifications</h4>
-                    <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                      {instructor.qualifications.map(q => <li key={q}>{q}</li>)}
-                    </ul>
+                    {instructor.qualifications && instructor.qualifications.length > 0 && (
+                      <>
+                        <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Award size={20} /> Qualifications</h4>
+                        <ul className="list-disc list-inside text-muted-foreground space-y-1">
+                          {instructor.qualifications.map(q => <li key={q}>{q}</li>)}
+                        </ul>
+                      </>
+                    )}
                 </div>
                 {hasTeachingDetails && <div className="border-t pt-6 space-y-6">
                     {instructor.teachingStyle && (
