@@ -19,7 +19,6 @@ import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useLanguage } from '@/contexts/language-context';
 
 
 export default function PublicCourseDetailPage() {
@@ -27,7 +26,6 @@ export default function PublicCourseDetailPage() {
   const router = useRouter();
   const { toast } = useToast();
   const id = params.id as string;
-  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
@@ -75,8 +73,8 @@ export default function PublicCourseDetailPage() {
     
     if (!user) {
         toast({
-            title: t('pleaseLogIn'),
-            description: t('youNeedToBeLoggedInToEnroll'),
+            title: "Please log in",
+            description: "You need to be logged in as a student to enroll in a course.",
             variant: "destructive"
         });
         router.push('/student/login');
@@ -85,8 +83,8 @@ export default function PublicCourseDetailPage() {
 
     if (userType === 'instructor') {
         toast({
-            title: t('actionNotAllowed'),
-            description: t('instructorsCannotEnroll'),
+            title: "Action Not Allowed",
+            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
             variant: "destructive"
         });
         return;
@@ -110,8 +108,8 @@ export default function PublicCourseDetailPage() {
       }
 
       toast({
-          title: t('successfullyEnrolled'),
-          description: t('youCanNowAccessCourse').replace('{courseTitle}', course.title)
+          title: "Successfully Enrolled!",
+          description: `You can now access "${course.title}" from your dashboard.`
       });
 
       router.push('/student/dashboard/my-courses');
@@ -119,8 +117,8 @@ export default function PublicCourseDetailPage() {
     } catch (error) {
         console.error("Enrollment failed", error);
         toast({
-            title: t('enrollmentFailed'),
-            description: t('somethingWentWrong'),
+            title: "Enrollment Failed",
+            description: "Something went wrong. Please try again.",
             variant: "destructive"
         })
     } finally {
@@ -157,7 +155,7 @@ export default function PublicCourseDetailPage() {
                 <div className="flex items-center gap-2">
                     <Star className="w-5 h-5 text-amber-400 fill-current" />
                     <span className="font-bold text-foreground">{course.averageRating.toFixed(1)}</span>
-                    <span>({course.reviewCount} {t(course.reviewCount === 1 ? 'review' : 'reviews')})</span>
+                    <span>({course.reviewCount} {course.reviewCount === 1 ? 'review' : 'reviews'})</span>
                 </div>
                  {course.format === 'Group Course' && course.schedule && (
                     <>
@@ -175,7 +173,7 @@ export default function PublicCourseDetailPage() {
         </div>
 
         <Card>
-            <CardHeader><CardTitle className="font-headline">{t('courseDescription')}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
             <CardContent>
                 <p className="text-muted-foreground whitespace-pre-wrap break-words">{course.description}</p>
             </CardContent>
@@ -183,7 +181,7 @@ export default function PublicCourseDetailPage() {
         
         {course.format !== 'Tutoring Bundle' &&
             <Card>
-                <CardHeader><CardTitle className="font-headline">{t('sessionPlan')}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => (
                         <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
@@ -200,7 +198,7 @@ export default function PublicCourseDetailPage() {
         
         {reviews && reviews.length > 0 && (
             <Card>
-                <CardHeader><CardTitle className="font-headline">{t('whatStudentsAreSaying')}</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="font-headline">What Students Are Saying</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
                     {reviews.map((review, index) => (
                         <div key={index} className="flex gap-4">
@@ -227,7 +225,7 @@ export default function PublicCourseDetailPage() {
         )}
         
         <Card>
-            <CardHeader><CardTitle className="font-headline">{t('aboutTheInstructor')}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="font-headline">About The Instructor</CardTitle></CardHeader>
             <CardContent>
                  <div className="flex items-start gap-4">
                     <Avatar className="h-20 w-20">
@@ -239,13 +237,13 @@ export default function PublicCourseDetailPage() {
                             <div className="flex items-center gap-1 text-amber-400 mt-1">
                             <Star className="w-5 h-5 fill-current" />
                             <span className="font-bold text-foreground text-base">{instructor.rating}</span>
-                            <span className="text-sm text-muted-foreground">({instructor.reviews} {t('reviews')})</span>
+                            <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
                         </div>
                     </div>
                 </div>
                 <p className="mt-4 text-muted-foreground whitespace-pre-wrap break-words">{instructor.bio}</p>
                 <Button variant="secondary" className="mt-4" asChild>
-                    <Link href={`/teachers/${instructor.id}`}>{t('viewFullProfile')}</Link>
+                    <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
                 </Button>
             </CardContent>
         </Card>
@@ -261,12 +259,12 @@ export default function PublicCourseDetailPage() {
             cardContent = (
                 <>
                     <CardHeader>
-                         <CardTitle className="font-headline flex items-center gap-2"><Wallet/> {t('pricingTiers')}</CardTitle>
+                         <CardTitle className="font-headline flex items-center gap-2"><Wallet/> Pricing Tiers</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                          {course.pricingTiers?.map((tier, index) => (
                             <div key={index} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/50">
-                                <span className="font-semibold">{tier.sessions} {t(tier.sessions > 1 ? 'sessions' : 'session')}</span>
+                                <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
                                 <div className="text-right">
                                     <p className="font-bold text-primary">${tier.priceUSD.toLocaleString()}</p>
                                     <p className="text-xs text-muted-foreground">{tier.priceMMK.toLocaleString()} MMK</p>
@@ -275,7 +273,7 @@ export default function PublicCourseDetailPage() {
                         ))}
 
                         <Button size="lg" className="w-full !mt-6" asChild>
-                            <Link href={`/teachers/${course.instructor.id}`}>{t('bookASession')}</Link>
+                            <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
                         </Button>
                     </CardContent>
                 </>
@@ -286,25 +284,25 @@ export default function PublicCourseDetailPage() {
                 <>
                   <CardHeader>
                       <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
-                      <CardDescription>{t('or')} {course.priceMMK.toLocaleString()} {t('mmkPerSeat')}</CardDescription>
+                      <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                        {isEnrolling ? t('enrolling') : t('enrollInGroupClass')}
+                        {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
                     </Button>
                     <Button variant="outline" className="w-full">
-                        <MessageSquare className="mr-2 h-4 w-4" /> {t('messageInstructor')}
+                        <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
                      <div className="text-sm text-muted-foreground pt-4 space-y-3">
                          <div className="flex items-center gap-3">
                             <BookOpen className="h-5 w-5 text-primary"/>
-                            <span>{course.sessionPlan.length} {t('liveSessions')}</span>
+                            <span>{course.sessionPlan.length} live sessions</span>
                         </div>
                          {course.schedule && (
                             <div className="flex items-start gap-3">
                                 <Calendar className="h-5 w-5 text-primary mt-0.5"/>
                                 <div>
-                                    <p className="font-semibold text-foreground">{t('schedule')}</p>
+                                    <p className="font-semibold text-foreground">Schedule</p>
                                     <span>{course.schedule.days.join(', ')} at {course.schedule.startTime} - {course.schedule.endTime} {course.schedule.timeZone}</span>
                                 </div>
                             </div>
@@ -318,37 +316,49 @@ export default function PublicCourseDetailPage() {
             cardContent = (
                 <>
                   <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
-                      <CardDescription>{t('or')} {course.priceMMK.toLocaleString()} MMK</CardDescription>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">{course.priceMMK.toLocaleString()} MMK</CardTitle>
+                      <div className="flex items-center gap-2">
+                        <CardDescription>or ${course.priceUSD.toLocaleString()}</CardDescription>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger>
+                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>For price in other currencies, click enroll now and ask us</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                      </div>
                   </CardHeader>
                   <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
                         <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                          {isEnrolling ? t('enrolling') : t('enrollNow')}
+                          {isEnrolling ? 'Enrolling...' : 'Enroll Now'}
                         </Button>
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
                                 <BookOpen className="h-5 w-5 text-primary"/>
-                                <span>{course.sessionPlan.length} {t('structuredSessions')}</span>
+                                <span>{course.sessionPlan.length} structured sessions</span>
                             </div>
                             <div className="flex items-center gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
-                                        <span>{t('splittableUpTo').replace('{count}', course.costSplit.maxStudents.toString())}</span>
+                                        <span>Splittable up to {course.costSplit.maxStudents} students</span>
                                         <TooltipProvider>
                                             <Tooltip>
                                                 <TooltipTrigger>
                                                     <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p className="max-w-xs">{t('costSplitTooltip')}</p>
+                                                    <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
                                                 </TooltipContent>
                                             </Tooltip>
                                         </TooltipProvider>
                                     </div>
                                 ) : (
-                                    <span>{t('oneOnOneExclusive')}</span>
+                                    <span>1-on-1 Exclusive</span>
                                 )}
                             </div>
                         </div>
@@ -367,13 +377,13 @@ export default function PublicCourseDetailPage() {
                {relatedCourses.length > 0 && (
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">{t('relatedCourses')}</CardTitle>
+                        <CardTitle className="font-headline">Related Courses</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                        {relatedCourses.map(relatedCourse => (
                          <div key={relatedCourse.id}>
                             <Link href={`/course-details/${relatedCourse.id}`} className="font-semibold hover:text-primary">{relatedCourse.title}</Link>
-                            <p className="text-sm text-muted-foreground">{t('by')} {relatedCourse.instructor.name}</p>
+                            <p className="text-sm text-muted-foreground">by {relatedCourse.instructor.name}</p>
                         </div>
                        ))}
                     </CardContent>
