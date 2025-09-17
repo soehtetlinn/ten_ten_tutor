@@ -1,4 +1,4 @@
-
+// src/app/footer.tsx
 "use client";
 
 import Link from 'next/link';
@@ -10,7 +10,7 @@ export default function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="bg-background/95">
+    <footer className="border-t border-border/40 bg-background/95">
       <div className="container max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-2 space-y-4">
