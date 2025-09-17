@@ -278,6 +278,26 @@ export default function PublicCourseDetailPage() {
                         <Button size="lg" className="w-full !mt-6" asChild>
                             <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
                         </Button>
+                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
+                            <div className="flex items-center gap-3">
+                                <Users className="h-5 w-5 text-primary"/>
+                                {course.costSplit?.enabled ? (
+                                    <div className="flex items-center gap-1.5">
+                                        <span>Splittable up to {course.costSplit.maxStudents} students</span>
+                                        <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                            </PopoverContent>
+                                        </Popover>
+                                    </div>
+                                ) : (
+                                    <span>1-on-1 Exclusive</span>
+                                )}
+                            </div>
+                        </div>
                     </CardContent>
                 </>
             );
@@ -440,5 +460,7 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
 
     
