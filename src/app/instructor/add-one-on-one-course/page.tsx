@@ -159,6 +159,20 @@ export default function AddPrivateCoursePage() {
         </div>
     );
   }
+  
+    const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+      const value = e.target.value;
+      const numericValue = parseInt(value.replace(/,/g, ''), 10);
+      if (!isNaN(numericValue)) {
+        field.onChange(numericValue);
+      } else {
+        field.onChange(0);
+      }
+    };
+
+    const formatNumber = (value: number) => {
+      return new Intl.NumberFormat('en-US').format(value);
+    };
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8 px-4">
@@ -255,8 +269,36 @@ export default function AddPrivateCoursePage() {
                 </CardHeader>
                  <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( <FormItem><FormLabel>Base Price (USD)</FormLabel><FormControl><Input type="number" placeholder="100" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( <FormItem><FormLabel>Base Price (MMK)</FormLabel><FormControl><Input type="number" placeholder="300000" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                         <FormField control={form.control} name="priceUSD" render={({ field }) => ( 
+                            <FormItem>
+                                <FormLabel>Base Price (USD)</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                      type="text" 
+                                      placeholder="100" 
+                                      {...field}
+                                      value={formatNumber(field.value || 0)}
+                                      onChange={(e) => handleNumberChange(e, field)}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem> 
+                        )} />
+                         <FormField control={form.control} name="priceMMK" render={({ field }) => ( 
+                            <FormItem>
+                                <FormLabel>Base Price (MMK)</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                      type="text" 
+                                      placeholder="300000" 
+                                      {...field}
+                                      value={formatNumber(field.value || 0)}
+                                      onChange={(e) => handleNumberChange(e, field)}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem> 
+                        )} />
                     </div>
                      <FormField
                         control={form.control}

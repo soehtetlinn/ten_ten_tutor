@@ -169,6 +169,20 @@ export default function AddTutoringBundlePage() {
     );
   }
 
+  const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+    const value = e.target.value;
+    const numericValue = parseInt(value.replace(/,/g, ''), 10);
+    if (!isNaN(numericValue)) {
+      field.onChange(numericValue);
+    } else {
+      field.onChange(0);
+    }
+  };
+
+  const formatNumber = (value: number) => {
+    return new Intl.NumberFormat('en-US').format(value);
+  };
+
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8 px-4">
       <div>
@@ -276,14 +290,30 @@ export default function AddTutoringBundlePage() {
                                 <FormField control={form.control} name={`pricingTiers.${index}.priceUSD`} render={({ field }) => (
                                     <FormItem className="md:col-span-2">
                                         <FormLabel>Price (USD)</FormLabel>
-                                        <FormControl><Input type="number" placeholder="e.g., 100" {...field} value={field.value || ''} /></FormControl>
+                                        <FormControl>
+                                            <Input 
+                                                type="text" 
+                                                placeholder="e.g., 100" 
+                                                {...field}
+                                                value={formatNumber(field.value || 0)}
+                                                onChange={(e) => handleNumberChange(e, field)}
+                                            />
+                                        </FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
                                 <FormField control={form.control} name={`pricingTiers.${index}.priceMMK`} render={({ field }) => (
                                     <FormItem className="md:col-span-2">
                                         <FormLabel>Price (MMK)</FormLabel>
-                                        <FormControl><Input type="number" placeholder="e.g., 300000" {...field} value={field.value || ''} /></FormControl>
+                                        <FormControl>
+                                            <Input 
+                                                type="text" 
+                                                placeholder="e.g., 300000" 
+                                                {...field}
+                                                value={formatNumber(field.value || 0)}
+                                                onChange={(e) => handleNumberChange(e, field)}
+                                            />
+                                        </FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )} />
