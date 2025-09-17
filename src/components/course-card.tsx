@@ -29,7 +29,7 @@ export default function CourseCard({ course }: CourseCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex-grow px-6 pt-0">
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{course.subtitle}</p>
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-[40px]">{course.subtitle}</p>
             <div className="flex items-center text-sm text-muted-foreground mt-4">
               <span>by </span>
               <Link href={`/teachers/${course.instructorId}`} className="font-semibold text-foreground hover:underline ml-1">
