@@ -100,6 +100,13 @@ export default function PublicCourseDetailPage() {
         </div>
 
         <Card>
+            <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground whitespace-pre-wrap">{course.description}</p>
+            </CardContent>
+        </Card>
+
+        <Card>
             <CardHeader><CardTitle className="font-headline">Course Plan</CardTitle></CardHeader>
             <CardContent className="space-y-4">
                 {course.sessionPlan.map((session, index) => (
@@ -187,7 +194,7 @@ export default function PublicCourseDetailPage() {
           </DialogHeader>
           <div className="space-y-4 text-center">
             <p className="text-muted-foreground">
-              Please screenshot this page with the course title visible and send it to our team on Telegram.
+              Please screenshot this page with the course title visible, then send it to our team on Telegram.
             </p>
             <Button asChild className="w-full">
               <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
@@ -215,7 +222,7 @@ export default function PublicCourseDetailPage() {
           </DialogHeader>
           <div className="space-y-4 text-center">
             <p className="text-muted-foreground">
-             Please screenshot this page with the course title visible and send it to our team on Telegram.
+             Please screenshot this page with the course title visible, then send it to our team on Telegram.
             </p>
             <Button asChild className="w-full">
               <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
