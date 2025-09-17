@@ -1,3 +1,4 @@
+
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -207,21 +208,18 @@ export default function PublicCourseDetailPage() {
                             <div className="flex items-start gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
                                 {course.costSplit?.enabled ? (
-                                    <div className="flex-col">
-                                        <div className="flex items-center gap-1.5">
-                                            <span>Base price includes {course.costSplit.baseStudents} student{course.costSplit.baseStudents > 1 ? 's' : ''}</span>
-                                        </div>
-                                         <div className="flex items-center gap-1.5">
-                                            <span>Splittable up to {course.costSplit.maxStudents} students</span>
-                                            <Popover>
-                                                <PopoverTrigger>
-                                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                                                </PopoverTrigger>
-                                                <PopoverContent>
-                                                    <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
-                                                </PopoverContent>
-                                            </Popover>
-                                        </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span>
+                                            Up to {course.costSplit.maxStudents} students can split this course.
+                                        </span>
+                                        <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                            </PopoverContent>
+                                        </Popover>
                                     </div>
                                 ) : (
                                     <span>1-on-1 Exclusive</span>
@@ -306,21 +304,18 @@ export default function PublicCourseDetailPage() {
                             <div className="flex items-start gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
                                 {course.costSplit?.enabled ? (
-                                    <div className="flex-col">
-                                        <div className="flex items-center gap-1.5">
-                                            <span>Base price includes {course.costSplit.baseStudents} student{course.costSplit.baseStudents > 1 ? 's' : ''}</span>
-                                        </div>
-                                         <div className="flex items-center gap-1.5">
-                                            <span>Splittable up to {course.costSplit.maxStudents} students</span>
-                                            <Popover>
-                                                <PopoverTrigger>
-                                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                                                </PopoverTrigger>
-                                                <PopoverContent>
-                                                    <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
-                                                </PopoverContent>
-                                            </Popover>
-                                        </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span>
+                                            Up to {course.costSplit.maxStudents} students can split this course.
+                                        </span>
+                                        <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                            </PopoverContent>
+                                        </Popover>
                                     </div>
                                 ) : (
                                     <span>1-on-1 Exclusive</span>
@@ -395,3 +390,5 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
