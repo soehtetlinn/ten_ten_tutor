@@ -42,7 +42,8 @@ const courseFormSchema = z.object({
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   costSplitEnabled: z.boolean().default(false),
   costSplitMaxStudents: z.coerce.number().optional(),
-  costSplitExtraFee: z.coerce.number().optional(),
+  costSplitExtraFeeUSD: z.coerce.number().optional(),
+  costSplitExtraFeeMMK: z.coerce.number().optional(),
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -90,7 +91,8 @@ export default function AddPrivateCoursePage() {
       sessionPlan: [{ title: "", description: "" }],
       costSplitEnabled: false,
       costSplitMaxStudents: 1,
-      costSplitExtraFee: 0,
+      costSplitExtraFeeUSD: 0,
+      costSplitExtraFeeMMK: 0,
     },
   });
 
@@ -117,7 +119,8 @@ export default function AddPrivateCoursePage() {
           costSplit: {
             enabled: data.costSplitEnabled,
             maxStudents: data.costSplitMaxStudents || 1,
-            extraFeePerStudent: data.costSplitExtraFee,
+            extraFeePerStudentUSD: data.costSplitExtraFeeUSD,
+            extraFeePerStudentMMK: data.costSplitExtraFeeMMK,
           }
         };
         await createCourse(courseDataForApi, instructor);
@@ -263,27 +266,39 @@ export default function AddPrivateCoursePage() {
                         )}
                       />
                       {costSplitEnabled && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
                            <FormField
                               control={form.control}
                               name="costSplitMaxStudents"
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Included Students</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 4" {...field} value={field.value || ''} /></FormControl>
-                                  <FormDescription>Max students included in base price.</FormDescription>
+                                  <FormControl><Input type="number" placeholder="e.g., 2" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Max students in base price.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
                               )}
                             />
                             <FormField
                               control={form.control}
-                              name="costSplitExtraFee"
+                              name="costSplitExtraFeeUSD"
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (USD)</FormLabel>
                                   <FormControl><Input type="number" placeholder="e.g., 20" {...field} value={field.value || ''} /></FormControl>
-                                  <FormDescription>Optional fee for each student over the limit.</FormDescription>
+                                  <FormDescription>Optional fee.</FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                             <FormField
+                              control={form.control}
+                              name="costSplitExtraFeeMMK"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Extra Fee per Student (MMK)</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 50000" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Optional fee.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
                               )}
