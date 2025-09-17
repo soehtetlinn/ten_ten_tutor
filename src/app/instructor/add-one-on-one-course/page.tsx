@@ -161,7 +161,7 @@ export default function AddPrivateCoursePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-8">
+    <div className="space-y-6 max-w-4xl mx-auto py-8 px-4">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
         <p className="text-muted-foreground mt-1">Fill out the details to create a structured, multi-session course.</p>

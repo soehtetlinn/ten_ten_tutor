@@ -166,7 +166,7 @@ export default function EditCoursePage() {
 
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-8">
+    <div className="space-y-6 max-w-4xl mx-auto py-8 px-4">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold font-headline">Edit Course</h1>
         <p className="text-muted-foreground mt-1">Make changes to your course offering.</p>
