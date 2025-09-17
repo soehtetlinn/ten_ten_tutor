@@ -1,4 +1,3 @@
-
 // src/app/course-details/[id]/page.tsx
 'use client';
 
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet, Info } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet, Info, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { onAuthStateChanged, type User } from "firebase/auth";
@@ -19,6 +18,7 @@ import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 export default function PublicCourseDetailPage() {
@@ -171,6 +171,62 @@ export default function PublicCourseDetailPage() {
         </div>
   );
 
+  const CheckoutDialog = () => (
+     <Dialog>
+        <DialogTrigger asChild>
+          <Button size="lg" className="w-full">
+            Enroll Now
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enrollment Process</DialogTitle>
+            <DialogDescription>
+              To complete your enrollment, please follow these simple steps.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 text-center">
+            <p className="text-muted-foreground">
+              Please screenshot this page with the course title visible and send it to our team on Telegram.
+            </p>
+            <Button asChild className="w-full">
+              <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
+                Go to Telegram <ArrowRight className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+  );
+
+   const GroupCheckoutDialog = () => (
+     <Dialog>
+        <DialogTrigger asChild>
+          <Button size="lg" className="w-full">
+            Enroll in Group Class
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enrollment Process</DialogTitle>
+            <DialogDescription>
+              To complete your enrollment, please follow these simple steps.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 text-center">
+            <p className="text-muted-foreground">
+             Please screenshot this page with the course title visible and send it to our team on Telegram.
+            </p>
+            <Button asChild className="w-full">
+              <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
+                Go to Telegram <ArrowRight className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+  );
+
   const StickySidebar = () => {
     let cardContent;
 
@@ -243,9 +299,7 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full">
-                        Enroll in Group Class
-                    </Button>
+                    <GroupCheckoutDialog />
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
@@ -298,9 +352,7 @@ export default function PublicCourseDetailPage() {
                     </CardHeader>
                     <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
-                        <Button size="lg" className="w-full">
-                          Enroll Now
-                        </Button>
+                        <CheckoutDialog />
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
                                 <BookOpen className="h-5 w-5 text-primary"/>
