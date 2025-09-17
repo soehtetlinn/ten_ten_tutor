@@ -198,7 +198,7 @@ export default function BrowseTutoringPage() {
       <div className="text-center mb-12">
         <BookUser className="mx-auto h-12 w-12 text-primary mb-4" />
         <h1 className="text-4xl md:text-5xl font-bold font-headline">Tutoring Sessions</h1>
-        <p className="mt-4 text-lg text-muted-foreground">Get flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
+        <p className="mt-4 text-lg text-muted-foreground">Get flexible help sessions for homework, exam prep, or specific topics.</p>
       </div>
       <Suspense fallback={
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
