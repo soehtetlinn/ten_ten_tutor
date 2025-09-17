@@ -65,13 +65,12 @@ const MobileNav = ({
 }) => {
   const navLinks = [
     { href: "/", label: t('home') },
-    { href: "/courses", label: t('privateClasses') },
-    { href: "/tutoring", label: t('tutoring') },
+    { href: "/courses", label: t('courses') },
+    { href: "/tutoring", label: t('sessions') },
   ];
   const instructorDashboardLinks = [
       { href: "/instructor/dashboard/courses", label: t('myAccount'), icon: BookCopy },
-      { href: "/instructor/dashboard/training", label: t('myProfile'), icon: Video },
-      { href: "/instructor/dashboard/settings", label: t('logOut'), icon: User },
+      { href: "/instructor/dashboard/settings", label: t('myProfile'), icon: User },
   ];
   return (
     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -158,8 +157,8 @@ export default function Header() {
 
   const navLinks = [
     { href: "/", label: t('home') },
-    { href: "/courses", label: t('privateClasses') },
-    { href: "/tutoring", label: t('tutoring') },
+    { href: "/courses", label: t('courses') },
+    { href: "/tutoring", label: t('sessions') },
   ];
 
   useEffect(() => {

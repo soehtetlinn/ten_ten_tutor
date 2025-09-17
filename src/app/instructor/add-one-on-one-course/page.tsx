@@ -122,7 +122,7 @@ export default function AddPrivateCoursePage() {
         };
         await createCourse(courseDataForApi, instructor);
         
-        toast({ title: "Course Published!", description: "Your new private class is now live." });
+        toast({ title: "Course Published!", description: "Your new course is now live." });
         router.push("/instructor/dashboard/courses");
     } catch (error) {
         console.error("Failed to create course", error);
@@ -149,7 +149,7 @@ export default function AddPrivateCoursePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Private Class</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Course</h1>
         <p className="text-muted-foreground mt-1">Fill out the details to create a structured, multi-session course.</p>
       </div>
       <Form {...form}>
@@ -237,7 +237,7 @@ export default function AddPrivateCoursePage() {
             <Card>
                 <CardHeader>
                   <CardTitle>Pricing</CardTitle>
-                  <CardDescription>Set the base price and optional cost-sharing rules for this private class.</CardDescription>
+                  <CardDescription>Set the base price and optional cost-sharing rules for this course.</CardDescription>
                 </CardHeader>
                  <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -313,7 +313,7 @@ export default function AddPrivateCoursePage() {
                 </CardContent>
             </Card>
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish Private Class</Button>
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish Course</Button>
             </div>
         </form>
       </Form>

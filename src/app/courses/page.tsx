@@ -197,7 +197,7 @@ export default function BrowseCoursesPage() {
   return (
     <div className="container py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore Private Classes</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">Explore Courses</h1>
         <p className="mt-4 text-lg text-muted-foreground">Find the perfect fixed-structure course to achieve your goals.</p>
       </div>
       <Suspense fallback={

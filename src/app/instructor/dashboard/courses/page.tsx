@@ -119,29 +119,29 @@ export default function CoursesPage() {
         <div className="space-y-12">
             <section>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold font-headline">Private Classes</h2>
+                    <h2 className="text-2xl font-bold font-headline">Courses</h2>
                     <Button asChild variant="outline">
-                        <Link href="/instructor/add-one-on-one-course"><PlusCircle className="mr-2 h-4 w-4"/> Add New Private Class</Link>
+                        <Link href="/instructor/add-one-on-one-course"><PlusCircle className="mr-2 h-4 w-4"/> Add New Course</Link>
                     </Button>
                 </div>
                 {privateCourses.length > 0 ? (
                     <CourseGrid courses={privateCourses} />
                 ) : (
-                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No private classes created yet.</p></CardContent></Card>
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No courses created yet.</p></CardContent></Card>
                 )}
             </section>
 
             <section>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold font-headline">Tutoring Bundles</h2>
+                    <h2 className="text-2xl font-bold font-headline">Tutoring Sessions</h2>
                      <Button asChild variant="outline">
-                        <Link href="/instructor/add-tutoring-bundle"><PlusCircle className="mr-2 h-4 w-4"/> Add New Tutoring Bundle</Link>
+                        <Link href="/instructor/add-tutoring-bundle"><PlusCircle className="mr-2 h-4 w-4"/> Add New Sessions</Link>
                     </Button>
                 </div>
                 {tutoringBundles.length > 0 ? (
                     <CourseGrid courses={tutoringBundles} />
                 ) : (
-                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No tutoring bundles created yet.</p></CardContent></Card>
+                    <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No tutoring sessions created yet.</p></CardContent></Card>
                 )}
             </section>
         </div>
@@ -154,13 +154,13 @@ export default function CoursesPage() {
                     <Button asChild>
                         <Link href="/instructor/add-one-on-one-course">
                             <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Private Class
+                            Add Course
                         </Link>
                     </Button>
                      <Button asChild variant="secondary">
                         <Link href="/instructor/add-tutoring-bundle">
                             <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Tutoring Class
+                            Add Tutoring Sessions
                         </Link>
                     </Button>
                  </div>

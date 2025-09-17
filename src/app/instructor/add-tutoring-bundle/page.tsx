@@ -116,11 +116,11 @@ export default function AddTutoringBundlePage() {
         };
         await createCourse(courseDataForApi, instructor);
         
-        toast({ title: "Bundle Published!", description: "Your new tutoring bundle is now live." });
+        toast({ title: "Sessions Published!", description: "Your new tutoring sessions are now live." });
         router.push("/instructor/dashboard/courses");
     } catch (error) {
         console.error("Failed to create course", error);
-        toast({ title: "Submission Failed", description: "Could not publish the bundle.", variant: "destructive" });
+        toast({ title: "Submission Failed", description: "Could not publish the sessions.", variant: "destructive" });
     } finally {
         setIsSubmitting(false);
     }
@@ -143,7 +143,7 @@ export default function AddTutoringBundlePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-8">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Tutoring Bundle</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Add New Tutoring Sessions</h1>
         <p className="text-muted-foreground mt-1">Create a flexible package of tutoring sessions for students.</p>
       </div>
       <Form {...form}>
@@ -151,8 +151,8 @@ export default function AddTutoringBundlePage() {
             <Card>
                 <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Bundle Title</FormLabel><FormControl><Input placeholder="e.g., IGCSE Physics Tutoring" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Bundle Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your bundle" {...field} maxLength={150} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Sessions Title</FormLabel><FormControl><Input placeholder="e.g., IGCSE Physics Tutoring" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Sessions Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your sessions" {...field} maxLength={150} /></FormControl><FormMessage /></FormItem> )} />
                     
                     <FormField
                       control={form.control}
@@ -162,7 +162,7 @@ export default function AddTutoringBundlePage() {
                           <div className="mb-4">
                             <FormLabel>Tags</FormLabel>
                             <FormDescription>
-                              Select one or more tags that best describe your bundle.
+                              Select one or more tags that best describe your sessions.
                             </FormDescription>
                           </div>
                            <Input 
@@ -272,7 +272,7 @@ export default function AddTutoringBundlePage() {
             </Card>
 
             <Card>
-                <CardHeader><CardTitle>Potential Topics</CardTitle><CardDescription>List some examples of topics students can get help with in this bundle.</CardDescription></CardHeader>
+                <CardHeader><CardTitle>Potential Topics</CardTitle><CardDescription>List some examples of topics students can get help with in these sessions.</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
                     {sessionFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
@@ -285,13 +285,13 @@ export default function AddTutoringBundlePage() {
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader><CardTitle>Bundle Details</CardTitle><CardDescription>Provide a compelling description for your tutoring bundle.</CardDescription></CardHeader>
+                <CardHeader><CardTitle>Sessions Details</CardTitle><CardDescription>Provide a compelling description for your tutoring sessions.</CardDescription></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Bundle Description</FormLabel><FormControl><Textarea placeholder="Describe your tutoring bundle in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Sessions Description</FormLabel><FormControl><Textarea placeholder="Describe your tutoring sessions in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl><FormMessage /></FormItem> )} />
                 </CardContent>
             </Card>
             <div className="flex justify-end">
-              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish Tutoring Bundle</Button>
+              <Button type="submit" disabled={isSubmitting || !instructor} size="lg">{isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Publish Tutoring Sessions</Button>
             </div>
         </form>
       </Form>

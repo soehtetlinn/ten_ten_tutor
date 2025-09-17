@@ -151,7 +151,7 @@ function TutoringPageContent() {
     <div className="space-y-6">
         <div className="flex flex-col md:flex-row gap-4">
             <Input
-                placeholder="Search bundles or instructors..."
+                placeholder="Search sessions or instructors..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-grow"
@@ -171,7 +171,7 @@ function TutoringPageContent() {
               </div>
           ) : (
               <div className="text-center py-20 bg-card rounded-lg col-span-full">
-                  <h2 className="text-2xl font-semibold">No Tutoring Bundles Found</h2>
+                  <h2 className="text-2xl font-semibold">No Tutoring Sessions Found</h2>
                   <p className="mt-2 text-muted-foreground">Try adjusting your filters or check back later for new tutoring options.</p>
               </div>
           )}
@@ -197,7 +197,7 @@ export default function BrowseTutoringPage() {
     <div className="container py-12 px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
         <BookUser className="mx-auto h-12 w-12 text-primary mb-4" />
-        <h1 className="text-4xl md:text-5xl font-bold font-headline">Tutoring Bundles</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline">Tutoring Sessions</h1>
         <p className="mt-4 text-lg text-muted-foreground">Get flexible 1-on-1 help sessions for homework, exam prep, or specific topics.</p>
       </div>
       <Suspense fallback={
