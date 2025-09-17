@@ -269,8 +269,8 @@ export default function PublicCourseDetailPage() {
                             <div key={index} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/50">
                                 <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
                                 <div className="text-right">
-                                    <p className="font-bold text-primary">${tier.priceUSD.toLocaleString()}</p>
-                                    <p className="text-xs text-muted-foreground">{tier.priceMMK.toLocaleString()} MMK</p>
+                                    <p className="font-bold text-primary">{tier.priceMMK.toLocaleString()} MMK</p>
+                                    <p className="text-xs text-muted-foreground">${tier.priceUSD.toLocaleString()} USD</p>
                                 </div>
                             </div>
                         ))}
@@ -440,3 +440,5 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
+
+    
