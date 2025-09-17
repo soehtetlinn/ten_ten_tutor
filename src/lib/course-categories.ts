@@ -8,11 +8,11 @@ export type TagCategory = {
 export const courseTagsByCategory: TagCategory[] = [
     {
         category: "Test Prep",
-        tags: ["SAT", "ACT", "IGCSE", "GED", "Duolingo", "IELTS"],
+        tags: ["SAT", "ACT", "IGCSE", "GED", "Duolingo", "IELTS", "OSSD", "A level", "TOPIK", "JLPT", "HSK", "TKT", "CELTA", "TOEIC", "TEFL", "TOEFL"],
     },
     {
         category: "Languages",
-        tags: ["English", "Japanese", "Chinese"],
+        tags: ["English", "Japanese", "Chinese", "Korean", "Spanish", "Burmese", "Thai", "Hindi", "Vietnamese"],
     },
     {
         category: "Academic",
