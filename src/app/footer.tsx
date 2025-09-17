@@ -12,8 +12,8 @@ export default function Footer() {
   return (
     <footer className="border-t border-border/40 bg-background/95">
       <div className="container max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-          <div className="col-span-2 md:col-span-2 space-y-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="col-span-2 md:col-span-1 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
                 <Image src="https://i.postimg.cc/FsP5f81b/logo-png.png" alt="Ten-Ten Tutor Logo" width={150} height={34} />
             </Link>
@@ -28,9 +28,9 @@ export default function Footer() {
             <h3 className="font-semibold mb-4 font-headline">{t('platform')}</h3>
             <ul className="space-y-2">
               <li><Link href="/courses" className="text-sm text-muted-foreground hover:text-primary">{t('courses')}</Link></li>
+              <li><Link href="/tutoring" className="text-sm text-muted-foreground hover:text-primary">{t('sessions')}</Link></li>
+              <li><Link href="/teachers" className="text-sm text-muted-foreground hover:text-primary">Instructors</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('aboutUs')}</Link></li>
-              <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
-              <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">Admin Login</Link></li>
             </ul>
           </div>
           <div>
@@ -43,10 +43,10 @@ export default function Footer() {
             </ul>
           </div>
            <div>
-            <h3 className="font-semibold mb-4 font-headline">{t('languages')}</h3>
+            <h3 className="font-semibold mb-4 font-headline">For Instructors</h3>
             <ul className="space-y-2">
-                <li><button className="text-sm text-primary font-semibold">{t('english')}</button></li>
-                <li><button className="text-sm text-muted-foreground hover:text-primary">{t('burmese')}</button></li>
+              <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
+              <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">Admin Login</Link></li>
             </ul>
           </div>
         </div>

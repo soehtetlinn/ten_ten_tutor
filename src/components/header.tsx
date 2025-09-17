@@ -216,7 +216,7 @@ export default function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-4">
           <div className="hidden md:flex items-center gap-4">
-              <LanguageToggle />
+              
               {isAuthLoading ? (
                 <Loader2 className="animate-spin" />
               ) : isLoggedIn ? (
