@@ -12,12 +12,12 @@ interface TeacherCardProps {
 export default function TeacherCard({ instructor }: TeacherCardProps) {
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
-        <CardHeader className="p-6">
+        <CardHeader className="p-4">
              <CardTitle className="font-headline text-lg leading-tight">
                 <Link href={`/teachers/${instructor.id}`}>{instructor.name}</Link>
             </CardTitle>
         </CardHeader>
-        <CardContent className="flex-grow px-6 pt-0">
+        <CardContent className="flex-grow px-4 pt-0">
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-[40px]">{instructor.bio}</p>
              <div className="flex flex-wrap gap-1 mt-4">
               {instructor.subjects.slice(0, 3).map((subject) => (
@@ -25,7 +25,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
               ))}
           </div>
         </CardContent>
-        <CardFooter className="p-6 pt-0">
+        <CardFooter className="p-4 pt-0">
           <Button asChild variant="outline" size="sm" className="w-full">
               <Link href={`/teachers/${instructor.id}`}>View Profile</Link>
           </Button>
