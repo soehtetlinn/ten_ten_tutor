@@ -165,7 +165,7 @@ export default function SettingsPage() {
 
   if (isFetchingProfile) {
     return (
-        <div className="flex justify-center items-center h-[calc(100vh-10rem)]">
+        <div className="flex justify-center items-center h-full">
             <Loader2 className="h-8 w-8 animate-spin" />
         </div>
     );

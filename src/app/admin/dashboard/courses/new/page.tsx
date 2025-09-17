@@ -144,7 +144,7 @@ export default function AdminSubmitCoursePage() {
 
   if (instructors.length === 0) {
     return (
-        <div className="flex justify-center items-center h-screen">
+        <div className="flex justify-center items-center h-full">
             <Loader2 className="h-8 w-8 animate-spin" />
             <span className="ml-4">Loading instructors...</span>
         </div>

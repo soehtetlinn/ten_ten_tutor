@@ -321,7 +321,7 @@ export default function AvailabilityPage() {
   }, [calendarDate, upcomingAppointments, displayTimezone]);
 
   if (!isClient || isLoading) {
-    return <div className="flex justify-center items-center h-[calc(100vh-10rem)]"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
   
   if (!user) {
