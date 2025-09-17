@@ -20,11 +20,6 @@ export default function InstructorDashboardLayout({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="My Training">
-                  <Link href="/instructor/dashboard/training"><Video /><span>My Training</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="My Profile">
                   <Link href="/instructor/dashboard/settings"><User /><span>My Profile</span></Link>
                 </SidebarMenuButton>
