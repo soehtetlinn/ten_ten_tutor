@@ -12,13 +12,14 @@ interface CourseCardProps {
 
 export default function CourseCard({ course }: CourseCardProps) {
   const instructorName = course.instructor?.name || 'Instructor';
+  const tagBaseUrl = course.format === 'Tutoring Bundle' ? '/tutoring' : '/courses';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
       <CardHeader className="p-6">
         <div className="flex flex-wrap gap-1 mb-2">
             {course.tags?.slice(0, 2).map(tag => (
-                <Link key={tag} href={`/courses?tags=${encodeURIComponent(tag)}`}>
+                <Link key={tag} href={`${tagBaseUrl}?tags=${encodeURIComponent(tag)}`}>
                     <Badge variant="secondary" className="transition-colors hover:bg-primary/20">{tag}</Badge>
                 </Link>
             ))}
