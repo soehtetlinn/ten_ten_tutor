@@ -11,6 +11,7 @@ export const translations = {
     myProfile: 'My Profile',
     logOut: 'Log Out',
     instructorLogin: 'Instructor Login',
+    adminLogin: 'Admin Login',
     selectLanguage: 'Select Language',
     english: 'English',
     burmese: 'Burmese (မြန်မာ)',
@@ -38,12 +39,13 @@ export const translations = {
     privateClassesSubtitle: 'Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.',
     viewAllPrivateClasses: 'View All Courses',
     tutoringBundlesTitle: 'Tutoring Sessions',
-    tutoringBundlesSubtitle: 'Flexible help sessions for homework, exam prep, or specific topics.',
+    tutoringBundlesSubtitle: 'Get flexible help sessions for homework, exam prep, or specific topics.',
     viewAllTutoringBundles: 'View All Sessions',
     successStoriesTitle: 'Success Stories from Our Students',
     successStoriesSubtitle: 'See how Ten-Ten Tutor has made a difference.',
     shareYourExpertise: 'Share Your Expertise',
     shareExpertiseSubtitle: 'Join our community of instructors and start earning by teaching subjects you\'re passionate about.',
+    becomeAnInstructor: 'Become an Instructor',
 
     // Course Details
     review: 'review',
@@ -91,6 +93,7 @@ export const translations = {
     myProfile: 'ကျွန်ုပ်၏ ပရိုဖိုင်',
     logOut: 'ထွက်ရန်',
     instructorLogin: 'နည်းပြ အကောင့်ဝင်ရန်',
+    adminLogin: 'အက်မင် အကောင့်ဝင်ရန်',
     selectLanguage: 'ဘာသာစကားရွေးချယ်ပါ',
     english: 'English',
     burmese: 'Burmese (မြန်မာ)',
@@ -124,6 +127,7 @@ export const translations = {
     successStoriesSubtitle: 'Ten-Ten Tutor က ဘယ်လိုပြောင်းလဲမှုတွေလုပ်ခဲ့လဲဆိုတာ ကြည့်လိုက်ပါ။',
     shareYourExpertise: 'သင်၏ ကျွမ်းကျင်မှုကို မျှဝေပါ',
     shareExpertiseSubtitle: 'ကျွန်ုပ်တို့၏ နည်းပြအသိုင်းအဝိုင်းသို့ဝင်ရောက်ပြီး သင်စိတ်အားထက်သန်သော ဘာသာရပ်များကို သင်ကြားခြင်းဖြင့် ဝင်ငွေစတင်ရှာဖွေပါ။',
+    becomeAnInstructor: 'နည်းပြဖြစ်လာရန်',
 
     // Course Details
     review: 'သုံးသပ်ချက်',

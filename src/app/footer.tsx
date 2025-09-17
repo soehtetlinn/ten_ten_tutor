@@ -29,7 +29,8 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><Link href="/courses" className="text-sm text-muted-foreground hover:text-primary">{t('courses')}</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('aboutUs')}</Link></li>
-              <li><Link href="/instructor/submit" className="text-sm text-muted-foreground hover:text-primary">{t('becomeAnInstructor')}</Link></li>
+              <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
+              <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">Admin Login</Link></li>
             </ul>
           </div>
           <div>

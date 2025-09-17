@@ -135,7 +135,7 @@ const MobileNav = ({
             ) : (
                 <>
                 {/* Show login/signup if not logged in */}
-                <Link href="/instructor/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">{t('instructorLogin')}</Link>
+                <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Student Login</Link>
                 </>
             )}
             </nav>
@@ -157,6 +157,8 @@ export default function Header() {
     { href: "/", label: t('home') },
     { href: "/courses", label: t('courses') },
     { href: "/tutoring", label: t('sessions') },
+    { href: "/teachers", label: "Instructors"},
+    { href: "/events", label: "Events"},
   ];
 
   useEffect(() => {
@@ -196,18 +198,18 @@ export default function Header() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Welcome, Instructor!</DropdownMenuLabel>
+                      <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                          <Link href="/instructor/dashboard">
+                          <Link href="/student/dashboard">
                             <LayoutDashboard className="mr-2 h-4 w-4" />
-                            <span>{t('instructorDashboard')}</span>
+                            <span>My Dashboard</span>
                           </Link>
                         </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link href="/instructor/dashboard/settings">
+                        <Link href="/student/dashboard/settings">
                           <User className="mr-2 h-4 w-4" />
-                          <span>{t('myProfile')}</span>
+                          <span>My Profile</span>
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
@@ -223,13 +225,11 @@ export default function Header() {
     }
 
     return (
-        <>
-            <div className="hidden md:flex items-center gap-2">
-                <Button variant="ghost" asChild>
-                    <Link href="/instructor/login">{t('instructorLogin')}</Link>
-                </Button>
-            </div>
-        </>
+        <div className="hidden md:flex items-center gap-2">
+            <Button asChild>
+                <Link href="/student/login">Get Started</Link>
+            </Button>
+        </div>
     );
   };
 
@@ -270,7 +270,6 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {/* <LanguageToggle /> */}
           <AuthContent />
         </div>
       </div>
