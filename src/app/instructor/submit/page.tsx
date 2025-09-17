@@ -214,14 +214,14 @@ export default function SubmitCoursePage() {
                     <FormField control={form.control} name="title" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Class Title</FormLabel>
-                            <FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} /></FormControl>
+                            <FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} maxLength={100} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
                     <FormField control={form.control} name="subtitle" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Class Subtitle</FormLabel>
-                            <FormControl><Input placeholder="A short, catchy summary of your class" {...field} /></FormControl>
+                            <FormControl><Input placeholder="A short, catchy summary of your class" {...field} maxLength={150} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />
@@ -450,14 +450,14 @@ export default function SubmitCoursePage() {
                              <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Session {index+1} Title</FormLabel>
-                                    <FormControl><Input placeholder="e.g., Heart of Algebra" {...field} /></FormControl>
+                                    <FormControl><Input placeholder="e.g., Heart of Algebra" {...field} maxLength={100} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
                              <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Session {index+1} Description</FormLabel>
-                                    <FormControl><Textarea placeholder="What will be covered in this session?" {...field} /></FormControl>
+                                    <FormControl><Textarea placeholder="What will be covered in this session?" {...field} maxLength={250} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )} />
@@ -484,7 +484,7 @@ export default function SubmitCoursePage() {
                     <FormField control={form.control} name="description" render={({ field }) => (
                         <FormItem>
                             <FormLabel>Class Description</FormLabel>
-                            <FormControl><Textarea placeholder="Describe your class in detail..." className="min-h-40" {...field} /></FormControl>
+                            <FormControl><Textarea placeholder="Describe your class in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl>
                             <FormMessage />
                         </FormItem>
                     )} />

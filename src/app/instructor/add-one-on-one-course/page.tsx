@@ -157,8 +157,8 @@ export default function AddPrivateCoursePage() {
             <Card>
                 <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Course Title</FormLabel><FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Course Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your course" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Course Title</FormLabel><FormControl><Input placeholder="e.g., SAT Math Masterclass" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Course Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your course" {...field} maxLength={150} /></FormControl><FormMessage /></FormItem> )} />
                     
                     <FormField
                       control={form.control}
@@ -298,8 +298,8 @@ export default function AddPrivateCoursePage() {
                 <CardContent className="space-y-4">
                     {fields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                             <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Heart of Algebra" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                             <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Description</FormLabel><FormControl><Textarea placeholder="What will be covered in this session?" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Heart of Algebra" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Session {index+1} Description</FormLabel><FormControl><Textarea placeholder="What will be covered in this session?" {...field} maxLength={250} /></FormControl><FormMessage /></FormItem> )} />
                             {fields.length > 1 && ( <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /><span className="sr-only">Remove Session</span></Button> )}
                         </div>
                     ))}
@@ -309,7 +309,7 @@ export default function AddPrivateCoursePage() {
             <Card>
                 <CardHeader><CardTitle>Course Details</CardTitle><CardDescription>Provide a compelling description for your course.</CardDescription></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Course Description</FormLabel><FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Course Description</FormLabel><FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl><FormMessage /></FormItem> )} />
                 </CardContent>
             </Card>
             <div className="flex justify-end">

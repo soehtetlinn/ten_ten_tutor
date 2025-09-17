@@ -151,8 +151,8 @@ export default function AddTutoringBundlePage() {
             <Card>
                 <CardHeader><CardTitle>Basic Information</CardTitle></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Bundle Title</FormLabel><FormControl><Input placeholder="e.g., IGCSE Physics Tutoring" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Bundle Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your bundle" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Bundle Title</FormLabel><FormControl><Input placeholder="e.g., IGCSE Physics Tutoring" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="subtitle" render={({ field }) => ( <FormItem><FormLabel>Bundle Subtitle</FormLabel><FormControl><Input placeholder="A short, catchy summary of your bundle" {...field} maxLength={150} /></FormControl><FormMessage /></FormItem> )} />
                     
                     <FormField
                       control={form.control}
@@ -276,8 +276,8 @@ export default function AddTutoringBundlePage() {
                 <CardContent className="space-y-4">
                     {sessionFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                             <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Kinematics" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                             <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Description</FormLabel><FormControl><Textarea placeholder="What concepts can be covered?" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name={`sessionPlan.${index}.title`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Title</FormLabel><FormControl><Input placeholder="e.g., Kinematics" {...field} maxLength={100} /></FormControl><FormMessage /></FormItem> )} />
+                             <FormField control={form.control} name={`sessionPlan.${index}.description`} render={({ field }) => ( <FormItem><FormLabel>Topic {index+1} Description</FormLabel><FormControl><Textarea placeholder="What concepts can be covered?" {...field} maxLength={250} /></FormControl><FormMessage /></FormItem> )} />
                             {sessionFields.length > 1 && ( <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeSession(index)}><Trash2 className="h-4 w-4" /><span className="sr-only">Remove Topic</span></Button> )}
                         </div>
                     ))}
@@ -287,7 +287,7 @@ export default function AddTutoringBundlePage() {
             <Card>
                 <CardHeader><CardTitle>Bundle Details</CardTitle><CardDescription>Provide a compelling description for your tutoring bundle.</CardDescription></CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Bundle Description</FormLabel><FormControl><Textarea placeholder="Describe your tutoring bundle in detail..." className="min-h-40" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="description" render={({ field }) => ( <FormItem><FormLabel>Bundle Description</FormLabel><FormControl><Textarea placeholder="Describe your tutoring bundle in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl><FormMessage /></FormItem> )} />
                 </CardContent>
             </Card>
             <div className="flex justify-end">
