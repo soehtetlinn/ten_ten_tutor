@@ -259,9 +259,32 @@ export default function PublicCourseDetailPage() {
                             </div>
                         ))}
 
-                        <Button size="lg" className="w-full !mt-6" asChild>
-                            <Link href={`/instructor/dashboard`}>Book a Session</Link>
-                        </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button size="lg" className="w-full !mt-6">
+                                    Book a Session
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Booking Process</DialogTitle>
+                                    <DialogDescription>
+                                    To book your session(s):
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4 text-center">
+                                    <p className="text-muted-foreground">
+                                    Please screenshot this page with the bundle title visible, then send it to our team on Telegram.
+                                    </p>
+                                    <Button asChild className="w-full">
+                                    <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
+                                        Go to Telegram <ArrowRight className="ml-2 h-4 w-4" />
+                                    </a>
+                                    </Button>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+
                          <div className="text-sm text-muted-foreground pt-4 space-y-3">
                            <div className="flex items-start gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
