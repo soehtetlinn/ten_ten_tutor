@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { getCourseById, updateCourse } from "@/lib/courseService";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
@@ -34,7 +33,6 @@ const courseFormSchema = z.object({
   tags: z.array(z.string()).refine(value => value.some(item => item), {
     message: "You have to select at least one tag.",
   }),
-  format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
@@ -86,7 +84,6 @@ export default function EditCoursePage() {
           title: fetchedCourse.title,
           subtitle: fetchedCourse.subtitle,
           tags: fetchedCourse.tags,
-          format: fetchedCourse.format,
           priceUSD: fetchedCourse.priceUSD,
           priceMMK: fetchedCourse.priceMMK,
           description: fetchedCourse.description,
@@ -266,21 +263,7 @@ export default function EditCoursePage() {
                       )}
                     />
 
-                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField control={form.control} name="format" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Format</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a format" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="Private Class">Private Class</SelectItem>
-                                        <SelectItem value="Tutoring Bundle">Tutoring Bundle</SelectItem>
-                                        <SelectItem value="Group Course">Group Course</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Price (USD)</FormLabel>

@@ -34,7 +34,6 @@ const courseFormSchema = z.object({
   tags: z.array(z.string()).refine(value => value.some(item => item), {
     message: "You have to select at least one tag.",
   }),
-  format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
   description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
@@ -47,14 +46,6 @@ const courseFormSchema = z.object({
     time: z.string().min(1, "Please enter a time."),
     timeZone: z.string().min(1, "Please enter a time zone."),
   }).optional(),
-}).refine(data => {
-    if (data.format === 'Group Course') {
-        return !!data.schedule && data.schedule.days.length > 0 && !!data.schedule.time && !!data.schedule.timeZone;
-    }
-    return true;
-}, {
-    message: "Schedule is required for Group Courses.",
-    path: ["schedule"],
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -103,8 +94,6 @@ export default function AdminSubmitCoursePage() {
     name: "sessionPlan",
   });
   
-  const courseFormat = form.watch('format');
-
   const handleGenerateDescription = async () => {
     setIsGeneratingDesc(true);
     const { title, sessionPlan, learningObjectives, tags } = form.getValues();
@@ -274,21 +263,7 @@ export default function AdminSubmitCoursePage() {
                       )}
                     />
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField control={form.control} name="format" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Format</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select a format" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="Private Class">Private Class</SelectItem>
-                                        <SelectItem value="Tutoring Bundle">Tutoring Bundle</SelectItem>
-                                        <SelectItem value="Group Course">Group Course</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <FormField control={form.control} name="priceUSD" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Price (USD)</FormLabel>
@@ -304,68 +279,6 @@ export default function AdminSubmitCoursePage() {
                             </FormItem>
                         )} />
                     </div>
-
-                    {courseFormat === 'Group Course' && (
-                        <Card className="p-4 pt-2 bg-secondary/50">
-                            <CardHeader className="p-2">
-                                <CardTitle className="text-lg">Group Course Schedule</CardTitle>
-                                <CardDescription>Set the fixed schedule for this live group class.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-2 space-y-4">
-                                <FormField
-                                    control={form.control}
-                                    name="schedule.days"
-                                    render={() => (
-                                        <FormItem>
-                                             <FormLabel>Days of the Week</FormLabel>
-                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                                                {daysOfWeek.map((day) => (
-                                                    <FormField
-                                                        key={day}
-                                                        control={form.control}
-                                                        name="schedule.days"
-                                                        render={({ field }) => (
-                                                            <FormItem key={day} className="flex flex-row items-start space-x-3 space-y-0">
-                                                                <FormControl>
-                                                                    <Checkbox
-                                                                        checked={field.value?.includes(day)}
-                                                                        onCheckedChange={(checked) => {
-                                                                            return checked
-                                                                                ? field.onChange([...(field.value || []), day])
-                                                                                : field.onChange(field.value?.filter((value) => value !== day))
-                                                                        }}
-                                                                    />
-                                                                </FormControl>
-                                                                <FormLabel className="font-normal">{day}</FormLabel>
-                                                            </FormItem>
-                                                        )}
-                                                    />
-                                                ))}
-                                             </div>
-                                             <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <FormField control={form.control} name="schedule.time" render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Time</FormLabel>
-                                            <FormControl><Input placeholder="e.g., 8:00 PM - 9:00 PM" {...field} /></FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )} />
-                                    <FormField control={form.control} name="schedule.timeZone" render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Time Zone</FormLabel>
-                                            <FormControl><Input placeholder="e.g., MMT" {...field} /></FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )} />
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
                 </CardContent>
             </Card>
             
