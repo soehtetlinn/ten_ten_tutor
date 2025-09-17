@@ -109,7 +109,7 @@ export default function PublicCourseDetailPage() {
         
         {course.format !== 'Tutoring Bundle' &&
             <Card>
-                <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="font-headline">Course Plan</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => (
                         <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">

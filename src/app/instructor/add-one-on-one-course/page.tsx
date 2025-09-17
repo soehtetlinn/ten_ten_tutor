@@ -390,7 +390,7 @@ export default function AddPrivateCoursePage() {
             </Card>
 
             <Card>
-                <CardHeader><CardTitle>Session Plan</CardTitle><CardDescription>Outline the structure of your course, session by session.</CardDescription></CardHeader>
+                <CardHeader><CardTitle>Course Plan</CardTitle><CardDescription>Outline the structure of your course, session by session.</CardDescription></CardHeader>
                 <CardContent className="space-y-4">
                     {fields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">

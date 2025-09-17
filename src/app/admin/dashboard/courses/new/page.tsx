@@ -314,7 +314,7 @@ export default function AdminSubmitCoursePage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle>Session Plan</CardTitle>
+                    <CardTitle>Course Plan</CardTitle>
                     <CardDescription>Outline the structure of your course, session by session.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
