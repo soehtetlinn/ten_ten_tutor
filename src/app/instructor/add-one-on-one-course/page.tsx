@@ -41,9 +41,18 @@ const courseFormSchema = z.object({
   description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   costSplitEnabled: z.boolean().default(false),
+  costSplitBaseStudents: z.coerce.number().optional(),
   costSplitMaxStudents: z.coerce.number().optional(),
   costSplitExtraFeeUSD: z.coerce.number().optional(),
   costSplitExtraFeeMMK: z.coerce.number().optional(),
+}).refine(data => {
+    if (data.costSplitEnabled) {
+        return (data.costSplitMaxStudents || 0) >= (data.costSplitBaseStudents || 0);
+    }
+    return true;
+}, {
+    message: "Max students must be greater than or equal to students in base price.",
+    path: ["costSplitMaxStudents"],
 });
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
@@ -90,6 +99,7 @@ export default function AddPrivateCoursePage() {
       description: "",
       sessionPlan: [{ title: "", description: "" }],
       costSplitEnabled: false,
+      costSplitBaseStudents: 1,
       costSplitMaxStudents: 1,
       costSplitExtraFeeUSD: 0,
       costSplitExtraFeeMMK: 0,
@@ -118,6 +128,7 @@ export default function AddPrivateCoursePage() {
           instructorId: instructor.id,
           costSplit: {
             enabled: data.costSplitEnabled,
+            baseStudents: data.costSplitBaseStudents || 1,
             maxStudents: data.costSplitMaxStudents || 1,
             extraFeePerStudentUSD: data.costSplitExtraFeeUSD,
             extraFeePerStudentMMK: data.costSplitExtraFeeMMK,
@@ -266,20 +277,32 @@ export default function AddPrivateCoursePage() {
                         )}
                       />
                       {costSplitEnabled && (
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
-                           <FormField
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
+                            <FormField
                               control={form.control}
-                              name="costSplitMaxStudents"
+                              name="costSplitBaseStudents"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Included Students</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 2" {...field} value={field.value || ''} /></FormControl>
-                                  <FormDescription>Max students in base price.</FormDescription>
+                                  <FormLabel>Students in Base Price</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 1" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Students included in base price.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
                               )}
                             />
                             <FormField
+                              control={form.control}
+                              name="costSplitMaxStudents"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Max Students in Course</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 3" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Absolute maximum students.</FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                             <FormField
                               control={form.control}
                               name="costSplitExtraFeeUSD"
                               render={({ field }) => (

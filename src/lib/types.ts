@@ -69,8 +69,10 @@ export type PricingTier = {
 
 export type CostSplit = {
   enabled: boolean;
+  baseStudents: number;
   maxStudents: number;
-  extraFeePerStudent?: number;
+  extraFeePerStudentUSD?: number;
+  extraFeePerStudentMMK?: number;
 };
 
 export type Course = {

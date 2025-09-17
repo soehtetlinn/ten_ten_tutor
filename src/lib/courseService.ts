@@ -97,7 +97,7 @@ export async function createCourse(courseData: Partial<Course> & { instructorId?
         averageRating: 0,
         reviewCount: 0,
         depositAmountUSD: 20, // Default deposit amount
-        costSplit: courseData.costSplit || { enabled: false, maxStudents: 1 },
+        costSplit: courseData.costSplit || { enabled: false, baseStudents: 1, maxStudents: 1 },
     };
     
     // Convert schedule dates to ISO strings if they exist
