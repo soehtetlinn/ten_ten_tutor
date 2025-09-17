@@ -14,7 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2, Languages } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -99,45 +98,6 @@ const MobileNav = ({
                 {link.label}
                 </Link>
             ))}
-            
-            <div className="my-2 border-b"></div>
-
-            {isAuthLoading ? (
-                <div className="flex justify-center items-center pt-8">
-                <Loader2 className="h-6 w-6 animate-spin" />
-                </div>
-            ) : isLoggedIn ? (
-                <>
-                    <p className="px-2 text-sm font-semibold text-muted-foreground">{t('instructorDashboard')}</p>
-                    {instructorDashboardLinks.map((link) => (
-                        <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setIsSheetOpen(false)}
-                        className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80"
-                        >
-                        <link.icon className="h-5 w-5" />
-                        <span>{link.label}</span>
-                        </Link>
-                    ))}
-                    <div className="my-2 border-b"></div>
-                    <button
-                        onClick={() => {
-                            handleLogout();
-                            setIsSheetOpen(false);
-                        }}
-                        className="flex items-center gap-3 p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80 text-left"
-                    >
-                        <LogOut className="h-5 w-5" />
-                        <span>{t('logOut')}</span>
-                    </button>
-                </>
-            ) : (
-                <>
-                {/* Show login/signup if not logged in */}
-                <Link href="/student/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">Student Login</Link>
-                </>
-            )}
             </nav>
         </ScrollArea>
       </SheetContent>
@@ -157,8 +117,6 @@ export default function Header() {
     { href: "/", label: t('home') },
     { href: "/courses", label: t('courses') },
     { href: "/tutoring", label: t('sessions') },
-    { href: "/teachers", label: "Instructors"},
-    { href: "/events", label: "Events"},
   ];
 
   useEffect(() => {
@@ -180,58 +138,6 @@ export default function Header() {
   };
   
   const isLoggedIn = !!user;
-
-  const AuthContent = () => {
-    if (isAuthLoading) {
-        return <Loader2 className="h-5 w-5 animate-spin" />;
-    }
-    
-    if (isLoggedIn) {
-        return (
-            <div className="flex items-center gap-2">
-                <div className="hidden md:block">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost">
-                        {t('myAccount')}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Welcome!</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild>
-                          <Link href="/student/dashboard">
-                            <LayoutDashboard className="mr-2 h-4 w-4" />
-                            <span>My Dashboard</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href="/student/dashboard/settings">
-                          <User className="mr-2 h-4 w-4" />
-                          <span>My Profile</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={handleLogout}>
-                          <LogOut className="mr-2 h-4 w-4" />
-                          <span>{t('logOut')}</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <div className="hidden md:flex items-center gap-2">
-            <Button asChild>
-                <Link href="/student/login">Get Started</Link>
-            </Button>
-        </div>
-    );
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -270,7 +176,6 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <AuthContent />
         </div>
       </div>
     </header>

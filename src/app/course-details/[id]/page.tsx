@@ -27,25 +27,9 @@ export default function PublicCourseDetailPage() {
   const router = useRouter();
   const { toast } = useToast();
   const id = params.id as string;
-  const [user, setUser] = useState<User | null>(null);
-  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEnrolling, setIsEnrolling] = useState(false);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        const type = localStorage.getItem(`userType_${currentUser.uid}`);
-        setUserType(type === 'instructor' ? 'instructor' : 'student');
-      } else {
-        setUserType(null);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -69,63 +53,6 @@ export default function PublicCourseDetailPage() {
     fetchData();
   }, [id]);
 
-  const handleEnroll = () => {
-    if (!course) return;
-    
-    if (!user) {
-        toast({
-            title: "Please log in",
-            description: "You need to be logged in as a student to enroll in a course.",
-            variant: "destructive"
-        });
-        router.push('/student/login');
-        return;
-    }
-
-    if (userType === 'instructor') {
-        toast({
-            title: "Action Not Allowed",
-            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
-            variant: "destructive"
-        });
-        return;
-    }
-
-
-    setIsEnrolling(true);
-
-    try {
-      const storageKey = `enrolledCourses_${user.uid}`;
-      const enrolledCoursesJSON = localStorage.getItem(storageKey);
-      let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
-      
-      if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
-        enrolledCourses.push({
-            courseId: course.id,
-            progress: 0,
-            status: 'in-progress'
-        });
-        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
-      }
-
-      toast({
-          title: "Successfully Enrolled!",
-          description: `You can now access "${course.title}" from your dashboard.`
-      });
-
-      router.push('/student/dashboard/my-courses');
-    
-    } catch (error) {
-        console.error("Enrollment failed", error);
-        toast({
-            title: "Enrollment Failed",
-            description: "Something went wrong. Please try again.",
-            variant: "destructive"
-        })
-    } finally {
-        setIsEnrolling(false);
-    }
-  }
 
   if (isLoading) {
     return <CourseDetailSkeleton />;
@@ -244,7 +171,7 @@ export default function PublicCourseDetailPage() {
                         </div>
                         <p className="mt-3 text-muted-foreground whitespace-pre-wrap break-words line-clamp-4">{instructor.bio}</p>
                         <Button variant="secondary" className="mt-4" asChild>
-                           <Link href={`/teachers/${instructor.id}`}>View Full Profile & Courses</Link>
+                           <Link href={`/instructor/dashboard`}>View Full Profile & Courses</Link>
                         </Button>
                     </div>
                 </div>
@@ -276,7 +203,7 @@ export default function PublicCourseDetailPage() {
                         ))}
 
                         <Button size="lg" className="w-full !mt-6" asChild>
-                            <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
+                            <Link href={`/instructor/dashboard`}>Book a Session</Link>
                         </Button>
                          <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
@@ -310,8 +237,8 @@ export default function PublicCourseDetailPage() {
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                        {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
+                    <Button size="lg" className="w-full">
+                        Enroll in Group Class
                     </Button>
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
@@ -365,8 +292,8 @@ export default function PublicCourseDetailPage() {
                     </CardHeader>
                     <CardContent className="flex-col !items-stretch">
                     <div className="space-y-3">
-                        <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                          {isEnrolling ? 'Enrolling...' : 'Enroll Now'}
+                        <Button size="lg" className="w-full">
+                          Enroll Now
                         </Button>
                         <div className="text-sm text-muted-foreground pt-4 space-y-3">
                             <div className="flex items-center gap-3">
@@ -460,7 +387,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
-
-    

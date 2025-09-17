@@ -152,22 +152,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Become an Instructor Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="">
-            <div className="bg-primary/10 rounded-lg p-8 md:p-12">
-                <div className="grid md:grid-cols-2 gap-8 items-center">
-                    <div>
-                        <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">{t('shareYourExpertise')}</h2>
-                        <p className="mt-4 text-lg text-muted-foreground">{t('shareExpertiseSubtitle')}</p>
-                        <Button asChild size="lg" className="mt-6">
-                            <Link href="/instructor/submit">{t('becomeAnInstructor')}</Link>
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </div>
-      </section>
     </div>
   );
 }
