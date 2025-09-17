@@ -1,4 +1,3 @@
-
 // src/app/instructor/add-tutoring-bundle/page.tsx
 "use client";
 
@@ -25,7 +24,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const sessionPlanSchema = z.object({
-  title: z.string().min(1, "Topic title is required."),
+  title: z.string().min(1, "Topic title is required.").max(100, "Title must be 100 characters or less."),
   description: z.string().min(1, "Topic description is required.").max(250, "Description must be 250 characters or less."),
 });
 
@@ -36,13 +35,13 @@ const pricingTierSchema = z.object({
 });
 
 const courseFormSchema = z.object({
-  title: z.string().min(5, "Title must be at least 5 characters."),
-  subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
+  title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be 100 characters or less."),
+  subtitle: z.string().min(10, "Subtitle must be at least 10 characters.").max(150, "Subtitle must be 150 characters or less."),
   tags: z.array(z.string()).refine(value => value.some(item => item), {
     message: "You have to select at least one tag.",
   }),
   pricingTiers: z.array(pricingTierSchema).min(1, "At least one pricing tier is required."),
-  description: z.string().min(50, "Description must be at least 50 characters."),
+  description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one potential topic is required."),
 });
 

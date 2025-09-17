@@ -24,20 +24,20 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const sessionPlanSchema = z.object({
-  title: z.string().min(1, "Session title is required."),
+  title: z.string().min(1, "Session title is required.").max(100, "Title must be 100 characters or less."),
   description: z.string().min(1, "Session description is required.").max(250, "Description must be 250 characters or less."),
 });
 
 const courseFormSchema = z.object({
-  title: z.string().min(5, "Title must be at least 5 characters."),
-  subtitle: z.string().min(10, "Subtitle must be at least 10 characters."),
+  title: z.string().min(5, "Title must be at least 5 characters.").max(100, "Title must be 100 characters or less."),
+  subtitle: z.string().min(10, "Subtitle must be at least 10 characters.").max(150, "Subtitle must be 150 characters or less."),
   tags: z.array(z.string()).refine(value => value.some(item => item), {
     message: "You have to select at least one tag.",
   }),
   format: z.enum(['Private Class', 'Tutoring Bundle', 'Group Course']),
   priceUSD: z.coerce.number().min(0, "Price must be a positive number."),
   priceMMK: z.coerce.number().min(0, "Price must be a positive number."),
-  description: z.string().min(50, "Description must be at least 50 characters."),
+  description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one session is required."),
   learningObjectives: z.string().optional(), // For AI generation
 });
