@@ -183,6 +183,10 @@ export default function PublicCourseDetailPage() {
   const StickySidebar = () => {
     let cardContent;
 
+    const baseStudents = course.costSplit?.baseStudents || 1;
+    const pricePerStudent = baseStudents > 0 ? (course.priceUSD / baseStudents).toFixed(0) : 0;
+
+
     switch(course.format) {
         case 'Tutoring Bundle':
             cardContent = (
@@ -210,14 +214,14 @@ export default function PublicCourseDetailPage() {
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
-                                            Up to {course.costSplit.maxStudents} students can split this course.
+                                            {baseStudents} students can split this course at the price shown above, so it could be ${pricePerStudent} each.
                                         </span>
                                         <Popover>
                                             <PopoverTrigger>
                                                 <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
                                             </PopoverTrigger>
                                             <PopoverContent>
-                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                                <p className="max-w-xs">To split the course, please contact us via Telegram after clicking 'Enroll Now'.</p>
                                             </PopoverContent>
                                         </Popover>
                                     </div>
@@ -306,14 +310,14 @@ export default function PublicCourseDetailPage() {
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
-                                            Up to {course.costSplit.maxStudents} students can split this course.
+                                            {baseStudents} students can split this course at the price shown above, so it could be ${pricePerStudent} each.
                                         </span>
                                         <Popover>
                                             <PopoverTrigger>
                                                 <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
                                             </PopoverTrigger>
                                             <PopoverContent>
-                                                <p className="max-w-xs">One student pays the full amount, and can invite friends to split the cost. The fee is divided equally among all participants.</p>
+                                                <p className="max-w-xs">To split the course, please contact us via Telegram after clicking 'Enroll Now'.</p>
                                             </PopoverContent>
                                         </Popover>
                                     </div>
@@ -390,5 +394,3 @@ function CourseDetailSkeleton() {
     </div>
   )
 }
-
-    
