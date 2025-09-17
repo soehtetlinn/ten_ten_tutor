@@ -214,11 +214,11 @@ export default function PublicCourseDetailPage() {
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
-                                            {baseStudents} students can split this course at the price shown above, so it could be ${pricePerStudent} each.
+                                            Share with {baseStudents} students for ${pricePerStudent} each.
                                         </span>
                                         <Popover>
                                             <PopoverTrigger>
-                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                                <Info className="h-5 w-5 text-muted-foreground cursor-pointer" />
                                             </PopoverTrigger>
                                             <PopoverContent>
                                                 <p className="max-w-xs">To split the course, please contact us via Telegram after clicking 'Enroll Now'.</p>
@@ -310,11 +310,11 @@ export default function PublicCourseDetailPage() {
                                 {course.costSplit?.enabled ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
-                                            {baseStudents} students can split this course at the price shown above, so it could be ${pricePerStudent} each.
+                                            Share with {baseStudents} students for ${pricePerStudent} each.
                                         </span>
                                         <Popover>
                                             <PopoverTrigger>
-                                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                                <Info className="h-5 w-5 text-muted-foreground cursor-pointer" />
                                             </PopoverTrigger>
                                             <PopoverContent>
                                                 <p className="max-w-xs">To split the course, please contact us via Telegram after clicking 'Enroll Now'.</p>
