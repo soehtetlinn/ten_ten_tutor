@@ -193,8 +193,8 @@ export default function BrowseTeachersPage() {
                 <p className="mt-4 text-lg text-muted-foreground">Find an expert to guide you on your learning journey.</p>
             </div>
             <Suspense fallback={
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {[...Array(8)].map((_, i) => <TeacherSkeleton key={i} />)}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[...Array(6)].map((_, i) => <TeacherSkeleton key={i} />)}
                 </div>
             }>
                 <TeachersPageContent />
