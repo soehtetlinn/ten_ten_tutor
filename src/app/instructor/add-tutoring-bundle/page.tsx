@@ -22,6 +22,7 @@ import Link from "next/link";
 import { courseTagsByCategory } from "@/lib/course-categories";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 
 const sessionPlanSchema = z.object({
   title: z.string().min(1, "Topic title is required.").max(100, "Title must be 100 characters or less."),
@@ -43,7 +44,21 @@ const courseFormSchema = z.object({
   pricingTiers: z.array(pricingTierSchema).min(1, "At least one pricing tier is required."),
   description: z.string().min(50, "Description must be at least 50 characters.").max(2000, "Description must be 2000 characters or less."),
   sessionPlan: z.array(sessionPlanSchema).min(1, "At least one potential topic is required."),
+  costSplitEnabled: z.boolean().default(false),
+  costSplitBaseStudents: z.coerce.number().optional(),
+  costSplitMaxStudents: z.coerce.number().optional(),
+  costSplitExtraFeeUSD: z.coerce.number().optional(),
+  costSplitExtraFeeMMK: z.coerce.number().optional(),
+}).refine(data => {
+    if (data.costSplitEnabled) {
+        return (data.costSplitMaxStudents || 0) >= (data.costSplitBaseStudents || 0);
+    }
+    return true;
+}, {
+    message: "Max students must be greater than or equal to students in base price.",
+    path: ["costSplitMaxStudents"],
 });
+
 
 type CourseFormValues = z.infer<typeof courseFormSchema>;
 
@@ -85,6 +100,11 @@ export default function AddTutoringBundlePage() {
       pricingTiers: [{ sessions: 1, priceUSD: 0, priceMMK: 0 }],
       description: "",
       sessionPlan: [{ title: "", description: "" }],
+      costSplitEnabled: false,
+      costSplitBaseStudents: 1,
+      costSplitMaxStudents: 1,
+      costSplitExtraFeeUSD: 0,
+      costSplitExtraFeeMMK: 0,
     },
   });
 
@@ -97,6 +117,8 @@ export default function AddTutoringBundlePage() {
     control: form.control,
     name: "pricingTiers",
   });
+  
+  const costSplitEnabled = form.watch('costSplitEnabled');
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
@@ -113,6 +135,13 @@ export default function AddTutoringBundlePage() {
             instructorId: instructor.id,
             priceUSD: data.pricingTiers[0]?.priceUSD || 0, // for backward compatibility/sorting
             priceMMK: data.pricingTiers[0]?.priceMMK || 0,
+            costSplit: {
+                enabled: data.costSplitEnabled,
+                baseStudents: data.costSplitBaseStudents || 1,
+                maxStudents: data.costSplitMaxStudents || 1,
+                extraFeePerStudentUSD: data.costSplitExtraFeeUSD,
+                extraFeePerStudentMMK: data.costSplitExtraFeeMMK,
+            }
         };
         await createCourse(courseDataForApi, instructor);
         
@@ -230,44 +259,117 @@ export default function AddTutoringBundlePage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Pricing Tiers</CardTitle>
-                    <CardDescription>Offer different package sizes at different prices.</CardDescription>
+                    <CardTitle>Pricing Tiers & Cost Sharing</CardTitle>
+                    <CardDescription>Offer different package sizes and optional group splitting.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    {tierFields.map((field, index) => (
-                        <div key={field.id} className="grid grid-cols-1 md:grid-cols-7 gap-4 items-end p-4 border rounded-lg">
-                            <FormField control={form.control} name={`pricingTiers.${index}.sessions`} render={({ field }) => (
-                                <FormItem className="md:col-span-2">
-                                    <FormLabel>Sessions</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 4" {...field} value={field.value || ''} /></FormControl>
-                                    <FormMessage />
+                <CardContent className="space-y-6">
+                    <div className="space-y-4">
+                        {tierFields.map((field, index) => (
+                            <div key={field.id} className="grid grid-cols-1 md:grid-cols-7 gap-4 items-end p-4 border rounded-lg">
+                                <FormField control={form.control} name={`pricingTiers.${index}.sessions`} render={({ field }) => (
+                                    <FormItem className="md:col-span-2">
+                                        <FormLabel>Sessions</FormLabel>
+                                        <FormControl><Input type="number" placeholder="e.g., 4" {...field} value={field.value || ''} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                                <FormField control={form.control} name={`pricingTiers.${index}.priceUSD`} render={({ field }) => (
+                                    <FormItem className="md:col-span-2">
+                                        <FormLabel>Price (USD)</FormLabel>
+                                        <FormControl><Input type="number" placeholder="e.g., 100" {...field} value={field.value || ''} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                                <FormField control={form.control} name={`pricingTiers.${index}.priceMMK`} render={({ field }) => (
+                                    <FormItem className="md:col-span-2">
+                                        <FormLabel>Price (MMK)</FormLabel>
+                                        <FormControl><Input type="number" placeholder="e.g., 300000" {...field} value={field.value || ''} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )} />
+                                {tierFields.length > 1 && (
+                                    <Button type="button" variant="ghost" size="icon" onClick={() => removeTier(index)}>
+                                        <Trash2 className="h-4 w-4" />
+                                        <span className="sr-only">Remove Tier</span>
+                                    </Button>
+                                )}
+                            </div>
+                        ))}
+                        <Button type="button" variant="outline" onClick={() => appendTier({ sessions: 0, priceUSD: 0, priceMMK: 0 })}>
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Tier
+                        </Button>
+                    </div>
+
+                    <FormField
+                        control={form.control}
+                        name="costSplitEnabled"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                              <FormLabel className="text-base">Enable Cost Sharing</FormLabel>
+                              <FormDescription>Allow students to invite friends to split the cost for any tier.</FormDescription>
+                            </div>
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      {costSplitEnabled && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-lg">
+                            <FormField
+                              control={form.control}
+                              name="costSplitBaseStudents"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Students in Base Price</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 1" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Students included in the tier price.</FormDescription>
+                                  <FormMessage />
                                 </FormItem>
-                            )} />
-                            <FormField control={form.control} name={`pricingTiers.${index}.priceUSD`} render={({ field }) => (
-                                <FormItem className="md:col-span-2">
-                                    <FormLabel>Price (USD)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 100" {...field} value={field.value || ''} /></FormControl>
-                                    <FormMessage />
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name="costSplitMaxStudents"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Max Students in Session</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 3" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Absolute maximum students.</FormDescription>
+                                  <FormMessage />
                                 </FormItem>
-                            )} />
-                            <FormField control={form.control} name={`pricingTiers.${index}.priceMMK`} render={({ field }) => (
-                                <FormItem className="md:col-span-2">
-                                    <FormLabel>Price (MMK)</FormLabel>
-                                    <FormControl><Input type="number" placeholder="e.g., 300000" {...field} value={field.value || ''} /></FormControl>
-                                    <FormMessage />
+                              )}
+                            />
+                             <FormField
+                              control={form.control}
+                              name="costSplitExtraFeeUSD"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Extra Fee per Student (USD)</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Optional fee.</FormDescription>
+                                  <FormMessage />
                                 </FormItem>
-                            )} />
-                             {tierFields.length > 1 && (
-                                <Button type="button" variant="ghost" size="icon" onClick={() => removeTier(index)}>
-                                    <Trash2 className="h-4 w-4" />
-                                    <span className="sr-only">Remove Tier</span>
-                                </Button>
-                            )}
+                              )}
+                            />
+                             <FormField
+                              control={form.control}
+                              name="costSplitExtraFeeMMK"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Extra Fee per Student (MMK)</FormLabel>
+                                  <FormControl><Input type="number" placeholder="e.g., 50000" {...field} value={field.value || ''} /></FormControl>
+                                  <FormDescription>Optional fee.</FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                         </div>
-                    ))}
-                     <Button type="button" variant="outline" onClick={() => appendTier({ sessions: 0, priceUSD: 0, priceMMK: 0 })}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Tier
-                    </Button>
+                      )}
                 </CardContent>
             </Card>
 
