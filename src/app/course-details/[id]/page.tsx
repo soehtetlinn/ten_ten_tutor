@@ -200,9 +200,9 @@ export default function PublicCourseDetailPage() {
                             <Link href={`/instructor/dashboard`}>Book a Session</Link>
                         </Button>
                          <div className="text-sm text-muted-foreground pt-4 space-y-3">
-                            <div className="flex items-start gap-3">
+                           <div className="flex items-start gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
-                                {course.costSplit?.enabled ? (
+                                {course.costSplit?.enabled && baseStudents > 1 ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
                                             Can share with {baseStudents} students for ${pricePerStudent} each.
@@ -217,7 +217,17 @@ export default function PublicCourseDetailPage() {
                                         </Popover>
                                     </div>
                                 ) : (
-                                    <span>1-on-1 Exclusive</span>
+                                     <div className="flex items-center gap-1.5">
+                                        <span>1-on-1 Exclusive</span>
+                                         <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-5 w-5 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">This course does not support sharing.</p>
+                                            </PopoverContent>
+                                        </Popover>
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -298,7 +308,7 @@ export default function PublicCourseDetailPage() {
                             </div>
                             <div className="flex items-start gap-3">
                                 <Users className="h-5 w-5 text-primary"/>
-                                {course.costSplit?.enabled ? (
+                                {course.costSplit?.enabled && baseStudents > 1 ? (
                                     <div className="flex items-center gap-1.5">
                                         <span>
                                             Can share with {baseStudents} students for ${pricePerStudent} each.
@@ -313,7 +323,17 @@ export default function PublicCourseDetailPage() {
                                         </Popover>
                                     </div>
                                 ) : (
-                                    <span>1-on-1 Exclusive</span>
+                                    <div className="flex items-center gap-1.5">
+                                        <span>1-on-1 Exclusive</span>
+                                         <Popover>
+                                            <PopoverTrigger>
+                                                <Info className="h-5 w-5 text-muted-foreground cursor-pointer" />
+                                            </PopoverTrigger>
+                                            <PopoverContent>
+                                                <p className="max-w-xs">This course does not support sharing.</p>
+                                            </PopoverContent>
+                                        </Popover>
+                                    </div>
                                 )}
                             </div>
                         </div>
