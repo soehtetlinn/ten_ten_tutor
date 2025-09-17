@@ -204,25 +204,6 @@ export default function TeacherProfilePage() {
                     </CardContent>
                   </Card>  
                 )}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Why learn with {instructor.name}?</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4 text-muted-foreground">
-                        <div className="flex items-start gap-3">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span>Personalized 1-on-1 attention to meet your learning goals.</span>
-                        </div>
-                         <div className="flex items-start gap-3">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span>Flexible scheduling to fit your busy life.</span>
-                        </div>
-                         <div className="flex items-start gap-3">
-                            <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                            <span>Expert guidance from a highly-rated and qualified instructor.</span>
-                        </div>
-                    </CardContent>
-                </Card>
              </div>
           </div>
         </div>
@@ -283,5 +264,3 @@ function TeacherProfileSkeleton() {
     </div>
   )
 }
-
-    
