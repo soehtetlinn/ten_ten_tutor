@@ -51,6 +51,7 @@ const MobileNav = ({
   setIsSheetOpen,
   isAuthLoading,
   isLoggedIn,
+  user,
   handleLogout,
   t,
 }: {
@@ -58,6 +59,7 @@ const MobileNav = ({
   setIsSheetOpen: (isOpen: boolean) => void,
   isAuthLoading: boolean,
   isLoggedIn: boolean,
+  user: FirebaseUser | null,
   handleLogout: () => void,
   t: (key: any) => string;
 }) => {
@@ -203,6 +205,7 @@ export default function Header() {
               setIsSheetOpen={setIsSheetOpen}
               isAuthLoading={isAuthLoading}
               isLoggedIn={isLoggedIn}
+              user={user}
               handleLogout={handleLogout}
               t={t}
            />
