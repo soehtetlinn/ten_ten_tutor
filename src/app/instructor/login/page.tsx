@@ -119,9 +119,6 @@ export default function InstructorLoginPage() {
               </Button>
             </form>
           </Form>
-           <p className="mt-6 text-center text-sm text-muted-foreground">
-              Are you a student? <Link href="/student/login" className="font-semibold text-primary hover:underline">Go to Student Login</Link>
-          </p>
         </CardContent>
       </Card>
     </div>

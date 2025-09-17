@@ -10,39 +10,20 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet } from 'lucide-react';
+import { CheckCircle, BookOpen, Users, Star, MessageSquare, Calendar, Clock, Package, BrainCircuit, Wallet, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useToast } from '@/hooks/use-toast';
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 export default function PublicCourseDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { toast } = useToast();
   const id = params.id as string;
-  const [user, setUser] = useState<User | null>(null);
-  const [userType, setUserType] = useState<'student' | 'instructor' | null>(null);
   const [course, setCourse] = useState<Course | null>(null);
   const [relatedCourses, setRelatedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEnrolling, setIsEnrolling] = useState(false);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        const type = localStorage.getItem(`userType_${currentUser.uid}`);
-        setUserType(type === 'instructor' ? 'instructor' : 'student');
-      } else {
-        setUserType(null);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -55,7 +36,7 @@ export default function PublicCourseDetailPage() {
         // Fetch related courses
         const allCourses = await getAllCourses();
         const related = allCourses
-          .filter(c => c.category === fetchedCourse.category && c.id !== fetchedCourse.id)
+          .filter(c => c.tags?.some(tag => fetchedCourse.tags?.includes(tag)) && c.id !== fetchedCourse.id)
           .slice(0, 2);
         setRelatedCourses(related);
       } else {
@@ -66,63 +47,6 @@ export default function PublicCourseDetailPage() {
     fetchData();
   }, [id]);
 
-  const handleEnroll = () => {
-    if (!course) return;
-    
-    if (!user) {
-        toast({
-            title: "Please log in",
-            description: "You need to be logged in as a student to enroll in a course.",
-            variant: "destructive"
-        });
-        router.push('/student/login');
-        return;
-    }
-
-    if (userType === 'instructor') {
-        toast({
-            title: "Action Not Allowed",
-            description: "Instructors cannot enroll in courses. Please sign in as a student to continue.",
-            variant: "destructive"
-        });
-        return;
-    }
-
-
-    setIsEnrolling(true);
-
-    try {
-      const storageKey = `enrolledCourses_${user.uid}`;
-      const enrolledCoursesJSON = localStorage.getItem(storageKey);
-      let enrolledCourses = enrolledCoursesJSON ? JSON.parse(enrolledCoursesJSON) : [];
-      
-      if (!enrolledCourses.find((c: any) => c.courseId === course.id)) {
-        enrolledCourses.push({
-            courseId: course.id,
-            progress: 0,
-            status: 'in-progress'
-        });
-        localStorage.setItem(storageKey, JSON.stringify(enrolledCourses));
-      }
-
-      toast({
-          title: "Successfully Enrolled!",
-          description: `You can now access "${course.title}" from your dashboard.`
-      });
-
-      router.push('/student/dashboard/my-courses');
-    
-    } catch (error) {
-        console.error("Enrollment failed", error);
-        toast({
-            title: "Enrollment Failed",
-            description: "Something went wrong. Please try again.",
-            variant: "destructive"
-        })
-    } finally {
-        setIsEnrolling(false);
-    }
-  }
 
   if (isLoading) {
     return <CourseDetailSkeleton />;
@@ -131,15 +55,27 @@ export default function PublicCourseDetailPage() {
   if (!course) {
     notFound();
   }
+  
+  const getTagLink = (tag: string) => {
+    return course.format === 'Tutoring Bundle'
+      ? `/tutoring?tags=${encodeURIComponent(tag)}`
+      : `/courses?tags=${encodeURIComponent(tag)}`;
+  };
 
   const { instructor, reviews } = course;
   
-  const categoryHint = course.category ? course.category.toLowerCase() : '';
+  const categoryHint = course.tags?.[0] ? course.tags[0].toLowerCase() : 'course';
 
   const MainContent = () => (
      <div className="lg:col-span-2 space-y-8">
         <div className="space-y-4">
-            <p className="text-primary font-semibold">{course.category} &gt; {course.department}</p>
+            <div className="flex flex-wrap gap-2">
+                {course.tags?.map((tag) => (
+                    <Link key={tag} href={getTagLink(tag)}>
+                      <Badge variant="secondary" className="transition-colors hover:bg-primary/20">{tag}</Badge>
+                    </Link>
+                ))}
+            </div>
             <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight">{course.title}</h1>
             <p className="text-lg text-muted-foreground">{course.subtitle}</p>
             
@@ -172,37 +108,30 @@ export default function PublicCourseDetailPage() {
             className="w-full rounded-lg shadow-lg"
             data-ai-hint={`${categoryHint} course`}
         />
-        
+
         <Card>
-            <CardHeader><CardTitle className="font-headline">{course.format === 'Tutoring Bundle' ? 'Potential Topics' : 'What You\'ll Learn'}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="font-headline">Course Description</CardTitle></CardHeader>
             <CardContent>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                    {course.sessionPlan.map((session, index) => (
-                        <li key={index} className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 flex-shrink-0" />
-                            <span><span className="font-semibold">{session.title}:</span> {session.description}</span>
-                        </li>
-                    ))}
-                </ul>
+                <p className="text-muted-foreground whitespace-pre-wrap">{course.description}</p>
             </CardContent>
         </Card>
-
-        {course.format !== 'Tutoring Bundle' &&
+        
+        {course.sessionPlan && course.sessionPlan.length > 0 && (
             <Card>
-                <CardHeader><CardTitle className="font-headline">Session Plan</CardTitle></CardHeader>
+                <CardHeader><CardTitle className="font-headline">{course.format === 'Tutoring Bundle' ? 'Potential Topics' : 'Course Plan'}</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                     {course.sessionPlan.map((session, index) => (
-                            <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
-                            <div className="font-bold text-primary mr-4">{`S${index+1}`}</div>
-                            <div>
-                                <h3 className="font-semibold">{session.title}</h3>
-                                <p className="text-sm text-muted-foreground mt-1">{session.description}</p>
+                        <div key={index} className="flex items-start p-4 border rounded-lg bg-card hover:bg-secondary/50 transition-colors">
+                            <div className="font-bold text-primary mr-4">{index + 1}</div>
+                            <div className="min-w-0">
+                                <h3 className="font-semibold break-words">{session.title}</h3>
+                                <p className="text-sm text-muted-foreground mt-1 break-words">{session.description}</p>
                             </div>
                         </div>
                     ))}
                 </CardContent>
             </Card>
-        }
+        )}
         
         {reviews && reviews.length > 0 && (
             <Card>
@@ -232,31 +161,61 @@ export default function PublicCourseDetailPage() {
             </Card>
         )}
         
-        <Card>
-            <CardHeader><CardTitle className="font-headline">About the Instructor</CardTitle></CardHeader>
-            <CardContent>
-                <div className="flex items-center gap-4">
-                    <Avatar className="h-20 w-20">
+        <Card className="overflow-hidden">
+            <CardHeader className="bg-secondary/30">
+                <CardTitle className="font-headline">About The Instructor</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+                 <div className="flex flex-col md:flex-row items-center md:items-start gap-6 text-center md:text-left">
+                    <Avatar className="w-28 h-28 md:w-32 md:h-32 shadow-md flex-shrink-0">
                         <AvatarImage src={instructor.avatarUrl} data-ai-hint="person portrait" />
-                        <AvatarFallback>{instructor.name.substring(0, 2)}</AvatarFallback>
+                        <AvatarFallback className="text-4xl">{instructor.name.substring(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <div>
-                        <h3 className="text-xl font-bold">{instructor.name}</h3>
-                            <div className="flex items-center gap-1 text-amber-400 mt-1">
+                    <div className="flex-grow">
+                        <h3 className="text-2xl font-bold font-headline">{instructor.name}</h3>
+                        <div className="flex items-center justify-center md:justify-start gap-1 text-amber-400 mt-1">
                             <Star className="w-5 h-5 fill-current" />
                             <span className="font-bold text-foreground text-base">{instructor.rating}</span>
                             <span className="text-sm text-muted-foreground">({instructor.reviews} reviews)</span>
                         </div>
+                        <p className="mt-3 text-muted-foreground whitespace-pre-wrap break-words line-clamp-4">{instructor.bio}</p>
+                        <Button variant="secondary" className="mt-4" asChild>
+                           <Link href={`/teachers/${course.instructorId}`}>View Full Profile & Courses</Link>
+                        </Button>
                     </div>
                 </div>
-                <p className="mt-4 text-muted-foreground">{instructor.bio}</p>
-                <Button variant="secondary" className="mt-4" asChild>
-                    <Link href={`/teachers/${instructor.id}`}>View Full Profile</Link>
-                </Button>
             </CardContent>
         </Card>
 
         </div>
+  );
+
+  const EnrollmentDialog = ({ buttonText, dialogTitle, courseFormat }: { buttonText: string, dialogTitle: string, courseFormat: string }) => (
+    <Dialog>
+        <DialogTrigger asChild>
+            <Button size="lg" className="w-full">
+                {buttonText}
+            </Button>
+        </DialogTrigger>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>{dialogTitle}</DialogTitle>
+                <DialogDescription>
+                    To complete your enrollment:
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 text-center">
+                <p className="text-muted-foreground">
+                    Please screenshot this page with the {courseFormat} title visible, then send it to our team on Telegram.
+                </p>
+                <Button asChild className="w-full">
+                    <a href="https://t.me/your_telegram_username" target="_blank" rel="noopener noreferrer">
+                        Go to Telegram <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                </Button>
+            </div>
+        </DialogContent>
+    </Dialog>
   );
 
   const StickySidebar = () => {
@@ -274,15 +233,18 @@ export default function PublicCourseDetailPage() {
                             <div key={index} className="flex justify-between items-center p-3 rounded-lg border bg-secondary/50">
                                 <span className="font-semibold">{tier.sessions} Session{tier.sessions > 1 ? 's' : ''}</span>
                                 <div className="text-right">
-                                    <p className="font-bold text-primary">${tier.priceUSD}</p>
-                                    <p className="text-xs text-muted-foreground">{tier.priceMMK.toLocaleString()} MMK</p>
+                                    <p className="font-bold text-primary">{tier.priceMMK.toLocaleString()} MMK</p>
+                                    <p className="text-xs text-muted-foreground">${tier.priceUSD.toLocaleString()} USD</p>
                                 </div>
                             </div>
                         ))}
-
-                        <Button size="lg" className="w-full !mt-6" asChild>
-                            <Link href={`/teachers/${course.instructor.id}`}>Book a Session</Link>
-                        </Button>
+                        <div className="!mt-6">
+                            <EnrollmentDialog 
+                                buttonText="Book a Session"
+                                dialogTitle="Booking Process"
+                                courseFormat="bundle"
+                            />
+                        </div>
                     </CardContent>
                 </>
             );
@@ -291,13 +253,15 @@ export default function PublicCourseDetailPage() {
              cardContent = (
                 <>
                   <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK per seat</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                        {isEnrolling ? "Enrolling..." : "Enroll in Group Class"}
-                    </Button>
+                    <EnrollmentDialog 
+                        buttonText="Enroll in Group Class"
+                        dialogTitle="Enrollment Process"
+                        courseFormat="course"
+                    />
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
@@ -324,13 +288,15 @@ export default function PublicCourseDetailPage() {
             cardContent = (
                 <>
                   <CardHeader>
-                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD}</CardTitle>
+                      <CardTitle className="text-4xl font-bold font-headline text-primary">${course.priceUSD.toLocaleString()}</CardTitle>
                       <CardDescription>or {course.priceMMK.toLocaleString()} MMK</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Button size="lg" className="w-full" onClick={handleEnroll} disabled={isEnrolling}>
-                        {isEnrolling ? "Enrolling..." : "Enroll Now"}
-                    </Button>
+                     <EnrollmentDialog 
+                        buttonText="Enroll Now"
+                        dialogTitle="Enrollment Process"
+                        courseFormat="course"
+                    />
                     <Button variant="outline" className="w-full">
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Instructor
                     </Button>
@@ -341,7 +307,7 @@ export default function PublicCourseDetailPage() {
                         </div>
                         <div className="flex items-center gap-3">
                             <Users className="h-5 w-5 text-primary"/>
-                            <span>{course.format}</span>
+                            <span>1-on-1 Exclusive</span>
                         </div>
                     </div>
                   </CardContent>
@@ -377,7 +343,7 @@ export default function PublicCourseDetailPage() {
 
   return (
     <div className="bg-secondary/20">
-      <div className="container max-w-screen-xl py-12 px-4 sm:px-6 lg:px-8">
+      <div className="container py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
             <MainContent />
             <StickySidebar />
@@ -389,7 +355,7 @@ export default function PublicCourseDetailPage() {
 
 function CourseDetailSkeleton() {
   return (
-    <div className="container max-w-screen-xl py-12 animate-pulse px-4 sm:px-6 lg:px-8">
+    <div className="container py-12 animate-pulse px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
             <div className="lg:col-span-2 space-y-8">
                 <div className="space-y-4">

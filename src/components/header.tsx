@@ -66,10 +66,7 @@ const MobileNav = ({
     { href: "/courses", label: t('courses') },
     { href: "/tutoring", label: t('sessions') },
   ];
-  const instructorDashboardLinks = [
-      { href: "/instructor/dashboard/courses", label: t('myAccount'), icon: BookCopy },
-      { href: "/instructor/dashboard/settings", label: t('myProfile'), icon: User },
-  ];
+  
   return (
     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <SheetTrigger asChild>
@@ -100,6 +97,45 @@ const MobileNav = ({
             ))}
             </nav>
         </ScrollArea>
+         <div className="p-4 border-t">
+          {isAuthLoading ? (
+            <Loader2 className="animate-spin" />
+          ) : isLoggedIn ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="w-full justify-between">
+                  {t('myAccount')}
+                  <ChevronDown />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end">
+                <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/instructor/dashboard/courses">
+                    <BookCopy className="mr-2" />
+                    <span>{t('instructorDashboard')}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                   <Link href="/instructor/dashboard/settings">
+                    <User className="mr-2" />
+                    <span>{t('myProfile')}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2" />
+                  <span>{t('logOut')}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild className="w-full">
+              <Link href="/instructor/login">{t('instructorLogin')}</Link>
+            </Button>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -176,6 +212,46 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 items-center justify-end space-x-4">
+          <div className="hidden md:flex items-center gap-4">
+              <LanguageToggle />
+              {isAuthLoading ? (
+                <Loader2 className="animate-spin" />
+              ) : isLoggedIn ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="secondary">
+                        {t('myAccount')}
+                        <ChevronDown className="ml-2" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                          <Link href="/instructor/dashboard/courses">
+                            <BookCopy className="mr-2" />
+                            <span>{t('instructorDashboard')}</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href="/instructor/dashboard/settings">
+                            <User className="mr-2" />
+                            <span>{t('myProfile')}</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut className="mr-2" />
+                        <span>{t('logOut')}</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+              ) : (
+                <Button asChild>
+                  <Link href="/instructor/login">{t('instructorLogin')}</Link>
+                </Button>
+              )}
+          </div>
         </div>
       </div>
     </header>
