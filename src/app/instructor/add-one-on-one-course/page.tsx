@@ -147,7 +147,7 @@ export default function AddPrivateCoursePage() {
   };
 
   if (isLoading || !user) {
-    return <div className="flex justify-center items-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    return <div className="flex h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
 
   if (!instructor) {
@@ -350,7 +350,15 @@ export default function AddPrivateCoursePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (USD)</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} value={field.value || ''} /></FormControl>
+                                    <FormControl>
+                                    <Input 
+                                        type="text" 
+                                        placeholder="e.g., 20" 
+                                        {...field}
+                                        value={formatNumber(field.value || 0)}
+                                        onChange={(e) => handleNumberChange(e, field)}
+                                    />
+                                    </FormControl>
                                   <FormDescription>Optional fee.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
@@ -362,7 +370,15 @@ export default function AddPrivateCoursePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (MMK)</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 50000" {...field} value={field.value || ''} /></FormControl>
+                                    <FormControl>
+                                    <Input 
+                                        type="text" 
+                                        placeholder="e.g., 50000" 
+                                        {...field}
+                                        value={formatNumber(field.value || 0)}
+                                        onChange={(e) => handleNumberChange(e, field)}
+                                    />
+                                    </FormControl>
                                   <FormDescription>Optional fee.</FormDescription>
                                   <FormMessage />
                                 </FormItem>

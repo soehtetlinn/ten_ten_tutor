@@ -380,7 +380,15 @@ export default function AddTutoringBundlePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (USD)</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 20" {...field} value={field.value || ''} /></FormControl>
+                                  <FormControl>
+                                    <Input 
+                                        type="text" 
+                                        placeholder="e.g., 20" 
+                                        {...field}
+                                        value={formatNumber(field.value || 0)}
+                                        onChange={(e) => handleNumberChange(e, field)}
+                                    />
+                                    </FormControl>
                                   <FormDescription>Optional fee.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
@@ -392,7 +400,15 @@ export default function AddTutoringBundlePage() {
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>Extra Fee per Student (MMK)</FormLabel>
-                                  <FormControl><Input type="number" placeholder="e.g., 50000" {...field} value={field.value || ''} /></FormControl>
+                                  <FormControl>
+                                    <Input 
+                                        type="text" 
+                                        placeholder="e.g., 50000" 
+                                        {...field}
+                                        value={formatNumber(field.value || 0)}
+                                        onChange={(e) => handleNumberChange(e, field)}
+                                    />
+                                    </FormControl>
                                   <FormDescription>Optional fee.</FormDescription>
                                   <FormMessage />
                                 </FormItem>
