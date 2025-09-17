@@ -18,7 +18,11 @@ const CourseGrid = ({ courses }: { courses: Course[] }) => (
         {courses.map(course => (
         <Card key={course.id} className="flex flex-col">
             <CardHeader>
-                <Badge variant="secondary" className="w-fit">{course.format}</Badge>
+                <div className="flex flex-wrap gap-1">
+                    {course.tags?.slice(0, 3).map(tag => (
+                        <Badge key={tag} variant="secondary" className="w-fit">{tag}</Badge>
+                    ))}
+                </div>
                 <CardTitle className="font-headline text-lg !mt-2">{course.title}</CardTitle>
             </CardHeader>
             <CardContent className="flex-grow">

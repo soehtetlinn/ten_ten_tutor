@@ -20,11 +20,15 @@ export const courseTagsByCategory: TagCategory[] = [
     },
     {
         category: "Professional",
-        tags: ["Coding", "Content Writing", "Graphic Designing"],
+        tags: ["Coding", "Content Writing", "Graphic Designing", "Marketing"],
     },
     {
         category: "Personal Development",
         tags: ["Mindfulness", "Public Relations", "Social Skills", "Leadership", "Entrepreneurship", "Business", "Public Speaking"],
+    },
+    {
+        category: "Art",
+        tags: ["Dance", "Singing", "Acting", "Beatboxing", "Rapping", "Painting", "Digital Arts"],
     }
 ];
 
