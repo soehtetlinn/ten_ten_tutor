@@ -39,6 +39,7 @@ export default function AdminEditInstructorPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetchingProfile, setIsFetchingProfile] = useState(true);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
+  const [subjectSearch, setSubjectSearch] = useState('');
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
@@ -185,9 +186,21 @@ export default function AdminEditInstructorPage() {
                             <FormLabel>Subjects Taught</FormLabel>
                             <FormDescription>Select all subjects this instructor is qualified to teach.</FormDescription>
                           </div>
+                          <Input 
+                            placeholder="Search for subjects..."
+                            value={subjectSearch}
+                            onChange={(e) => setSubjectSearch(e.target.value)}
+                            className="mb-4"
+                          />
                           <ScrollArea className="h-60 w-full rounded-md border p-4">
                             <div className="space-y-4">
-                              {courseTagsByCategory.map((category) => (
+                              {courseTagsByCategory
+                                .map(category => ({
+                                  ...category,
+                                  tags: category.tags.filter(tag => tag.toLowerCase().includes(subjectSearch.toLowerCase()))
+                                }))
+                                .filter(category => category.tags.length > 0)
+                                .map((category) => (
                                 <div key={category.category}>
                                   <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
                                   <div className="grid grid-cols-2 gap-4">

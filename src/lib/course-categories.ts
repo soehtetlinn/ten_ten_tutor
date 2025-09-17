@@ -24,7 +24,7 @@ export const courseTagsByCategory: TagCategory[] = [
     },
     {
         category: "Personal Development",
-        tags: ["Mindfulness", "Public Relations", "Social Skills"],
+        tags: ["Mindfulness", "Public Relations", "Social Skills", "Leadership", "Entrepreneurship", "Business", "Public Speaking"],
     }
 ];
 

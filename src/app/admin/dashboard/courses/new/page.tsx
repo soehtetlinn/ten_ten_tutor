@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import type { Instructor } from "@/lib/types";
 import { Checkbox } from "@/components/ui/checkbox";
-import { courseTags } from "@/lib/course-categories";
+import { courseTagsByCategory } from "@/lib/course-categories";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const sessionPlanSchema = z.object({
@@ -67,6 +67,7 @@ export default function AdminSubmitCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [instructors, setInstructors] = useState<Instructor[]>([]);
+  const [tagSearch, setTagSearch] = useState('');
   const { toast } = useToast();
   const router = useRouter();
 
@@ -212,40 +213,59 @@ export default function AdminSubmitCoursePage() {
                               Select one or more tags that best describe your course.
                             </FormDescription>
                           </div>
+                          <Input 
+                            placeholder="Search for tags..."
+                            value={tagSearch}
+                            onChange={(e) => setTagSearch(e.target.value)}
+                            className="mb-4"
+                          />
                           <ScrollArea className="h-48 w-full rounded-md border p-4">
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                              {courseTags.map((item) => (
-                                <FormField
-                                  key={item}
-                                  control={form.control}
-                                  name="tags"
-                                  render={({ field }) => {
-                                    return (
-                                      <FormItem
-                                        key={item}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                      >
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(item)}
-                                            onCheckedChange={(checked) => {
-                                              return checked
-                                                ? field.onChange([...field.value, item])
-                                                : field.onChange(
-                                                    field.value?.filter(
-                                                      (value) => value !== item
-                                                    )
-                                                  )
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">
-                                          {item}
-                                        </FormLabel>
-                                      </FormItem>
-                                    )
-                                  }}
-                                />
+                            <div className="space-y-4">
+                              {courseTagsByCategory
+                                .map(category => ({
+                                  ...category,
+                                  tags: category.tags.filter(tag => tag.toLowerCase().includes(tagSearch.toLowerCase()))
+                                }))
+                                .filter(category => category.tags.length > 0)
+                                .map((category) => (
+                                <div key={category.category}>
+                                  <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                      {category.tags.map((item) => (
+                                      <FormField
+                                          key={item}
+                                          control={form.control}
+                                          name="tags"
+                                          render={({ field }) => {
+                                          return (
+                                              <FormItem
+                                              key={item}
+                                              className="flex flex-row items-start space-x-3 space-y-0"
+                                              >
+                                              <FormControl>
+                                                  <Checkbox
+                                                  checked={field.value?.includes(item)}
+                                                  onCheckedChange={(checked) => {
+                                                      return checked
+                                                      ? field.onChange([...(field.value || []), item])
+                                                      : field.onChange(
+                                                          field.value?.filter(
+                                                              (value) => value !== item
+                                                          )
+                                                          )
+                                                  }}
+                                                  />
+                                              </FormControl>
+                                              <FormLabel className="font-normal">
+                                                  {item}
+                                              </FormLabel>
+                                              </FormItem>
+                                          )
+                                          }}
+                                      />
+                                      ))}
+                                  </div>
+                                </div>
                               ))}
                             </div>
                           </ScrollArea>

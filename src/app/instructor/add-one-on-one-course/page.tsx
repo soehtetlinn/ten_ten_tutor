@@ -52,6 +52,7 @@ export default function AddPrivateCoursePage() {
   const [user, setUser] = useState<User | null>(null);
   const [instructor, setInstructor] = useState<Instructor | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [tagSearch, setTagSearch] = useState('');
 
   const { toast } = useToast();
   const router = useRouter();
@@ -170,9 +171,21 @@ export default function AddPrivateCoursePage() {
                               Select one or more tags that best describe your course.
                             </FormDescription>
                           </div>
+                           <Input 
+                            placeholder="Search for tags..."
+                            value={tagSearch}
+                            onChange={(e) => setTagSearch(e.target.value)}
+                            className="mb-4"
+                          />
                            <ScrollArea className="h-48 w-full rounded-md border p-4">
                             <div className="space-y-4">
-                              {courseTagsByCategory.map((category) => (
+                              {courseTagsByCategory
+                                .map(category => ({
+                                  ...category,
+                                  tags: category.tags.filter(tag => tag.toLowerCase().includes(tagSearch.toLowerCase()))
+                                }))
+                                .filter(category => category.tags.length > 0)
+                                .map((category) => (
                                 <div key={category.category}>
                                   <h4 className="font-semibold text-sm text-muted-foreground mb-2">{category.category}</h4>
                                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
