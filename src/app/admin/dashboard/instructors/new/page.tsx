@@ -17,10 +17,13 @@ import { createInstructor } from '@/lib/instructorService';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { courseTagsByCategory } from '@/lib/course-categories';
 import { Checkbox } from '@/components/ui/checkbox';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter the instructor's name."),
   email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters long."),
   bio: z.string().min(20, "Bio must be at least 20 characters."),
   subjects: z.array(z.string()).refine(value => value.some(item => item), {
     message: "You have to select at least one subject.",
@@ -38,17 +41,18 @@ export default function NewInstructorPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", email: "", bio: "", subjects: [], qualifications: "" },
+    defaultValues: { name: "", email: "", password: "", bio: "", subjects: [], qualifications: "" },
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
     
     try {
-      // For admin creation, we can use a sanitized version of the email as the ID
-      // if we're not creating a real Firebase Auth user at this step.
-      const tempId = data.email.replace(/[^a-zA-Z0-9]/g, '_');
-      
+      // Temporarily create an auth user to get a UID. This is a workaround.
+      // In a real app, this would be handled by a secure backend function.
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
       const profileData = {
           name: data.name,
           email: data.email,
@@ -57,19 +61,23 @@ export default function NewInstructorPage() {
           qualifications: data.qualifications.split(",").map(q => q.trim()),
       };
       
-      await createInstructor(tempId, profileData);
+      await createInstructor(user.uid, profileData);
 
       toast({
-        title: "Instructor Profile Created!",
-        description: `A profile for ${data.name} has been created. They will need to sign up with the email ${data.email} to claim this profile.`,
+        title: "Instructor Account Created!",
+        description: `An account and profile for ${data.name} has been created.`,
       });
       router.push('/admin/dashboard/instructors');
 
     } catch (error: any) {
         console.error("Creation Error:", error);
+        let errorMessage = "An unexpected error occurred. Please check the console.";
+        if (error.code === 'auth/email-already-in-use') {
+            errorMessage = "This email is already in use by another account.";
+        }
         toast({
             title: "Creation Failed",
-            description: "An unexpected error occurred. Please check the console.",
+            description: errorMessage,
             variant: "destructive",
         });
     } finally {
@@ -82,8 +90,8 @@ export default function NewInstructorPage() {
       <h1 className="text-3xl font-bold font-headline mb-6">Add New Instructor</h1>
       <Card>
         <CardHeader>
-          <CardTitle>Instructor Profile</CardTitle>
-          <CardDescription>Create a new instructor profile. The instructor will need to sign up with the same email to claim this profile and access their dashboard.</CardDescription>
+          <CardTitle>Instructor Profile & Account</CardTitle>
+          <CardDescription>Create a new instructor profile and their login credentials.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -104,8 +112,20 @@ export default function NewInstructorPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email Address</FormLabel>
+                    <FormLabel>Login Email Address</FormLabel>
                     <FormControl><Input type="email" placeholder="instructor@example.com" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Temporary Password</FormLabel>
+                    <FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl>
+                    <FormDescription>The instructor can change this after their first login.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -194,7 +214,7 @@ export default function NewInstructorPage() {
               <div className="flex justify-end">
                 <Button type="submit" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Instructor Profile
+                    Create Instructor Account
                 </Button>
               </div>
             </form>

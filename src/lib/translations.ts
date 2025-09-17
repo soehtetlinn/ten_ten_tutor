@@ -1,4 +1,3 @@
-
 // src/lib/translations.ts
 
 export const translations = {
@@ -12,7 +11,6 @@ export const translations = {
     myProfile: 'My Profile',
     logOut: 'Log Out',
     instructorLogin: 'Instructor Login',
-    becomeAnInstructor: 'Become an Instructor',
     selectLanguage: 'Select Language',
     english: 'English',
     burmese: 'Burmese (မြန်မာ)',
@@ -40,7 +38,7 @@ export const translations = {
     privateClassesSubtitle: 'Fixed-structure, goal-based courses like IELTS Writing Boost or SAT Math Practice.',
     viewAllPrivateClasses: 'View All Courses',
     tutoringBundlesTitle: 'Tutoring Sessions',
-    tutoringBundlesSubtitle: 'Flexible 1-on-1 help sessions for homework, exam prep, or specific topics.',
+    tutoringBundlesSubtitle: 'Flexible help sessions for homework, exam prep, or specific topics.',
     viewAllTutoringBundles: 'View All Sessions',
     successStoriesTitle: 'Success Stories from Our Students',
     successStoriesSubtitle: 'See how Ten-Ten Tutor has made a difference.',
@@ -93,7 +91,6 @@ export const translations = {
     myProfile: 'ကျွန်ုပ်၏ ပရိုဖိုင်',
     logOut: 'ထွက်ရန်',
     instructorLogin: 'နည်းပြ အကောင့်ဝင်ရန်',
-    becomeAnInstructor: 'နည်းပြဖြစ်ရန်',
     selectLanguage: 'ဘာသာစကားရွေးချယ်ပါ',
     english: 'English',
     burmese: 'Burmese (မြန်မာ)',

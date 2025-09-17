@@ -1,4 +1,3 @@
-
 // src/components/header.tsx
 "use client";
 
@@ -137,7 +136,6 @@ const MobileNav = ({
                 <>
                 {/* Show login/signup if not logged in */}
                 <Link href="/instructor/login" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">{t('instructorLogin')}</Link>
-                <Link href="/instructor/signup" onClick={() => setIsSheetOpen(false)} className="p-2 rounded-md transition-colors hover:bg-secondary text-foreground/80">{t('becomeAnInstructor')}</Link>
                 </>
             )}
             </nav>
@@ -229,9 +227,6 @@ export default function Header() {
             <div className="hidden md:flex items-center gap-2">
                 <Button variant="ghost" asChild>
                     <Link href="/instructor/login">{t('instructorLogin')}</Link>
-                </Button>
-                <Button asChild>
-                    <Link href="/instructor/signup">{t('becomeAnInstructor')}</Link>
                 </Button>
             </div>
         </>
