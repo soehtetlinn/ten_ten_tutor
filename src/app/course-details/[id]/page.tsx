@@ -189,7 +189,7 @@ export default function PublicCourseDetailPage() {
           <DialogHeader>
             <DialogTitle>Enrollment Process</DialogTitle>
             <DialogDescription>
-              To complete your enrollment, please follow these simple steps.
+              To complete your enrollment:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-center">
@@ -217,7 +217,7 @@ export default function PublicCourseDetailPage() {
           <DialogHeader>
             <DialogTitle>Enrollment Process</DialogTitle>
             <DialogDescription>
-              To complete your enrollment, please follow these simple steps.
+             To complete your enrollment:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-center">
