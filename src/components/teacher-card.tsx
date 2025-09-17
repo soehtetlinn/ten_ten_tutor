@@ -18,7 +18,7 @@ export default function TeacherCard({ instructor }: TeacherCardProps) {
             </CardTitle>
         </CardHeader>
         <CardContent className="flex-grow px-6 pt-0">
-            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{instructor.bio}</p>
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-[40px]">{instructor.bio}</p>
              <div className="flex flex-wrap gap-1 mt-4">
               {instructor.subjects.slice(0, 3).map((subject) => (
                   <Badge key={subject} variant="secondary" className="text-xs">{subject}</Badge>
