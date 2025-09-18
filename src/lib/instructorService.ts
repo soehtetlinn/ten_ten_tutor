@@ -32,7 +32,7 @@ export async function updateInstructorProfile(id: string, data: Partial<Omit<Ins
     await updateDoc(instructorDocRef, data);
 }
 
-// This type is now specific for profile creation from the admin dashboard.
+// This type is used by the server action.
 export type InstructorProfileData = {
     name: string;
     email: string;
@@ -40,37 +40,6 @@ export type InstructorProfileData = {
     subjects: string[];
     qualifications: string[];
 }
-
-export async function createInstructor(uid: string, data: InstructorProfileData) {
-    const instructorDocRef = doc(db, 'instructors', uid);
-    
-    const newInstructorData: Omit<Instructor, 'id'> = {
-        name: data.name,
-        email: data.email,
-        avatarUrl: `https://placehold.co/128x128.png?text=${data.name.charAt(0)}`,
-        bio: data.bio,
-        subjects: data.subjects,
-        qualifications: data.qualifications,
-        rating: 0,
-        reviews: 0,
-        weeklyAvailability: {},
-        dateOverrides: {},
-        timezone: 'Asia/Yangon',
-    };
-
-    // Use setDoc with the provided uid to ensure the document ID matches the auth ID
-    await setDoc(instructorDocRef, newInstructorData);
-}
-
-export async function deleteInstructor(id: string): Promise<void> {
-    // Note: This only deletes the Firestore document.
-    // It does not delete the Firebase Auth user. That should be handled separately
-    // if you need to fully remove the user's login credentials.
-    // We also don't yet handle deleting an instructor's courses, which would need to be addressed in a real app.
-    const instructorDocRef = doc(db, 'instructors', id);
-    await deleteDoc(instructorDocRef);
-}
-
 
 /**
  * Uploads a new avatar for an instructor, updates their profile, and returns the new URL.

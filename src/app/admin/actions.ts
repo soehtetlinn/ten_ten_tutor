@@ -4,8 +4,7 @@
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { adminApp } from '@/lib/firebase-admin';
-import { createInstructor as createInstructorProfile } from '@/lib/instructorService';
-import type { InstructorProfileData } from '@/lib/instructorService';
+import type { InstructorProfileData, Instructor } from '@/lib/instructorService';
 import type { Course } from '@/lib/types';
 
 
@@ -14,7 +13,9 @@ export async function createInstructorAccount(
 ) {
   try {
     const auth = getAuth(adminApp);
+    const adminDb = getFirestore(adminApp);
     
+    // 1. Create the Auth user
     const userRecord = await auth.createUser({
       email: data.email,
       password: data.password,
@@ -22,7 +23,24 @@ export async function createInstructorAccount(
       disabled: false,
     });
 
-    await createInstructorProfile(userRecord.uid, data);
+    // 2. Create the Firestore instructor document using the Admin SDK
+    const instructorDocRef = adminDb.collection('instructors').doc(userRecord.uid);
+    
+    const newInstructorData: Omit<Instructor, 'id'> = {
+        name: data.name,
+        email: data.email,
+        avatarUrl: `https://placehold.co/128x128.png?text=${data.name.charAt(0)}`,
+        bio: data.bio,
+        subjects: data.subjects,
+        qualifications: data.qualifications,
+        rating: 0,
+        reviews: 0,
+        weeklyAvailability: {},
+        dateOverrides: {},
+        timezone: 'Asia/Yangon',
+    };
+    
+    await instructorDocRef.set(newInstructorData);
 
     return { success: true, userId: userRecord.uid };
   } catch (error: any) {
