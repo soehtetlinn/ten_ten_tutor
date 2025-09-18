@@ -25,27 +25,6 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 
-const LanguageToggle = () => {
-    const { language, setLanguage } = useLanguage();
-
-    const toggleLanguage = (checked: boolean) => {
-        setLanguage(checked ? 'my' : 'en');
-    };
-
-    return (
-        <div className="flex items-center space-x-2">
-            <Label htmlFor="language-switch" className={cn("text-sm font-medium", language === 'en' ? 'text-primary' : 'text-muted-foreground')}>EN</Label>
-            <Switch
-                id="language-switch"
-                checked={language === 'my'}
-                onCheckedChange={toggleLanguage}
-                aria-label="Language toggle"
-            />
-            <Label htmlFor="language-switch" className={cn("text-sm font-medium", language === 'my' ? 'text-primary' : 'text-muted-foreground')}>MY</Label>
-        </div>
-    );
-};
-
 const MobileNav = ({ 
   isSheetOpen, 
   setIsSheetOpen,
@@ -214,7 +193,7 @@ export default function Header() {
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-4">
+        <div className="flex flex-1 items-center justify-end space-x-2">
           <div className="hidden md:flex items-center gap-4">
               
               {isAuthLoading ? (
