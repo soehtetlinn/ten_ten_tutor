@@ -4,6 +4,8 @@
 import { getAuth } from 'firebase-admin/auth';
 import { adminApp } from '@/lib/firebase-admin';
 import { createInstructor as createInstructorProfile } from '@/lib/instructorService';
+import { deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import type { InstructorProfileData } from '@/lib/instructorService';
 
 export async function createInstructorAccount(
@@ -36,4 +38,36 @@ export async function createInstructorAccount(
 
     return { success: false, error: errorMessage };
   }
+}
+
+
+export async function deleteInstructorAccount(instructorId: string) {
+    try {
+        const auth = getAuth(adminApp);
+
+        // 1. Delete from Firestore
+        const instructorDocRef = doc(db, 'instructors', instructorId);
+        await deleteDoc(instructorDocRef);
+
+        // 2. Delete from Firebase Auth
+        await auth.deleteUser(instructorId);
+
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error deleting instructor account:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred.' };
+    }
+}
+
+export async function deleteCourseAsAdmin(courseId: string) {
+    try {
+        // Since this is a server action using admin credentials, 
+        // we can directly delete from firestore.
+        const courseDocRef = doc(db, 'courses', courseId);
+        await deleteDoc(courseDocRef);
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error deleting course:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred.' };
+    }
 }

@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlusCircle, Edit, Star, Trash2, Loader2, User } from 'lucide-react';
-import { getAllInstructors, deleteInstructor } from '@/lib/instructorService';
+import { getAllInstructors } from '@/lib/instructorService';
+import { deleteInstructorAccount } from '@/app/admin/actions';
 import type { Instructor } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -44,17 +45,7 @@ export default function ManageInstructorsPage() {
     }, [toast]);
 
     useEffect(() => {
-        const unsubscribe = navigation.addEventListener('focus', () => {
-          fetchInstructors();
-        });
-        
-        fetchInstructors(); // Initial fetch
-
-        return () => {
-          if (unsubscribe) {
-            unsubscribe();
-          }
-        };
+        fetchInstructors();
     }, [fetchInstructors]);
 
     const handleDeleteClick = (instructor: Instructor) => {
@@ -66,18 +57,21 @@ export default function ManageInstructorsPage() {
         
         setIsDeleting(true);
         try {
-            await deleteInstructor(instructorToDelete.id);
-            // After deleting, re-fetch all instructors to ensure the list is up-to-date.
-            await fetchInstructors(); 
-            toast({
-                title: "Instructor Deleted",
-                description: `The profile for ${instructorToDelete.name} has been successfully deleted.`,
-            });
-        } catch (error) {
+            const result = await deleteInstructorAccount(instructorToDelete.id);
+            if(result.success) {
+                setInstructors(prev => prev.filter(i => i.id !== instructorToDelete.id));
+                toast({
+                    title: "Instructor Deleted",
+                    description: `The account and profile for ${instructorToDelete.name} has been successfully deleted.`,
+                });
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error: any) {
             console.error("Failed to delete instructor:", error);
             toast({
                 title: "Deletion Failed",
-                description: "Could not delete the instructor. Please try again.",
+                description: error.message || "Could not delete the instructor. Please try again.",
                 variant: "destructive",
             });
         } finally {
@@ -241,7 +235,7 @@ export default function ManageInstructorsPage() {
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the instructor 
-                            <span className="font-bold"> {instructorToDelete?.name}</span> and all associated data.
+                            <span className="font-bold"> {instructorToDelete?.name}</span> and all associated data, including their login account.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

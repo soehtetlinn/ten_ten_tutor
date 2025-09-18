@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlusCircle, Edit, Trash2, Loader2 } from "lucide-react";
 import { Course } from "@/lib/types";
-import { getAllCourses, deleteCourse } from "@/lib/courseService";
+import { getAllCourses } from "@/lib/courseService";
+import { deleteCourseAsAdmin } from "@/app/admin/actions";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,17 +56,21 @@ export default function AdminCoursesPage() {
 
     setIsDeleting(true);
     try {
-      await deleteCourse(courseToDelete.id);
-      setAllCourses(prevCourses => prevCourses.filter(c => c.id !== courseToDelete.id));
-      toast({
-        title: "Course Deleted",
-        description: `"${courseToDelete.title}" has been successfully deleted.`,
-      });
-    } catch (error) {
+      const result = await deleteCourseAsAdmin(courseToDelete.id);
+      if (result.success) {
+        setAllCourses(prevCourses => prevCourses.filter(c => c.id !== courseToDelete.id));
+        toast({
+          title: "Course Deleted",
+          description: `"${courseToDelete.title}" has been successfully deleted.`,
+        });
+      } else {
+        throw new Error(result.error);
+      }
+    } catch (error: any) {
       console.error("Failed to delete course:", error);
       toast({
         title: "Deletion Failed",
-        description: "Could not delete the course. Please try again.",
+        description: error.message || "Could not delete the course. Please try again.",
         variant: "destructive",
       });
     } finally {
