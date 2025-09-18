@@ -1,13 +1,64 @@
 // src/app/admin/dashboard/layout.tsx
+"use client";
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, Users, BookCopy, ArrowLeft, CalendarCheck } from "lucide-react";
+import { Home, Users, BookCopy, ArrowLeft, CalendarCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useToast } from '@/hooks/use-toast';
+
+// In a production app, you'd want a more robust way to manage admin roles,
+// like Firebase custom claims. For this prototype, we'll use an env variable.
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || '').split(',');
 
 export default function AdminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // Check if the logged-in user is an admin
+        if (ADMIN_EMAILS.includes(currentUser.email || '')) {
+          setIsAuthorized(true);
+        } else {
+          setIsAuthorized(false);
+          toast({
+            title: "Access Denied",
+            description: "You do not have permission to access the admin dashboard.",
+            variant: "destructive",
+          });
+          router.replace('/'); // Redirect non-admins to the homepage
+        }
+      } else {
+        // No user is logged in, redirect to admin login
+        router.replace('/admin/login');
+      }
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [router, toast]);
+
+  if (isLoading || !isAuthorized) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        {isLoading ? <Loader2 className="h-8 w-8 animate-spin" /> : <p>Redirecting...</p>}
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen">

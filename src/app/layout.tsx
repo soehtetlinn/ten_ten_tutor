@@ -29,7 +29,8 @@ const AppLayout = ({
     setIsMounted(true);
   }, []);
 
-  const showFooter = !pathname.startsWith('/instructor/dashboard') && !pathname.startsWith('/admin/dashboard');
+  const hideHeaderFooter = pathname.startsWith('/admin/login');
+  const showFooter = !pathname.startsWith('/instructor/dashboard') && !pathname.startsWith('/admin/dashboard') && !hideHeaderFooter;
 
   if (!isMounted) {
     return (
@@ -57,7 +58,7 @@ const AppLayout = ({
       <body className={`font-body antialiased ${inter.variable}`}>
         <LanguageProvider>
           <div className="flex flex-col min-h-screen">
-            <Header />
+            {!hideHeaderFooter && <Header />}
             <main className="flex-grow">
               {children}
             </main>
