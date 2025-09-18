@@ -43,10 +43,9 @@ export default function Footer() {
             </ul>
           </div>
            <div>
-            <h3 className="font-semibold mb-4 font-headline">For Instructors</h3>
+            <h3 className="font-semibold mb-4 font-headline">Community</h3>
             <ul className="space-y-2">
-              <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
-              <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">Admin Login</Link></li>
+              <li><Link href="/events" className="text-sm text-muted-foreground hover:text-primary">Events</Link></li>
             </ul>
           </div>
         </div>

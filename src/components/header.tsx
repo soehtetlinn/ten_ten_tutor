@@ -110,9 +110,7 @@ const MobileNav = ({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild className="w-full">
-              <Link href="/instructor/login">{t('instructorLogin')}</Link>
-            </Button>
+            null
           )}
         </div>
       </SheetContent>
@@ -227,9 +225,7 @@ export default function Header() {
                     </DropdownMenuContent>
                   </DropdownMenu>
               ) : (
-                <Button asChild>
-                  <Link href="/instructor/login">{t('instructorLogin')}</Link>
-                </Button>
+                null
               )}
           </div>
         </div>
