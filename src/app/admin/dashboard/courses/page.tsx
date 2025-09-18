@@ -141,7 +141,7 @@ export default function AdminCoursesPage() {
                 </CardContent>
                 <CardFooter className="flex gap-2">
                   <Button variant="outline" size="sm" className="w-full" asChild>
-                    <Link href={`/instructor/courses/${course.id}/edit`}>
+                    <Link href={`/admin/dashboard/courses/${course.id}/edit`}>
                       <Edit className="mr-2 h-4 w-4" />
                       Edit
                     </Link>

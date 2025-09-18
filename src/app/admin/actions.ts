@@ -2,10 +2,9 @@
 'use server';
 
 import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 import { adminApp } from '@/lib/firebase-admin';
 import { createInstructor as createInstructorProfile, updateInstructorProfile as updateInstructorProfileInDb } from '@/lib/instructorService';
-import { deleteDoc, doc, updateDoc as updateCourseInDb } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { InstructorProfileData } from '@/lib/instructorService';
 import type { Course } from '@/lib/types';
 
@@ -54,10 +53,13 @@ export async function updateInstructorAsAdmin(instructorId: string, data: any) {
 export async function deleteInstructorAccount(instructorId: string) {
     try {
         const auth = getAuth(adminApp);
+        const adminDb = getFirestore(adminApp);
 
-        const instructorDocRef = doc(db, 'instructors', instructorId);
-        await deleteDoc(instructorDocRef);
+        // Use the Admin SDK to delete the Firestore document
+        const instructorDocRef = adminDb.collection('instructors').doc(instructorId);
+        await instructorDocRef.delete();
 
+        // Use the Admin SDK to delete the Auth user
         await auth.deleteUser(instructorId);
 
         return { success: true };
@@ -70,8 +72,9 @@ export async function deleteInstructorAccount(instructorId: string) {
 
 export async function updateCourseAsAdmin(courseId: string, data: Partial<Course>) {
     try {
-        const courseDocRef = doc(db, 'courses', courseId);
-        await updateCourseInDb(courseDocRef, data);
+        const adminDb = getFirestore(adminApp);
+        const courseDocRef = adminDb.collection('courses').doc(courseId);
+        await courseDocRef.update(data);
         return { success: true };
     } catch (error: any) {
         console.error('Error updating course as admin:', error);
@@ -82,8 +85,9 @@ export async function updateCourseAsAdmin(courseId: string, data: Partial<Course
 
 export async function deleteCourseAsAdmin(courseId: string) {
     try {
-        const courseDocRef = doc(db, 'courses', courseId);
-        await deleteDoc(courseDocRef);
+        const adminDb = getFirestore(adminApp);
+        const courseDocRef = adminDb.collection('courses').doc(courseId);
+        await courseDocRef.delete();
         return { success: true };
     } catch (error: any) {
         console.error('Error deleting course:', error);
