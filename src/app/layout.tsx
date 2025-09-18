@@ -29,7 +29,7 @@ const AppLayout = ({
     setIsMounted(true);
   }, []);
 
-  const showFooter = !pathname.startsWith('/instructor/dashboard');
+  const showFooter = !pathname.startsWith('/instructor/dashboard') && !pathname.startsWith('/admin/dashboard');
 
   if (!isMounted) {
     return (

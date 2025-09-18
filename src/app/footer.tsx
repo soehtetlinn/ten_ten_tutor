@@ -11,7 +11,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-border/40 bg-background/95">
-      <div className="container max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-screen-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1 space-y-4">
             <Link href="/" className="flex items-center space-x-2">

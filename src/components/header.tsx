@@ -14,15 +14,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2, Languages } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, User, LogOut, ChevronDown, BookCopy, Calendar, MessageSquare, Award, Video, DollarSign, Settings, Loader2, PartyPopper, Bell, Users2 } from "lucide-react";
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "./ui/scroll-area";
 import Image from 'next/image';
 import { useLanguage } from "@/contexts/language-context";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 
 
 const MobileNav = ({ 
@@ -128,7 +126,7 @@ export default function Header() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
 
   const navLinks = [
     { href: "/", label: t('home') },
@@ -158,7 +156,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center">
+      <div className="flex h-14 max-w-screen-2xl items-center px-4 sm:px-6 lg:px-8">
         {/* Desktop Nav */}
         <div className="mr-4 hidden md:flex items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
