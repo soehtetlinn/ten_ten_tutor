@@ -11,9 +11,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { getCourseById, updateCourse } from "@/lib/courseService";
+import { updateCourseAsAdmin } from "@/app/admin/actions";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useRouter, useParams, notFound } from "next/navigation";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter, useParams, notFound, usePathname } from "next/navigation";
 import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -54,49 +55,55 @@ export default function EditCoursePage() {
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
+  const pathname = usePathname();
   const courseId = params.id as string;
+
+  const isAdmin = pathname.startsWith('/admin');
   
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
     defaultValues: {},
   });
+
+  const fetchAndSetCourse = useCallback(async () => {
+    if (!courseId) return;
+    setIsLoading(true);
+    try {
+        const fetchedCourse = await getCourseById(courseId);
+        if (fetchedCourse) {
+            setCourse(fetchedCourse);
+            form.reset({
+            title: fetchedCourse.title,
+            subtitle: fetchedCourse.subtitle,
+            tags: fetchedCourse.tags,
+            priceUSD: fetchedCourse.priceUSD,
+            priceMMK: fetchedCourse.priceMMK,
+            description: fetchedCourse.description,
+            sessionPlan: fetchedCourse.sessionPlan,
+            learningObjectives: "",
+            });
+        } else {
+            notFound();
+        }
+    } catch (error) {
+        console.error("Failed to fetch course", error);
+        toast({ title: "Error", description: "Failed to load course data.", variant: "destructive" });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [courseId, form, toast]);
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (!currentUser) {
-        // If user is not logged in, redirect them or show an error
+      if (!currentUser && !isAdmin) {
         router.push('/instructor/login');
+      } else {
+        fetchAndSetCourse();
       }
     });
     return () => unsubscribe();
-  }, [router]);
-
-  useEffect(() => {
-    if (!courseId) return;
-    async function fetchCourse() {
-      setIsLoading(true);
-      const fetchedCourse = await getCourseById(courseId);
-
-      if (fetchedCourse) {
-        setCourse(fetchedCourse);
-        form.reset({
-          title: fetchedCourse.title,
-          subtitle: fetchedCourse.subtitle,
-          tags: fetchedCourse.tags,
-          priceUSD: fetchedCourse.priceUSD,
-          priceMMK: fetchedCourse.priceMMK,
-          description: fetchedCourse.description,
-          sessionPlan: fetchedCourse.sessionPlan,
-          learningObjectives: "",
-        });
-      } else {
-        notFound();
-      }
-      setIsLoading(false);
-    }
-    fetchCourse();
-  }, [courseId, form]);
+  }, [router, isAdmin, fetchAndSetCourse]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -111,8 +118,7 @@ export default function EditCoursePage() {
     );
   }
 
-  // Security check: Make sure the logged-in user owns this course
-  if (user && course && course.instructorId !== user.uid) {
+  if (!isAdmin && user && course && course.instructorId !== user.uid) {
     return (
       <div className="text-center py-20">
         <h2 className="text-2xl font-semibold">Access Denied</h2>
@@ -148,17 +154,29 @@ export default function EditCoursePage() {
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
-    
     try {
-      await updateCourse(courseId, data);
-      toast({
-        title: "Course Updated!",
-        description: "Your changes have been saved successfully.",
-      });
-      router.push("/instructor/dashboard/courses");
-    } catch (error) {
+      let result;
+      if (isAdmin) {
+        result = await updateCourseAsAdmin(courseId, data);
+      } else {
+        await updateCourse(courseId, data);
+        result = { success: true }; 
+      }
+      
+      if (result.success) {
+        toast({
+          title: "Course Updated!",
+          description: "Your changes have been saved successfully.",
+        });
+        const redirectPath = isAdmin ? "/admin/dashboard/courses" : "/instructor/dashboard/courses";
+        router.push(redirectPath);
+      } else {
+        throw new Error((result as any).error || "An unknown error occurred");
+      }
+
+    } catch (error: any) {
         console.error("Failed to update course", error);
-        toast({ title: "Update Failed", description: "Could not save your changes.", variant: "destructive" });
+        toast({ title: "Update Failed", description: error.message || "Could not save your changes.", variant: "destructive" });
     } finally {
         setIsSubmitting(false);
     }

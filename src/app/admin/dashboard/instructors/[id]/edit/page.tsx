@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getInstructorById, updateInstructorProfile } from "@/lib/instructorService";
+import { getInstructorById } from "@/lib/instructorService";
+import { updateInstructorAsAdmin } from "@/app/admin/actions";
 import { Loader2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams, notFound } from "next/navigation";
@@ -107,18 +108,21 @@ export default function AdminEditInstructorPage() {
             languages: data.languages?.split(",").map(l => l.trim()) || [],
         };
         
-        await updateInstructorProfile(instructorId, profileUpdateData);
+        const result = await updateInstructorAsAdmin(instructorId, profileUpdateData);
         
-        toast({
-            title: "Profile Updated!",
-            description: `Changes to ${data.name}'s profile have been saved.`,
-        });
-        
-        router.push('/admin/dashboard/instructors');
+        if (result.success) {
+            toast({
+                title: "Profile Updated!",
+                description: `Changes to ${data.name}'s profile have been saved.`,
+            });
+            router.push('/admin/dashboard/instructors');
+        } else {
+            throw new Error(result.error);
+        }
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Failed to update profile", error);
-        toast({ title: "Update Failed", description: "Could not save the changes.", variant: "destructive" });
+        toast({ title: "Update Failed", description: error.message || "Could not save the changes.", variant: "destructive" });
     } finally {
         setIsSubmitting(false);
     }

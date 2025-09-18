@@ -3,10 +3,12 @@
 
 import { getAuth } from 'firebase-admin/auth';
 import { adminApp } from '@/lib/firebase-admin';
-import { createInstructor as createInstructorProfile } from '@/lib/instructorService';
-import { deleteDoc, doc } from 'firebase/firestore';
+import { createInstructor as createInstructorProfile, updateInstructorProfile as updateInstructorProfileInDb } from '@/lib/instructorService';
+import { deleteDoc, doc, updateDoc as updateCourseInDb } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { InstructorProfileData } from '@/lib/instructorService';
+import type { Course } from '@/lib/types';
+
 
 export async function createInstructorAccount(
   data: InstructorProfileData & { password: string }
@@ -14,7 +16,6 @@ export async function createInstructorAccount(
   try {
     const auth = getAuth(adminApp);
     
-    // 1. Create the user in Firebase Auth using the Admin SDK
     const userRecord = await auth.createUser({
       email: data.email,
       password: data.password,
@@ -22,7 +23,6 @@ export async function createInstructorAccount(
       disabled: false,
     });
 
-    // 2. Create the instructor profile in Firestore
     await createInstructorProfile(userRecord.uid, data);
 
     return { success: true, userId: userRecord.uid };
@@ -40,16 +40,24 @@ export async function createInstructorAccount(
   }
 }
 
+export async function updateInstructorAsAdmin(instructorId: string, data: any) {
+    try {
+        await updateInstructorProfileInDb(instructorId, data);
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error updating instructor profile as admin:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred.' };
+    }
+}
+
 
 export async function deleteInstructorAccount(instructorId: string) {
     try {
         const auth = getAuth(adminApp);
 
-        // 1. Delete from Firestore
         const instructorDocRef = doc(db, 'instructors', instructorId);
         await deleteDoc(instructorDocRef);
 
-        // 2. Delete from Firebase Auth
         await auth.deleteUser(instructorId);
 
         return { success: true };
@@ -59,10 +67,21 @@ export async function deleteInstructorAccount(instructorId: string) {
     }
 }
 
+
+export async function updateCourseAsAdmin(courseId: string, data: Partial<Course>) {
+    try {
+        const courseDocRef = doc(db, 'courses', courseId);
+        await updateCourseInDb(courseDocRef, data);
+        return { success: true };
+    } catch (error: any) {
+        console.error('Error updating course as admin:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred.' };
+    }
+}
+
+
 export async function deleteCourseAsAdmin(courseId: string) {
     try {
-        // Since this is a server action using admin credentials, 
-        // we can directly delete from firestore.
         const courseDocRef = doc(db, 'courses', courseId);
         await deleteDoc(courseDocRef);
         return { success: true };
