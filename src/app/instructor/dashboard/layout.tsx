@@ -37,7 +37,7 @@ export default function InstructorDashboardLayout({
           </div>
         </Sidebar>
         <SidebarInset className="w-full">
-            <div className="p-4 sm:p-6 md:p-8 flex-grow">
+            <div className="p-4 sm:p-6 md:p-8 flex-grow flex">
               {children}
             </div>
         </SidebarInset>
