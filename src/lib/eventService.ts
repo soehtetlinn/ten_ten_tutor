@@ -1,51 +1,63 @@
-// src/app/admin/dashboard/page.tsx
-"use client";
+// src/lib/eventService.ts
+import { db } from './firebase';
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp } from 'firebase/firestore';
+import type { Event } from './types';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Users, BookCopy, ArrowRight } from "lucide-react";
+// Helper to convert Firestore doc to Event type
+function docToEvent(doc: any): Event {
+  const data = doc.data();
+  return {
+    id: doc.id,
+    ...data,
+    date: (data.date as Timestamp).toDate().toISOString(), // Convert Timestamp to ISO string
+  } as Event;
+}
 
-export default function AdminDashboardPage() {
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Manage your platform's content and users.</p>
-      </div>
+export async function getAllEvents(): Promise<Event[]> {
+  const eventsCol = collection(db, 'events');
+  const eventSnapshot = await getDocs(eventsCol);
+  const eventList = eventSnapshot.docs.map(docToEvent);
+  return eventList.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Manage Instructors</CardTitle>
-              <Users className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>Add, view, and edit instructor profiles.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/admin/dashboard/instructors">Go to Instructors <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Manage Courses</CardTitle>
-              <BookCopy className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>Create, edit, and manage all courses on the platform.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/admin/dashboard/courses">Go to Courses <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
+export async function getEventById(id: string): Promise<Event | null> {
+  const eventDocRef = doc(db, 'events', id);
+  const eventSnap = await getDoc(eventDocRef);
 
-      </div>
-    </div>
-  );
+  if (eventSnap.exists()) {
+    return docToEvent(eventSnap);
+  } else {
+    return null;
+  }
+}
+
+// The type for eventData matches the fields in the form
+export async function createEvent(eventData: Omit<Event, 'id'>) {
+    const docData = {
+        ...eventData,
+        date: Timestamp.fromDate(new Date(eventData.date)), // Convert ISO string back to Timestamp for Firestore
+    };
+    
+    const eventsCol = collection(db, 'events');
+    const docRef = await addDoc(eventsCol, docData);
+
+    return docRef.id;
+}
+
+export async function updateEvent(eventId: string, eventData: Partial<Omit<Event, 'id'>>) {
+    const eventDocRef = doc(db, 'events', eventId);
+    
+    const updateData: any = { ...eventData };
+    
+    // If the date is a string, convert it to a Timestamp
+    if (updateData.date && typeof updateData.date === 'string') {
+        updateData.date = Timestamp.fromDate(new Date(updateData.date));
+    }
+
+    await updateDoc(eventDocRef, updateData);
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const eventDocRef = doc(db, 'events', id);
+  await deleteDoc(eventDocRef);
 }
