@@ -7,13 +7,24 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlusCircle, Edit, Trash2, Loader2 } from "lucide-react";
 import { Course } from "@/lib/types";
-import { getCoursesByInstructor } from "@/lib/courseService";
+import { getCoursesByInstructor, deleteCourse } from "@/lib/courseService";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/hooks/use-toast";
 
-const CourseGrid = ({ courses }: { courses: Course[] }) => (
+const CourseGrid = ({ courses, onDeleteClick }: { courses: Course[], onDeleteClick: (course: Course) => void }) => (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {courses.map(course => (
         <Card key={course.id} className="flex flex-col">
@@ -35,9 +46,9 @@ const CourseGrid = ({ courses }: { courses: Course[] }) => (
                     Edit
                 </Link>
                 </Button>
-                <Button variant="destructive" size="sm" className="w-full">
+                <Button variant="destructive" size="sm" className="w-full" onClick={() => onDeleteClick(course)}>
                     <Trash2 className="mr-2 h-4 w-4" />
-                Delete
+                    Delete
                 </Button>
             </CardFooter>
         </Card>
@@ -50,6 +61,9 @@ export default function CoursesPage() {
   const [instructorCourses, setInstructorCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -85,6 +99,34 @@ export default function CoursesPage() {
     return { privateCourses: privateClass, tutoringBundles: tutoring, groupCourses: group };
   }, [instructorCourses]);
 
+  const handleDeleteClick = (course: Course) => {
+    setCourseToDelete(course);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!courseToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await deleteCourse(courseToDelete.id);
+      setInstructorCourses(prevCourses => prevCourses.filter(c => c.id !== courseToDelete.id));
+      toast({
+        title: "Course Deleted",
+        description: `"${courseToDelete.title}" has been successfully deleted.`,
+      });
+    } catch (error) {
+      console.error("Failed to delete course:", error);
+      toast({
+        title: "Deletion Failed",
+        description: "Could not delete the course. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
+      setCourseToDelete(null);
+    }
+  };
+
 
   if (isLoading) {
     return (
@@ -109,6 +151,7 @@ export default function CoursesPage() {
   const hasCourses = instructorCourses.length > 0;
 
   return (
+    <>
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold font-headline">My Courses</h1>
@@ -125,7 +168,7 @@ export default function CoursesPage() {
                     </Button>
                 </div>
                 {privateCourses.length > 0 ? (
-                    <CourseGrid courses={privateCourses} />
+                    <CourseGrid courses={privateCourses} onDeleteClick={handleDeleteClick} />
                 ) : (
                     <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No courses created yet.</p></CardContent></Card>
                 )}
@@ -139,7 +182,7 @@ export default function CoursesPage() {
                     </Button>
                 </div>
                 {tutoringBundles.length > 0 ? (
-                    <CourseGrid courses={tutoringBundles} />
+                    <CourseGrid courses={tutoringBundles} onDeleteClick={handleDeleteClick} />
                 ) : (
                     <Card className="text-center py-12"><CardContent><p className="text-muted-foreground">No tutoring sessions created yet.</p></CardContent></Card>
                 )}
@@ -168,5 +211,24 @@ export default function CoursesPage() {
         </Card>
       )}
     </div>
+    <AlertDialog open={!!courseToDelete} onOpenChange={(open) => !open && setCourseToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the course
+              <span className="font-bold"> "{courseToDelete?.title}"</span> and remove it from the platform.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setCourseToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete} disabled={isDeleting}>
+              {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
