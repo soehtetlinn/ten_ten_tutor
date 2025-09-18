@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { SidebarProvider, Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
-import { Home, Users, BookCopy, ArrowLeft, CalendarCheck, Loader2 } from "lucide-react";
+import { Home, Users, BookCopy, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from '@/hooks/use-toast';
 
@@ -78,11 +78,6 @@ export default function AdminDashboardLayout({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Manage Courses">
                   <Link href="/admin/dashboard/courses"><BookCopy /><span>Courses</span></Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Manage Events">
-                  <Link href="/admin/dashboard/events"><CalendarCheck /><span>Events</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

@@ -1,63 +1,51 @@
+// src/app/admin/dashboard/page.tsx
+"use client";
 
-// src/components/event-card.tsx
-import type { Event } from '@/lib/types';
-import Link from 'next/link';
-import Image from 'next/image';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Calendar, MapPin } from 'lucide-react';
-import { format } from 'date-fns';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Users, BookCopy, ArrowRight } from "lucide-react";
 
-interface EventCardProps {
-  event: Event;
-}
-
-export default function EventCard({ event }: EventCardProps) {
-  const categoryHint = event.category ? `${event.category.toLowerCase()} event` : 'event';
-
+export default function AdminDashboardPage() {
   return (
-    <Card className="flex flex-col h-full overflow-hidden transition-transform transform hover:-translate-y-1 hover:shadow-xl">
-      <CardHeader className="p-0">
-        <Link href={`/events/${event.id}`} className="block">
-          <Image
-            src={event.imageUrl}
-            alt={event.title}
-            width={600}
-            height={400}
-            className="w-full h-48 object-cover"
-            data-ai-hint={categoryHint}
-          />
-        </Link>
-        <div className="p-6">
-            {event.category && (
-              <Link href={`/events?category=${encodeURIComponent(event.category)}`}>
-                  <Badge variant="secondary" className="mb-2 transition-colors hover:bg-primary/20">{event.category}</Badge>
-              </Link>
-            )}
-            <CardTitle className="font-headline text-xl leading-tight">
-                <Link href={`/events/${event.id}`}>{event.title}</Link>
-            </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="flex-grow space-y-3 px-6">
-        <div className="flex items-center text-sm text-muted-foreground">
-            <Calendar className="h-4 w-4 mr-2" />
-            <span>{format(new Date(event.date), 'MMM d, yyyy')}</span>
-        </div>
-        <div className="flex items-center text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4 mr-2" />
-            <span>{event.type === 'In-Person' ? event.location?.split(',')[0] : 'Virtual'}</span>
-        </div>
-      </CardContent>
-      <CardFooter className="flex justify-between items-center p-6">
-        <div className="font-bold text-lg text-primary">
-          {event.cost === 'Free' ? 'Free' : `$${event.price}`}
-        </div>
-        <Button asChild variant="outline">
-            <Link href={`/events/${event.id}`}>View Event</Link>
-        </Button>
-      </CardFooter>
-    </Card>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
+        <p className="text-muted-foreground mt-1">Manage your platform's content and users.</p>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-headline">Manage Instructors</CardTitle>
+              <Users className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Add, view, and edit instructor profiles.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/admin/dashboard/instructors">Go to Instructors <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-headline">Manage Courses</CardTitle>
+              <BookCopy className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <CardDescription>Create, edit, and manage all courses on the platform.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/admin/dashboard/courses">Go to Courses <ArrowRight className="ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+      </div>
+    </div>
   );
 }

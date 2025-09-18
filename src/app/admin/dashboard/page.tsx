@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, BookCopy, ArrowRight, CalendarCheck } from "lucide-react";
+import { Users, BookCopy, ArrowRight } from "lucide-react";
 
 export default function AdminDashboardPage() {
   return (
@@ -45,20 +45,6 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="font-headline">Manage Events</CardTitle>
-              <CalendarCheck className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <CardDescription>Create, edit, and manage all community events.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/admin/dashboard/events">Go to Events <ArrowRight className="ml-2" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
