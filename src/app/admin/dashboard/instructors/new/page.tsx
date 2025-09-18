@@ -13,12 +13,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { createInstructor } from '@/lib/instructorService';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { courseTagsByCategory } from '@/lib/course-categories';
 import { Checkbox } from '@/components/ui/checkbox';
-import { createUserWithEmailAndPassword, signInWithCredential, EmailAuthProvider } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { createInstructorAccount } from '@/app/admin/actions';
+
 
 const formSchema = z.object({
   name: z.string().min(2, "Please enter the instructor's name."),
@@ -47,60 +46,33 @@ export default function NewInstructorPage() {
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
 
-    const adminUser = auth.currentUser;
-    if (!adminUser || !adminUser.email) {
-        toast({ title: "Authentication Error", description: "Admin user not found. Please log in again.", variant: "destructive" });
-        setIsLoading(false);
-        return;
-    }
-
     try {
-      // Create the new instructor user. This will sign the admin out.
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const newInstructorUser = userCredential.user;
-
       const profileData = {
           name: data.name,
           email: data.email,
+          password: data.password,
           bio: data.bio,
           subjects: data.subjects,
           qualifications: data.qualifications.split(",").map(q => q.trim()),
       };
-      
-      await createInstructor(newInstructorUser.uid, profileData);
 
-      toast({
-        title: "Instructor Account Created!",
-        description: `An account and profile for ${data.name} has been created.`,
-      });
-      
-      // Re-authenticate the admin user. We need a password for this, which we don't have.
-      // The secure way is to use a backend function. The client-side workaround is to just navigate.
-      // The user will be logged in as the new instructor, but we can send them back to the dashboard,
-      // where they'll be prompted to log in as admin again. This is not ideal, but it's the
-      // best we can do without a backend function for user creation.
-      
-      // A better UX: inform the admin what happened and provide a link to log back in.
-      // For now, redirecting to the instructor list is the simplest path. The layout's auth check will handle the rest.
-      router.push('/admin/dashboard/instructors');
+      const result = await createInstructorAccount(profileData);
+
+      if (result.success) {
+        toast({
+          title: "Instructor Account Created!",
+          description: `An account and profile for ${data.name} has been created.`,
+        });
+        router.push('/admin/dashboard/instructors');
+      } else {
+        throw new Error(result.error);
+      }
 
     } catch (error: any) {
         console.error("Creation Error:", error);
-        let errorMessage = "An unexpected error occurred. Please check the console.";
-        if (error.code === 'auth/email-already-in-use') {
-            errorMessage = "This email is already in use by another account.";
-        }
-        
-        // If an error occurred, the admin might still be logged in. If not, re-login is needed.
-        if (auth.currentUser?.email !== adminUser.email) {
-            // Attempt to sign the admin back in failed or wasn't possible.
-            // Best to guide them to re-login.
-             router.push('/admin/login');
-        }
-
         toast({
             title: "Creation Failed",
-            description: errorMessage,
+            description: error.message || "An unexpected error occurred. Please try again.",
             variant: "destructive",
         });
     } finally {
