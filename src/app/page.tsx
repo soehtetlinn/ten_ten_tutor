@@ -3,13 +3,14 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import CourseCard from '@/components/course-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Course } from '@/lib/types';
 import { getAllCourses } from '@/lib/courseService';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/language-context';
 
 const testimonials = [
@@ -155,16 +156,44 @@ export default function Home() {
 
       {/* Become an Instructor Section */}
       <section className="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('shareYourExpertise')}</h2>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">{t('shareExpertiseSubtitle')}</p>
-          <div className="mt-8">
-            <Button asChild size="lg">
-              <a href="https://docs.google.com/forms/d/e/1FAIpQLSfKsFHy1e1ETOQPI32DFCdnmRvGIWNvqg5em737_jyHCRXIhA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">
-                {t('becomeAnInstructor')} <ArrowRight className="ml-2 h-5 w-5" />
-              </a>
-            </Button>
-          </div>
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div className="order-2 md:order-1">
+                <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('shareYourExpertise')}</h2>
+                <p className="mt-4 text-lg text-muted-foreground">{t('shareExpertiseSubtitle')}</p>
+                
+                <ul className="space-y-4 mt-6 text-muted-foreground">
+                    <li className="flex items-center gap-3">
+                        <CheckCircle className="h-5 w-5 text-primary" />
+                        <span>Set your own hours and work from anywhere.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                        <CheckCircle className="h-5 w-5 text-primary" />
+                        <span>Build your reputation and grow your student base.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                        <CheckCircle className="h-5 w-5 text-primary" />
+                        <span>Focus on what you do best: teaching.</span>
+                    </li>
+                </ul>
+
+                <div className="mt-8">
+                    <Button asChild size="lg">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfKsFHy1e1ETOQPI32DFCdnmRvGIWNvqg5em737_jyHCRXIhA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">
+                        {t('becomeAnInstructor')} <ArrowRight className="ml-2 h-5 w-5" />
+                    </a>
+                    </Button>
+                </div>
+            </div>
+             <div className="order-1 md:order-2">
+                <Image 
+                    src="https://picsum.photos/seed/instructor/600/400"
+                    alt="An instructor teaching online"
+                    width={600}
+                    height={400}
+                    className="rounded-lg shadow-xl"
+                    data-ai-hint="instructor online class"
+                />
+            </div>
         </div>
       </section>
 
