@@ -65,7 +65,12 @@ export default function NewInstructorPage() {
         });
         router.push('/admin/dashboard/instructors');
       } else {
-        throw new Error(result.error);
+        // Display a toast with the specific error message from the server
+        toast({
+            title: "Creation Failed",
+            description: result.error || "An unexpected error occurred. Please try again.",
+            variant: "destructive",
+        });
       }
 
     } catch (error: any) {
