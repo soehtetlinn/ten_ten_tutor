@@ -39,6 +39,7 @@ const AppLayout = ({
           <title>Ten-Ten Tutor</title>
           <meta name="description" content="Making online academic and test prep classes more accessible to Burmese teens and working adults around the world." />
           <meta name="theme-color" content="#3E348A" />
+          <link rel="icon" href="https://i.postimg.cc/Gpdmhs2Y/Icon-Color.png" />
           <link rel="manifest" href="/manifest.json" />
         </head>
         <body className={`font-body antialiased ${inter.variable}`}>
@@ -53,6 +54,7 @@ const AppLayout = ({
         <title>Ten-Ten Tutor</title>
         <meta name="description" content="Making online academic and test prep classes more accessible to Burmese teens and working adults around the world." />
         <meta name="theme-color" content="#3E348A" />
+        <link rel="icon" href="https://i.postimg.cc/Gpdmhs2Y/Icon-Color.png" />
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body className={`font-body antialiased ${inter.variable}`}>
