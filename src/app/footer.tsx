@@ -38,14 +38,10 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('faq')}</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('contactUs')}</Link></li>
+               <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
+               <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">{t('adminLogin')}</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('termsOfService')}</Link></li>
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('privacyPolicy')}</Link></li>
-            </ul>
-          </div>
-           <div>
-            <h3 className="font-semibold mb-4 font-headline">Community</h3>
-            <ul className="space-y-2">
-              <li><Link href="/events" className="text-sm text-muted-foreground hover:text-primary">Events</Link></li>
             </ul>
           </div>
         </div>
