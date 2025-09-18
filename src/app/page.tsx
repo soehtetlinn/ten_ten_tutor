@@ -153,6 +153,21 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Become an Instructor Section */}
+      <section className="py-20 md:py-28 px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-bold font-headline">{t('shareYourExpertise')}</h2>
+          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">{t('shareExpertiseSubtitle')}</p>
+          <div className="mt-8">
+            <Button asChild size="lg">
+              <a href="https://docs.google.com/forms/d/e/1FAIpQLSfKsFHy1e1ETOQPI32DFCdnmRvGIWNvqg5em737_jyHCRXIhA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">
+                {t('becomeAnInstructor')} <ArrowRight className="ml-2 h-5 w-5" />
+              </a>
+            </Button>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }

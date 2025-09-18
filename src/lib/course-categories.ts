@@ -8,7 +8,7 @@ export type TagCategory = {
 export const courseTagsByCategory: TagCategory[] = [
     {
         category: "Test Prep",
-        tags: ["SAT", "ACT", "IGCSE", "GED", "Duolingo", "IELTS", "OSSD", "A level", "TOPIK", "JLPT", "HSK", "TKT", "CELTA", "TOEIC", "TEFL", "TOEFL"],
+        tags: ["SAT", "ACT", "IGCSE", "GED", "Duolingo", "IELTS", "OSSD", "A level", "TOPIK", "JLPT", "HSK", "TKT", "CELTA", "TOEIC", "TEFL", "TOEFL", "ACCA", "LCCI"],
     },
     {
         category: "Languages",
@@ -16,11 +16,11 @@ export const courseTagsByCategory: TagCategory[] = [
     },
     {
         category: "Academic",
-        tags: ["Mathematics", "Physics", "Chemistry", "Biology", "History", "Social Science"],
+        tags: ["Mathematics", "Physics", "Chemistry", "Biology", "History", "Social Science", "Computer Science"],
     },
     {
         category: "Professional",
-        tags: ["Coding", "Content Writing", "Graphic Designing", "Marketing"],
+        tags: ["Coding", "Content Writing", "Graphic Designing", "Marketing", "Accounting", "Finance", "Content Creation", "Photography", "Video Editing", "Web Development", "App Development"],
     },
     {
         category: "Personal Development",
