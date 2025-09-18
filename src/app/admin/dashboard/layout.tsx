@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 
 // In a production app, you'd want a more robust way to manage admin roles,
 // like Firebase custom claims. For this prototype, we'll use an env variable.
-const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || '').split(',');
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || 'admin@example.com').split(',');
 
 export default function AdminDashboardLayout({
   children,
