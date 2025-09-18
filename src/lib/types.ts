@@ -42,6 +42,7 @@ export type Instructor = {
   funFact?: string;
   googleCalendarUrl?: string;
   subscribers?: string[];
+  fcmToken?: string;
 };
 
 export type Review = {

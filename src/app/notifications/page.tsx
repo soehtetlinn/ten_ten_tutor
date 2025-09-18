@@ -11,7 +11,7 @@ import { Loader2, Bell, BellOff, Copy } from 'lucide-react';
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { getStudentById } from '@/lib/studentService';
+import { getInstructorById } from '@/lib/instructorService';
 import Link from 'next/link';
 
 export default function NotificationsPage() {
@@ -27,8 +27,10 @@ export default function NotificationsPage() {
             setIsLoading(true);
             if (currentUser) {
                 setUser(currentUser);
-                const student = await getStudentById(currentUser.uid);
-                setFcmToken(student?.fcmToken || null);
+                // The concept of a "student" is removed, so we check for an instructor profile
+                const instructor = await getInstructorById(currentUser.uid);
+                // We need to add fcmToken to instructor type, but for now we can cast
+                setFcmToken((instructor as any)?.fcmToken || null);
             } else {
                 setUser(null);
             }
@@ -80,10 +82,10 @@ export default function NotificationsPage() {
                 const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
                 if (currentToken) {
                     setFcmToken(currentToken);
-                    // Save the token to the user's profile in Firestore
-                    const studentRef = doc(db, 'students', user.uid);
-                    await updateDoc(studentRef, { fcmToken: currentToken });
-                    toast({ title: 'Notifications Enabled!', description: 'You will now receive updates from your instructors.' });
+                    // Save the token to the user's profile in Firestore (assuming instructor)
+                    const userRef = doc(db, 'instructors', user.uid);
+                    await updateDoc(userRef, { fcmToken: currentToken });
+                    toast({ title: 'Notifications Enabled!', description: 'You will now receive updates.' });
                 } else {
                     toast({ title: 'Could not get token', description: 'Please try again later.', variant: 'destructive' });
                 }
@@ -114,7 +116,7 @@ export default function NotificationsPage() {
             <div className="flex flex-col items-center justify-center h-screen text-center">
                 <h2 className="text-2xl font-semibold">Please Log In</h2>
                 <p className="mt-2 text-muted-foreground">You need to be logged in to manage your notification settings.</p>
-                <Button asChild className="mt-4"><Link href="/student/login">Go to Login</Link></Button>
+                <Button asChild className="mt-4"><Link href="/instructor/login">Go to Login</Link></Button>
             </div>
         );
     }
@@ -123,7 +125,7 @@ export default function NotificationsPage() {
         <div className="container max-w-2xl mx-auto py-12">
             <h1 className="text-3xl font-bold font-headline mb-4">Notification Settings</h1>
             <p className="text-muted-foreground mb-8">
-                Stay updated with new course announcements from instructors you subscribe to.
+                Enable push notifications to receive important updates.
             </p>
 
             <Card>
@@ -170,7 +172,7 @@ export default function NotificationsPage() {
                         ) : (
                             <Bell className="mr-2 h-4 w-4" />
                         )}
-                        {notificationPermission === 'granted' && fcmToken ? 'Notifications Already Enabled' : 'Enable Browser Notifications'}
+                        {notificationPermission === 'granted' && !!fcmToken ? 'Notifications Already Enabled' : 'Enable Browser Notifications'}
                     </Button>
 
                     {fcmToken && (
