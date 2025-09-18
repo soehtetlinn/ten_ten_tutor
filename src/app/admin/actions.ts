@@ -4,7 +4,7 @@
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { adminApp } from '@/lib/firebase-admin';
-import { createInstructor as createInstructorProfile, updateInstructorProfile as updateInstructorProfileInDb } from '@/lib/instructorService';
+import { createInstructor as createInstructorProfile } from '@/lib/instructorService';
 import type { InstructorProfileData } from '@/lib/instructorService';
 import type { Course } from '@/lib/types';
 
@@ -41,7 +41,9 @@ export async function createInstructorAccount(
 
 export async function updateInstructorAsAdmin(instructorId: string, data: any) {
     try {
-        await updateInstructorProfileInDb(instructorId, data);
+        const adminDb = getFirestore(adminApp);
+        const instructorDocRef = adminDb.collection('instructors').doc(instructorId);
+        await instructorDocRef.update(data);
         return { success: true };
     } catch (error: any) {
         console.error('Error updating instructor profile as admin:', error);
