@@ -115,7 +115,7 @@ export default function AdminCoursesPage() {
               <Card key={course.id} className="flex flex-col">
                 <CardHeader className="p-0">
                   <Image
-                      src={course.imageUrl}
+                      src={course.imageUrl || 'https://placehold.co/600x400.png'}
                       alt={course.title}
                       width={400}
                       height={200}
