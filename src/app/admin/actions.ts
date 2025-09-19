@@ -3,7 +3,8 @@
 
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { adminApp } from '@/lib/firebase-admin';
+import { getAdminApp } from '@/lib/firebase-admin';
+import { verifyAdmin } from '@/lib/admin-auth';
 import type { InstructorProfileData, Instructor } from '@/lib/instructorService';
 import type { Course } from '@/lib/types';
 
@@ -12,6 +13,8 @@ export async function createInstructorAccount(
   data: InstructorProfileData & { password: string }
 ) {
   try {
+    await verifyAdmin(); // Secure the action
+    const adminApp = await getAdminApp();
     const auth = getAuth(adminApp);
     const adminDb = getFirestore(adminApp);
     
@@ -46,11 +49,9 @@ export async function createInstructorAccount(
   } catch (error: any) {
     console.error('Error creating instructor account:', error);
     
-    let errorMessage = 'An unexpected error occurred.';
+    let errorMessage = error.message || 'An unexpected error occurred.';
     if (error.code === 'auth/email-already-exists') {
       errorMessage = 'This email is already in use by another account.';
-    } else if (error.message) {
-      errorMessage = error.message;
     }
 
     return { success: false, error: errorMessage };
@@ -59,6 +60,8 @@ export async function createInstructorAccount(
 
 export async function updateInstructorAsAdmin(instructorId: string, data: any) {
     try {
+        await verifyAdmin(); // Secure the action
+        const adminApp = await getAdminApp();
         const adminDb = getFirestore(adminApp);
         const instructorDocRef = adminDb.collection('instructors').doc(instructorId);
         await instructorDocRef.update(data);
@@ -72,6 +75,8 @@ export async function updateInstructorAsAdmin(instructorId: string, data: any) {
 
 export async function deleteInstructorAccount(instructorId: string) {
     try {
+        await verifyAdmin(); // Secure the action
+        const adminApp = await getAdminApp();
         const auth = getAuth(adminApp);
         const adminDb = getFirestore(adminApp);
 
@@ -92,6 +97,8 @@ export async function deleteInstructorAccount(instructorId: string) {
 
 export async function updateCourseAsAdmin(courseId: string, data: Partial<Course>) {
     try {
+        await verifyAdmin(); // Secure the action
+        const adminApp = await getAdminApp();
         const adminDb = getFirestore(adminApp);
         const courseDocRef = adminDb.collection('courses').doc(courseId);
         await courseDocRef.update(data);
@@ -105,6 +112,8 @@ export async function updateCourseAsAdmin(courseId: string, data: Partial<Course
 
 export async function deleteCourseAsAdmin(courseId: string) {
     try {
+        await verifyAdmin(); // Secure the action
+        const adminApp = await getAdminApp();
         const adminDb = getFirestore(adminApp);
         const courseDocRef = adminDb.collection('courses').doc(courseId);
         await courseDocRef.delete();
