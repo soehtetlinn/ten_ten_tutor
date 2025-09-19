@@ -40,7 +40,7 @@ export default function Footer() {
               <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('contactUs')}</Link></li>
                <li><Link href="/instructor/login" className="text-sm text-muted-foreground hover:text-primary">{t('instructorLogin')}</Link></li>
                <li><Link href="/admin/dashboard" className="text-sm text-muted-foreground hover:text-primary">{t('adminLogin')}</Link></li>
-              <li><Link href="#" className="text-sm text-muted-foreground hover:text-primary">{t('termsOfService')}</Link></li>
+              <li><Link href="/terms-of-service" className="text-sm text-muted-foreground hover:text-primary">{t('termsOfService')}</Link></li>
               <li><Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-primary">{t('privacyPolicy')}</Link></li>
             </ul>
           </div>
