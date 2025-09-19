@@ -7,85 +7,111 @@ export default function PrivacyPolicyPage() {
         <div className="space-y-8 p-8 md:p-12 bg-card rounded-lg shadow-sm">
           <div className="space-y-2">
             <h1 className="text-3xl md:text-4xl font-bold font-headline">Privacy Policy</h1>
-            <p className="text-muted-foreground">Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+            <p className="text-muted-foreground">Effective Date: September 19, 2025</p>
           </div>
 
           <div className="space-y-6 text-foreground/80">
             <p>
-              Ten-Ten Tutor ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services. Please read this policy carefully. If you do not agree with the terms of this privacy policy, please do not access the site.
+              At Ten Ten (“we,” “our,” or “us”), your privacy is very important to us. This Privacy Policy explains how we collect, use, and protect your information when you use our website.
+            </p>
+            <p>
+              By accessing or using our Site, you agree to the terms of this Privacy Policy.
             </p>
 
             <div className="space-y-4">
               <h2 className="text-2xl font-semibold font-headline border-b pb-2">1. Information We Collect</h2>
-              <p>We may collect information about you in a variety of ways. The information we may collect on the Site includes:</p>
+              <p>We may collect the following types of information when you interact with our Site:</p>
               <ul className="list-disc list-inside space-y-2 pl-4">
                 <li>
-                  <strong>Personal Data:</strong> Personally identifiable information, such as your name, email address, and demographic information, that you voluntarily give to us when you register with the Site or when you choose to participate in various activities related to the Site, such as online chat and message boards.
+                  <strong>Teacher Accounts:</strong> Teachers who log in may provide information such as their name, email address, and login credentials.
                 </li>
                 <li>
-                  <strong>Instructor Information:</strong> If you are an instructor, we collect information you provide for your profile, such as your bio, qualifications, subjects taught, and availability.
+                  <strong>Analytics Data:</strong> We automatically collect certain information when you visit our Site, including your IP address, browser type, device information, pages visited, and time spent on the Site.
                 </li>
-                <li>
-                  <strong>Derivative Data:</strong> Information our servers automatically collect when you access the Site, such as your IP address, your browser type, your operating system, your access times, and the pages you have viewed directly before and after accessing the Site.
+                 <li>
+                  <strong>Firebase & Google Analytics:</strong> We use these services to understand how users interact with our Site and to improve our services.
                 </li>
               </ul>
+              <p>We do not collect or store payment details, and students do not need to create accounts to use the Site.</p>
             </div>
 
             <div className="space-y-4">
               <h2 className="text-2xl font-semibold font-headline border-b pb-2">2. How We Use Your Information</h2>
-              <p>Having accurate information about you permits us to provide you with a smooth, efficient, and customized experience. Specifically, we may use information collected about you via the Site to:</p>
+              <p>We may use collected information to:</p>
               <ul className="list-disc list-inside space-y-2 pl-4">
-                <li>Create and manage your account.</li>
-                <li>Display instructor profiles and course offerings to users.</li>
-                <li>Email you regarding your account or order.</li>
-                <li>Enable user-to-user communications.</li>
-                <li>Process payments and refunds.</li>
-                <li>Monitor and analyze usage and trends to improve your experience with the Site.</li>
-                <li>Notify you of updates to the Site.</li>
+                <li>Provide and operate the Site’s features.</li>
+                <li>Monitor usage and improve performance.</li>
+                <li>Ensure security and prevent fraud.</li>
+                <li>Analyze traffic and usage patterns via Google Analytics and Firebase.</li>
+                <li>Respond to teacher inquiries or technical issues.</li>
               </ul>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-semibold font-headline border-b pb-2">3. Disclosure of Your Information</h2>
-              <p>We may share information we have collected about you in certain situations. Your information may be disclosed as follows:</p>
+              <h2 className="text-2xl font-semibold font-headline border-b pb-2">3. Sharing of Information</h2>
+              <p>We do not sell or rent personal information. We may share data only with:</p>
               <ul className="list-disc list-inside space-y-2 pl-4">
                 <li>
-                  <strong>By Law or to Protect Rights:</strong> If we believe the release of information about you is necessary to respond to legal process, to investigate or remedy potential violations of our policies, or to protect the rights, property, and safety of others, we may share your information as permitted or required by any applicable law, rule, or regulation.
+                  <strong>Service Providers:</strong> Such as Google Analytics and Firebase, which help us analyze and improve the Site.
                 </li>
                 <li>
-                  <strong>Third-Party Service Providers:</strong> We may share your information with third parties that perform services for us or on our behalf, including payment processing, data analysis, email delivery, hosting services, and customer service.
+                  <strong>Legal Compliance:</strong> If required by law, regulation, or legal process.
                 </li>
-                <li>
-                  <strong>Publicly Visible Information:</strong> Instructor profiles, courses, and any reviews or comments you post will be publicly visible to other users of the Site.
+                 <li>
+                  <strong>Business Transfers:</strong> If Ten Ten undergoes a merger, acquisition, or other business restructuring.
                 </li>
               </ul>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-semibold font-headline border-b pb-2">4. Security of Your Information</h2>
+              <h2 className="text-2xl font-semibold font-headline border-b pb-2">4. Cookies & Tracking</h2>
               <p>
-                We use administrative, technical, and physical security measures to help protect your personal information. While we have taken reasonable steps to secure the personal information you provide to us, please be aware that despite our efforts, no security measures are perfect or impenetrable, and no method of data transmission can be guaranteed against any interception or other type of misuse.
+                We may use cookies and similar tracking technologies to enhance your experience and analyze site performance. You can manage or disable cookies through your browser settings, but some features of the Site may not function properly without them.
               </p>
             </div>
             
             <div className="space-y-4">
-                <h2 className="text-2xl font-semibold font-headline border-b pb-2">5. Children's Privacy</h2>
+                <h2 className="text-2xl font-semibold font-headline border-b pb-2">5. Data Security</h2>
                 <p>
-                    Our services are not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If we become aware that a child under 13 has provided us with personal information, we will take steps to delete such information.
+                    We use reasonable technical and organizational safeguards to protect your information. However, no online system can be guaranteed 100% secure.
                 </p>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-semibold font-headline border-b pb-2">6. Changes to This Privacy Policy</h2>
+                <h2 className="text-2xl font-semibold font-headline border-b pb-2">6. Children’s Privacy</h2>
+                <p>
+                    This Site is intended for a general audience. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with personal information, please contact us at tenten.institute@gmail.com, and we will take appropriate action.
+                </p>
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="text-2xl font-semibold font-headline border-b pb-2">7. Your Rights</h2>
               <p>
-                We may update this Privacy Policy from time to time in order to reflect, for example, changes to our practices or for other operational, legal, or regulatory reasons. We will notify you of any changes by posting the new Privacy Policy on this page.
+                Depending on your location, you may have certain rights regarding your personal data, including the right to:
+              </p>
+               <ul className="list-disc list-inside space-y-2 pl-4">
+                <li>Request access to the data we hold about you.</li>
+                <li>Request correction or deletion of your data.</li>
+                <li>Opt out of certain data collection (such as cookies).</li>
+              </ul>
+              <p>To exercise these rights, please contact us at tenten.institute@gmail.com.</p>
+            </div>
+
+             <div className="space-y-4">
+              <h2 className="text-2xl font-semibold font-headline border-b pb-2">8. Changes to This Privacy Policy</h2>
+              <p>
+                We may update this Privacy Policy from time to time. Updates will be posted on this page with a revised “Effective Date.”
               </p>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-semibold font-headline border-b pb-2">7. Contact Us</h2>
+              <h2 className="text-2xl font-semibold font-headline border-b pb-2">9. Contact Us</h2>
               <p>
-                If you have questions or comments about this Privacy Policy, please contact us through the "Contact Us" section of our website.
+                If you have any questions or concerns about this Privacy Policy, please contact us:
+              </p>
+               <p>
+                📧 tenten.institute@gmail.com<br/>
+                🌐 Ten Ten
               </p>
             </div>
           </div>
