@@ -57,7 +57,13 @@ export async function updateEvent(eventId: string, eventData: Partial<Omit<Event
     await updateDoc(eventDocRef, updateData);
 }
 
-export async function deleteEvent(id: string): Promise<void> {
-  const eventDocRef = doc(db, 'events', id);
-  await deleteDoc(eventDocRef);
+export async function deleteEventAsAdmin(id: string): Promise<{success: boolean, error?: string}> {
+  try {
+      const eventDocRef = doc(db, 'events', id);
+      await deleteDoc(eventDocRef);
+      return { success: true };
+  } catch (error: any) {
+      console.error("Error deleting event:", error);
+      return { success: false, error: error.message || "An unexpected error occurred." };
+  }
 }
