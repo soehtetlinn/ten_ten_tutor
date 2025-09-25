@@ -15,7 +15,6 @@ import { updateCourseAsAdmin } from "@/app/admin/actions";
 import { Loader2, PlusCircle, Trash2, Wand2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams, notFound, usePathname } from "next/navigation";
-import { generateCourseDescription } from "@/ai/flows/generate-course-description";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { Course } from "@/lib/types";
@@ -46,7 +45,6 @@ type CourseFormValues = z.infer<typeof courseFormSchema>;
 
 export default function EditCoursePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,28 +127,6 @@ export default function EditCoursePage() {
       </div>
     )
   }
-
-  const handleGenerateDescription = async () => {
-    setIsGeneratingDesc(true);
-    const { title, sessionPlan, learningObjectives, tags } = form.getValues();
-    const courseOutline = sessionPlan.map(s => `- ${s.title}: ${s.description}`).join('\n');
-    
-    try {
-      const result = await generateCourseDescription({
-        courseTitle: title,
-        courseOutline: courseOutline,
-        targetAudience: "Burmese teens and working adults",
-        learningObjectives: learningObjectives || `Learn about ${tags.join(', ')}`,
-      });
-      form.setValue("description", result.courseDescription, { shouldValidate: true });
-      toast({ title: "Description Generated!", description: "The AI-generated description has been added." });
-    } catch (error) {
-      console.error("AI Error:", error);
-      toast({ title: "Generation Failed", description: "Could not generate description.", variant: "destructive" });
-    } finally {
-      setIsGeneratingDesc(false);
-    }
-  };
 
   const onSubmit: SubmitHandler<CourseFormValues> = async (data) => {
     setIsSubmitting(true);
@@ -371,23 +347,10 @@ export default function EditCoursePage() {
                     <CardDescription>Provide a compelling description for your course.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <FormField control={form.control} name="learningObjectives" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Learning Objectives (Optional)</FormLabel>
-                            <FormControl><Textarea placeholder="List what students will be able to do after the course. This helps the AI write a better description." {...field} /></FormControl>
-                            <FormDescription>Used for AI generation. Not displayed on the course page.</FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
-                    
                     <FormField control={form.control} name="description" render={({ field }) => (
                         <FormItem>
                             <FormLabel className="flex items-center justify-between">
                                 <span>Course Description</span>
-                                <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGeneratingDesc}>
-                                    {isGeneratingDesc ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                                    Generate with AI
-                                </Button>
                             </FormLabel>
                             <FormControl><Textarea placeholder="Describe your course in detail..." className="min-h-40" {...field} maxLength={2000} /></FormControl>
                             <FormMessage />
