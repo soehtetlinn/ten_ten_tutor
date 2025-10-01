@@ -1,76 +1,39 @@
 // src/lib/firebase-admin.ts
 import { initializeApp, getApps, App, cert, ServiceAccount } from 'firebase-admin/app';
-import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
 
-// This function fetches the latest version of a secret from Secret Manager.
-async function getSecret(name: string): Promise<string> {
-    if (!process.env.FIREBASE_PROJECT_ID) {
-        throw new Error('FIREBASE_PROJECT_ID environment variable is not set.');
+// This function safely constructs the service account credentials from environment variables.
+function getServiceAccount(): ServiceAccount {
+    if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY) {
+        throw new Error('Firebase Admin SDK environment variables are not set.');
     }
-    const client = new SecretManagerServiceClient();
-    const [version] = await client.accessSecretVersion({
-        name: `projects/${process.env.FIREBASE_PROJECT_ID}/secrets/${name}/versions/latest`,
-    });
-
-    const payload = version.payload?.data?.toString();
-    if (!payload) {
-        throw new Error(`Secret ${name} payload is empty.`);
-    }
-    return payload;
-}
-
-async function getServiceAccount(): Promise<ServiceAccount> {
-    // We will fetch each part of the service account from a different secret.
-    // This is more secure than storing the whole JSON file as one secret.
-    const projectId = await getSecret('FIREBASE_PROJECT_ID');
-    const clientEmail = await getSecret('FIREBASE_CLIENT_EMAIL');
-    const privateKey = (await getSecret('FIREBASE_PRIVATE_KEY')).replace(/\\n/g, '\n');
-
+    
     return {
-        projectId,
-        clientEmail,
-        privateKey,
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        // The private key from the environment variable needs its newlines restored.
+        privateKey: (process.env.FIREBASE_PRIVATE_KEY).replace(/\\n/g, '\n'),
     };
 }
 
 let adminApp: App;
 const appName = 'firebase-admin-app';
 
-// Check if the app is already initialized to avoid errors in hot-reloading environments
-if (!getApps().some(app => app.name === appName)) {
-  // Use a promise to handle the async nature of fetching secrets
-  const serviceAccountPromise = getServiceAccount();
-  
-  serviceAccountPromise.then(serviceAccount => {
-    adminApp = initializeApp({
-        credential: cert(serviceAccount)
-    }, appName);
-  }).catch(error => {
-    console.error("Failed to initialize Firebase Admin SDK:", error);
-    // In a real app, you might want to handle this more gracefully.
-    // For now, we'll log the error. The app will likely fail to start correctly.
-  });
+// This function provides the initialized Firebase Admin App instance.
+// It ensures the app is only initialized once.
+export async function getAdminApp(): Promise<App> {
+    if (getApps().some(app => app.name === appName)) {
+        return getApps().find(app => app.name === appName)!;
+    }
 
-} else {
-  adminApp = getApps().find(app => app.name === appName)!;
-}
-
-// Due to the async initialization, we export a promise that resolves to the app.
-// This ensures that any code using adminApp waits for initialization to complete.
-const getAdminApp = async (): Promise<App> => {
-    if (adminApp) return adminApp;
-    
-    // If adminApp is not yet initialized, wait for the promise to resolve
-    const serviceAccount = await getServiceAccount();
-    if (!getApps().some(app => app.name === appName)) {
+    try {
+        const serviceAccount = getServiceAccount();
         adminApp = initializeApp({
             credential: cert(serviceAccount)
         }, appName);
-    } else {
-        adminApp = getApps().find(app => app.name === appName)!;
+        return adminApp;
+    } catch (error) {
+        console.error("Failed to initialize Firebase Admin SDK:", error);
+        // This will prevent the application from starting if the configuration is incorrect.
+        throw new Error("Could not initialize Firebase Admin SDK. Please check server environment variables.");
     }
-    return adminApp;
 }
-
-
-export { getAdminApp };
